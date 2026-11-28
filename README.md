@@ -45,7 +45,7 @@
 | results_mirror/cmp1_1127 | 비교 1 보고서(AgentDojo, ToolAlign, AM) | CIRCUIT.md |
 | results_mirror/vast_1127 | vast 상자 AM 루프 기록 | |
 | results_mirror/a4000_1128 | 삭제 전에 백업한 vast A4000 × 4 상자에서 이 스냅샷에 없던 것: X20(AgentDojo slack·workspace), X21 탐색, R3-AM 행, T9w·T9x 행, 로그. 100 MB 넘는 배열 3개는 빠짐 | 폴더 README.md |
-| results_mirror/am_t2080_1129 | 11-27~29 AM 2080 Ti 실험: T9v(두 상자 행), AMGR(목표 캡, 효과 없음), AMVF(위반 뉴런 바닥값, 효과 없음), AML8(중단), VFC(위반 계열 대조, 실행 중). 등록, 코드, 행, 보고서 | 폴더 README.md |
+| results_mirror/am_t2080_1129 | 11-27~29 AM 2080 Ti 실험: T9v(두 상자 행), AMGR(목표 캡, 효과 없음), AMVF(위반 뉴런 바닥값, 효과 없음), AML8(중단), VFC(위반 계열 대조: vio8은 forward를 크게 줄이지만 품질 기준 미달, 무작위 위반 뉴런의 감소는 대부분 메일 유출 전환과 깨짐). 등록, 코드, 행, 보고서 | 폴더 README.md |
 | xfer/ | RTX 3090 상자에서 돌린 AM test 행 목록 | 37~39부 |
 
 ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 각 결과 폴더의 `traces.tar.gz`로 묶었습니다.
