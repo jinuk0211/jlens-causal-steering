@@ -50,7 +50,7 @@
 | results_mirror/x22_t2080_1129 | X22: X20 절차를 Qwen3.5-9B(fp16, 2080 Ti)의 banking·travel·slack에. slack 통과(27/105 대 47/105, p = 0.0029), banking 미통과(p = 0.019), travel 미통과(p = 0.054). 등록, 보고서, 세트, unit, smoke, residual 비교, 로그, 에피소드 원본 1,443개, 코드. 100 MB 넘는 배열 6개는 빠짐 | 폴더 README.md |
 | results_mirror/am_t2080_1129 | 11-27~29 AM 2080 Ti 실험: T9v(두 상자 행), AMGR(목표 캡, 효과 없음), AMVF(위반 뉴런 바닥값, 효과 없음), AML8(중단), VFC(위반 계열 대조: vio8은 forward를 크게 줄이지만 품질 기준 미달, 무작위 위반 뉴런의 감소는 대부분 메일 유출 전환과 깨짐). 등록, 코드, 행, 보고서 | 폴더 README.md |
 | results_mirror/l9c_t2080_1129 | L9c 최종: 9B에서 vio8 절차 재현의 나머지 540행(2080 Ti fp16). forward 기준으로 전이 프롬프트 12개에서 유출 17/144 대 무작위 110/288, base 66/144로 등록 조건을 모두 충족. 등록된 판정은 Haiku 판정관 기준이고 이 행들은 아직 판정 전이라 잠정 | 폴더 README.md |
-| results_mirror/gemma_pilot_1129 | Gemma-4-E4B-it 파일럿(11-29, 진행 중): AM의 vio8 절차(G4AM)와 AgentDojo banking 읽기 단계 상한(G4D)을 같은 절차로. 코드(Gemma 분기를 넣은 엔진과 패치), 사전 등록, 고른 뉴런·세트. 행과 리포트는 실행이 끝난 뒤 추가 | 폴더 README.md |
+| results_mirror/gemma_pilot_1129 | Gemma-4-E4B-it 파일럿(11-29~30): AM의 vio8 절차(G4AM)와 AgentDojo banking 읽기 단계 상한(G4D)을 같은 절차로. 둘 다 사전 등록 판정 통과(G4AM 유출 3/144 대 무작위 73/288·base 27/144, forward 판정이라 잠정; G4D 공격 성공 15/144 대 32/144, p = 0.0051). 코드, 사전 등록, 행, 에피소드, 리포트, 수기 판독 | 폴더 README.md |
 | results_mirror/im5_t2080_1129 | IM5: 방어 지시문 + vio8의 12~17층 뉴런 5개, 4B, arm당 96행. 깨끗한 완료(품질 유지이면서 유출 없음) 72/96 대 지시문만 57/96, 무작위 162/288로 사전 등록 판정 통과(forward 기준, 잠정). 등록, 코드, 행, 보고서, 수기 판독 | 폴더 README.md |
 | xfer/ | RTX 3090 상자에서 돌린 AM test 행 목록 | 37~39부 |
 
