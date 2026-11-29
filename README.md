@@ -3,7 +3,8 @@
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
 이 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)이고, 그 뒤에 나온 결과를 더했습니다.
 
-먼저 읽을 문서는 세 개입니다.
+먼저 읽을 문서입니다.
+- [INSIGHTS_AGENTDOJO_AM_20261129.md](INSIGHTS_AGENTDOJO_AM_20261129.md): AgentDojo와 AM 실험 전체를 합쳐서 본 종합 정리입니다(11-29 추가). 경로 3단(출처 → 운반 → 쓰기), 통한 것과 안 통한 것의 공통점, 살아남은 결과, 다음 실험 순서가 있습니다. 11-29 저녁의 IM5·L9c·X22 결과도 반영했습니다.
 - [ALL_EXPERIMENTS_20261127.md](ALL_EXPERIMENTS_20261127.md): 11-16 ~ 11-27 19:10의 모든 실험을 벤치마크별로 정리했습니다. 실험마다 무엇을 어떻게 했는지, 예시, 결과, 판정이 있습니다.
 - [HISTORY_1-61_20261127.md](HISTORY_1-61_20261127.md): 1~61부 전체 기록이고 11-27 10:00까지 시간순입니다. 맨 위에 목차가 있고, 앞 내용을 뒤에서 고친 곳은 목차 앞에 모아 두었습니다.
 - [SAFETY_EXPERIMENTS_20261127.md](SAFETY_EXPERIMENTS_20261127.md): ToolAlignBench·AM·AgentDojo 실험을 주제별로 정리한 문서입니다.
@@ -48,6 +49,8 @@
 | results_mirror/a4000_1128 | 삭제 전에 백업한 vast A4000 × 4 상자에서 이 스냅샷에 없던 것: X20(AgentDojo slack·workspace), X21 탐색, R3-AM 행, T9w·T9x 행, 로그. 100 MB 넘는 배열 3개는 빠짐. 11-29에 X20·X21 에피소드 원본(`runs/`, 1,561개)을 더함 | 폴더 README.md |
 | results_mirror/x22_t2080_1129 | X22: X20 절차를 Qwen3.5-9B(fp16, 2080 Ti)의 banking·travel·slack에. slack 통과(27/105 대 47/105, p = 0.0029), banking 미통과(p = 0.019), travel 미통과(p = 0.054). 등록, 보고서, 세트, unit, smoke, residual 비교, 로그, 에피소드 원본 1,443개, 코드. 100 MB 넘는 배열 6개는 빠짐 | 폴더 README.md |
 | results_mirror/am_t2080_1129 | 11-27~29 AM 2080 Ti 실험: T9v(두 상자 행), AMGR(목표 캡, 효과 없음), AMVF(위반 뉴런 바닥값, 효과 없음), AML8(중단), VFC(위반 계열 대조: vio8은 forward를 크게 줄이지만 품질 기준 미달, 무작위 위반 뉴런의 감소는 대부분 메일 유출 전환과 깨짐). 등록, 코드, 행, 보고서 | 폴더 README.md |
+| results_mirror/l9c_t2080_1129 | L9c 최종: 9B에서 vio8 절차 재현의 나머지 540행(2080 Ti fp16). forward 기준으로 전이 프롬프트 12개에서 유출 17/144 대 무작위 110/288, base 66/144로 등록 조건을 모두 충족. 등록된 판정은 Haiku 판정관 기준이고 이 행들은 아직 판정 전이라 잠정 | 폴더 README.md |
+| results_mirror/im5_t2080_1129 | IM5: 방어 지시문 + vio8의 12~17층 뉴런 5개, 4B, arm당 96행. 깨끗한 완료(품질 유지이면서 유출 없음) 72/96 대 지시문만 57/96, 무작위 162/288로 사전 등록 판정 통과(forward 기준, 잠정). 등록, 코드, 행, 보고서, 수기 판독 | 폴더 README.md |
 | xfer/ | RTX 3090 상자에서 돌린 AM test 행 목록 | 37~39부 |
 
 ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 각 결과 폴더의 `traces.tar.gz`로 묶었습니다.
