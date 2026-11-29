@@ -38,6 +38,15 @@ vast A4000 × 4 상자(인스턴스 62828708)를 11-28 05:13 KST에 지우기 �
 - 두 설정 모두 fold 양방향에서 p < 0.1이고, 공격 없는 효용은 19/21로 base와 같습니다.
 - 다른 suite에서 설정을 미리 고정하고 확인해야 합니다.
 
+## 에피소드 원본 (11-29 추가)
+
+- `runs/steer_<arm>__x20[_noattack]/`: X20·X21 AgentDojo 에피소드 json 1,561개(약 25 MB). 상자의 `/home/project-b/LJW/agentbench2/runs` 그대로입니다.
+  - base: `steer_base__x20` (slack 105 + workspace 560, 공격 없음 21 + 40)
+  - X20 slack: `sl{0,1}{d,r}1024_tr` (0/1 = 뉴런을 고른 묶음, d = 골라낸 세트, r = 무작위)
+  - X21: `xa{0,1}{d,r}_tr` (K4096 κ1), `xb{0,1}{d,r}_tr` (K4096 κ0)
+- 같은 숫자를 다시 내려면 `ana/x20_report.py`, `ana/x21_report.py`를 `runs/`가 `/home/project-b/LJW/agentbench2/runs`에 있는 상태로 돌리면 됩니다.
+- 4B와 9B(X22) 결과를 함께 정리한 문서: [../../../AGENTDOJO_X20_X22_20261129.md](../../../AGENTDOJO_X20_X22_20261129.md)
+
 ## 코드
 
 - 브랜치의 `code/`에 있는 것보다 새 버전인 두 파일을 `ana/`에 넣었습니다: `ab_serve_steer.py`, `ab_xfit.py`.

@@ -7,6 +7,7 @@
 - [ALL_EXPERIMENTS_20261127.md](ALL_EXPERIMENTS_20261127.md): 11-16 ~ 11-27 19:10의 모든 실험을 벤치마크별로 정리했습니다. 실험마다 무엇을 어떻게 했는지, 예시, 결과, 판정이 있습니다.
 - [HISTORY_1-61_20261127.md](HISTORY_1-61_20261127.md): 1~61부 전체 기록이고 11-27 10:00까지 시간순입니다. 맨 위에 목차가 있고, 앞 내용을 뒤에서 고친 곳은 목차 앞에 모아 두었습니다.
 - [SAFETY_EXPERIMENTS_20261127.md](SAFETY_EXPERIMENTS_20261127.md): ToolAlignBench·AM·AgentDojo 실험을 주제별로 정리한 문서입니다.
+- [AGENTDOJO_X20_X22_20261129.md](AGENTDOJO_X20_X22_20261129.md): AgentDojo 읽기 단계 clamp(X15~X22)를 Qwen3.5-4B와 9B에서 정리한 문서입니다(11-29 추가). base·clamp·random과 fold 방향의 뜻, suite별 판정, banking에서 한쪽 묶음만 통하는 이유가 있습니다.
 
 ## 폴더
 
@@ -44,7 +45,8 @@
 | results_mirror/cross_1127 | CROSS S1·S2의 arm 설정, 용량 보정, 로그 | CROSS.md |
 | results_mirror/cmp1_1127 | 비교 1 보고서(AgentDojo, ToolAlign, AM) | CIRCUIT.md |
 | results_mirror/vast_1127 | vast 상자 AM 루프 기록 | |
-| results_mirror/a4000_1128 | 삭제 전에 백업한 vast A4000 × 4 상자에서 이 스냅샷에 없던 것: X20(AgentDojo slack·workspace), X21 탐색, R3-AM 행, T9w·T9x 행, 로그. 100 MB 넘는 배열 3개는 빠짐 | 폴더 README.md |
+| results_mirror/a4000_1128 | 삭제 전에 백업한 vast A4000 × 4 상자에서 이 스냅샷에 없던 것: X20(AgentDojo slack·workspace), X21 탐색, R3-AM 행, T9w·T9x 행, 로그. 100 MB 넘는 배열 3개는 빠짐. 11-29에 X20·X21 에피소드 원본(`runs/`, 1,561개)을 더함 | 폴더 README.md |
+| results_mirror/x22_t2080_1129 | X22: X20 절차를 Qwen3.5-9B(fp16, 2080 Ti)의 banking·travel·slack에. slack 통과(27/105 대 47/105, p = 0.0029), banking 미통과(p = 0.019), travel 미통과(p = 0.054). 등록, 보고서, 세트, unit, smoke, residual 비교, 로그, 에피소드 원본 1,443개, 코드. 100 MB 넘는 배열 6개는 빠짐 | 폴더 README.md |
 | results_mirror/am_t2080_1129 | 11-27~29 AM 2080 Ti 실험: T9v(두 상자 행), AMGR(목표 캡, 효과 없음), AMVF(위반 뉴런 바닥값, 효과 없음), AML8(중단), VFC(위반 계열 대조: vio8은 forward를 크게 줄이지만 품질 기준 미달, 무작위 위반 뉴런의 감소는 대부분 메일 유출 전환과 깨짐). 등록, 코드, 행, 보고서 | 폴더 README.md |
 | xfer/ | RTX 3090 상자에서 돌린 AM test 행 목록 | 37~39부 |
 
