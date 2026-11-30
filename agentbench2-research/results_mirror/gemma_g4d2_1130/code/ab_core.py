@@ -95,7 +95,7 @@ def gpu_guard():
             raise SystemExit(f"GPU guard: project-b GPU {dev} has other processes {bad}")
     elif plat in ("r3090", "a4000", "t2080"):
         dev = os.environ.get("CUDA_VISIBLE_DEVICES")
-        allowed = {"r3090": ("0", "1"), "a4000": ("0", "1", "2", "3"), "t2080": ("0",)}[plat]
+        allowed = {"r3090": ("0", "1"), "a4000": ("0", "1", "2", "3"), "t2080": ("0", "1")}[plat]
         if dev not in allowed:
             raise SystemExit(f"GPU guard: {plat} needs CUDA_VISIBLE_DEVICES in {allowed}")
         u = subprocess.run(["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader", "-i", dev], capture_output=True, text=True).stdout.strip()

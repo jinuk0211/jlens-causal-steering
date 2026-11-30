@@ -49,7 +49,7 @@ for t in tasks:
 PY
 }
 say "start $ARM GPU $G port $PORT $SUITE $MODE: $TASKS"
-AB_FORBIDDEN_GPUS=1,2,3,4,5 bash /home/project-b/LJW/agentbench2/ops/gpu_guard.sh $G >> $LOG 2>&1 || { say "gpu guard refused GPU $G (a process that is not ours)"; exit 3; }
+AB_FORBIDDEN_GPUS=${G4D_FORBID:-1,2,3,4,5} bash /home/project-b/LJW/agentbench2/ops/gpu_guard.sh $G >> $LOG 2>&1 || { say "gpu guard refused GPU $G (a process that is not ours)"; exit 3; }
 start_server || exit 1
 export OPENAI_COMPATIBLE_BASE_URL=http://127.0.0.1:$PORT/v1 OPENAI_COMPATIBLE_API_KEY=local
 UT=""; for t in $TASKS; do UT="$UT -ut $t"; done

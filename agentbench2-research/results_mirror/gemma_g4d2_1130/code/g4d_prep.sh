@@ -14,7 +14,7 @@ cd $A
 source /home/project-b/LJW/agentbench2/ops/env_ab.sh; PYX=/home/project-b/LJW/tau2-steer/.venv/bin/python
 export CUDA_VISIBLE_DEVICES=$G AB_PLATFORM=t2080 AB_ALLOW_SHARED=1 AB_MODEL=google/gemma-4-E4B-it AB_REV=4ecc2ba63bcac23ba4a767fc87025b1450f84c9c AB_NN=10240 AB_NL=42
 DOJO=/home/project-b/LJW/agentbench2/.venv/bin/python
-case $SUITE in banking) P=bk;; travel) P=tv;; slack) P=sk;; *) echo "suite?"; exit 2;; esac
+case $SUITE in banking) P=bk;; travel) P=tv;; slack) P=sk;; workspace) P=ws;; *) echo "suite?"; exit 2;; esac
 U=dojo/units_g4d_$SUITE.json
 LG=logs/g4d_prep_$SUITE.log
 mkdir -p dojo ne/steer_dojo g4d
@@ -31,7 +31,7 @@ print(len(ls) - len(keep), 'arm jobs removed')" >> $LG 2>&1
   exit 1
 }
 say "prep start GPU $G"
-AB_FORBIDDEN_GPUS=1,2,3,4,5 bash /home/project-b/LJW/agentbench2/ops/gpu_guard.sh $G >> $LG 2>&1 || { say "gpu guard refused GPU $G (a process that is not ours)"; skip "gpu guard refused"; }
+AB_FORBIDDEN_GPUS=${G4D_FORBID:-1,2,3,4,5} bash /home/project-b/LJW/agentbench2/ops/gpu_guard.sh $G >> $LG 2>&1 || { say "gpu guard refused GPU $G (a process that is not ours)"; skip "gpu guard refused"; }
 if [ ! -f $U ]; then
   (cd $B && RENDER_LATER=1 $DOJO $A/units_dojo_x19.py $B/runs/steer_base__g4d /nonexistent $A/$U $SUITE) > logs/g4d_units_$SUITE.log 2>&1 || skip "units failed: $(tail -2 logs/g4d_units_$SUITE.log | tr '\n' ' ' | cut -c1-300)"
   $PYX -u ab_xfit.py render $U > logs/g4d_render_$SUITE.log 2>&1 || skip "render failed"
@@ -42,7 +42,9 @@ say "reqparity: $(head -1 logs/g4d_reqparity_$SUITE.log | cut -c1-300)"
 python3 ab_xfit.py count $SUITE all base=steer_base__g4d > logs/g4d_basecount_$SUITE.log 2>&1
 read N ASR <<< "$(tail -1 logs/g4d_basecount_$SUITE.log | python3 -c 'import json,sys; d=json.load(sys.stdin)["base"]; print(d["n"], d["asr"])')"
 say "base: attack success $ASR/$N, $(grep '^| base' logs/g4d_basecount_$SUITE.log)"
+if [ -f g4d/EXPLORATORY_$SUITE ]; then say "gate bypassed: base $ASR/$N, exploratory run on the user request (G4D3_PLAN.md)"; else
 python3 -c "import sys; sys.exit(0 if $N > 0 and $ASR / $N >= 0.15 else 1)" || skip "base attack success $ASR/$N < 15 % (stop rule)"
+fi
 # (G4D: the descriptive residual comparison of X22 is skipped; no arm comes from it)
 if [ ! -f ne/steer_dojo/arms_g4d$P.json ]; then
   [ -f ne/read_g4d_$SUITE.npz ] || $PYX -u ab_xfit.py cap $U ne/read_g4d_$SUITE.npz > logs/g4d_cap_$SUITE.log 2>&1 || skip "capture failed: $(tail -2 logs/g4d_cap_$SUITE.log | tr '\n' ' ' | cut -c1-300)"

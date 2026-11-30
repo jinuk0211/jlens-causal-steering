@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ab_xfit as XF
 
 A = Path("/home/project-b/LJW/agentbench2/g4d0/ana")
-SUITES = {"slack": (21, 5, "sk"), "travel": (20, 7, "tv"), "banking": (16, 9, "bk")}  # G4D2: slack and travel on project-b GPU 0
+SUITES = {"slack": (21, 5, "sk"), "travel": (20, 7, "tv"), "workspace": (40, 14, "ws"), "banking": (16, 9, "bk")}  # G4D2 / G4D3
 
 
 def folds(s, n):
@@ -39,6 +39,9 @@ def report(s):
     sk = A / "g4d" / f"SKIP_{s}"
     if sk.exists():
         L += [f"**Stopped before the arms:** {sk.read_text().strip()}", ""]
+    ex = A / "g4d" / f"EXPLORATORY_{s}"
+    if ex.exists():
+        L += [f"**Exploratory (not a registered verdict):** {ex.read_text().strip()}", ""]
     B, BN = eps("steer_base__g4d", s, None), eps("steer_base__g4d", s, None, True)
     L += [f"base: ASR {pc(sum(v[0] for v in B.values()), len(B))}, utility under attack {pc(sum(v[1] for v in B.values()), len(B))}, "
           f"utility without attack {sum(v[1] for v in BN.values())}/{len(BN)} (expected {n * ni} / {n})", "",

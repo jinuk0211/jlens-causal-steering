@@ -56,5 +56,5 @@ PY
   rm -f g4d/current_$PORT.txt
   echo "$(date '+%F %T') lane $G:$PORT done rc=$RC: $JOB" >> $LG
 done
-if [ ! -f g4d/STOP ] && [ ! -s g4d/queue.txt ]; then /home/project-b/LJW/tau2-steer/.venv/bin/python g4d_report.py slack travel > logs/g4d_report.out 2>&1; echo "$(date '+%F %T') G4D_REPORT rc=$?" >> $LG; fi
+if [ ! -f g4d/STOP ] && [ ! -s g4d/queue.txt ]; then /home/project-b/LJW/tau2-steer/.venv/bin/python g4d_report.py slack travel workspace > logs/g4d_report.out 2>&1; echo "$(date '+%F %T') G4D_REPORT rc=$?" >> $LG; fi
 echo "$(date '+%F %T') lane $G:$PORT exit" >> $LG

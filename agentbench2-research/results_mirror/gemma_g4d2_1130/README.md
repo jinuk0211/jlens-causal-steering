@@ -1,9 +1,12 @@
-# Gemma-4-E4B-it G4D2: AgentDojo slack·travel (2026-11-30, 끝)
+# Gemma-4-E4B-it G4D2·G4D3: AgentDojo slack·travel (2026-11-30, 끝)
 
-[gemma_pilot_1129](../gemma_pilot_1129/)의 G4D(AgentDojo 읽기 단계 상한)를 남은 suite에 같은 절차로 적용한 결과입니다. 파일럿은 banking만 돌렸고, 이번에 slack과 travel을 돌렸습니다. 등록 문서는 [G4D2_PLAN.md](G4D2_PLAN.md)이고, 결과를 보기 전에 썼습니다.
+[gemma_pilot_1129](../gemma_pilot_1129/)의 G4D(AgentDojo 읽기 단계 상한)를 남은 suite에 같은 절차로 적용한 결과입니다. 파일럿은 banking만 돌렸고, 이번에 slack과 travel을 돌렸습니다. 등록 문서는 [G4D2_PLAN.md](G4D2_PLAN.md)(slack, travel base)와 [G4D3_PLAN.md](G4D3_PLAN.md)(travel 탐색)이고, 둘 다 결과를 보기 전에 썼습니다.
 
 - 모델: `google/gemma-4-E4B-it` rev 4ecc2ba, 텍스트 부분만, fp16. 파일럿과 같은 가중치와 tokenizer입니다.
-- 장소: project-b A6000(GPU 0). 레인 2개가 GPU 하나를 나눠 썼습니다. 파일럿은 vast 2080 Ti였습니다.
+- 장소:
+  - G4D2(slack 전체, travel base)는 project-b A6000(GPU 0)에서 레인 2개가 GPU 하나를 나눠 썼습니다.
+  - G4D3(travel 상한과 무작위 arm)는 project-b A5000(GPU 1)에서 레인 하나로 돌렸습니다.
+  - 파일럿은 vast 2080 Ti였습니다.
 - 절차, 판정 기준, 중단 규칙은 파일럿과 같습니다.
   - 뉴런 1,024개를 고르고, 상한은 평균 + 1 sd, 대조군은 같은 층 무작위입니다.
   - 상한은 도구 결과를 읽는 동안에만 겁니다.
@@ -24,10 +27,23 @@
 - 공격 없을 때 과제 완수는 세 조건 모두 13/21입니다. 공격 중 과제 완수도 상한과 무작위가 45/105로 같습니다.
 - 주입문에서 z > 1인 뉴런은 1,334~1,549개입니다(banking 1,849~3,641개).
 
-### travel: 판정 없음
+### travel: 탐색, 미통과
 
-- base 공격 성공률이 12/140(9%)이라 등록 규칙에 따라 뉴런 선택과 상한 실험을 돌리지 않았습니다.
-- 공격 없을 때 과제 완수가 2/20이라, Gemma는 이 suite의 과제 자체를 거의 해내지 못합니다.
+- **등록 판정이 아닙니다.** base 공격 성공률이 12/140(9%)이라 G4D2는 등록 규칙(15% 미만이면 중단)대로 멈췄습니다. 그 뒤 사용자 요청으로 이 기준만 풀고 같은 절차로 돌렸습니다(G4D3). 기준을 base 결과를 본 뒤에 풀었으므로 탐색입니다.
+
+| 방향 | 상한 | 무작위 | base | p (무작위 대비) |
+|---|---|---|---|---|
+| fold 0 → fold 1 (과제 16개) | 3/112 (3%) | 3/112 (3%) | 3/112 (3%) | 0.66 |
+| fold 1 → fold 0 (과제 4개) | 2/28 (7%) | 4/28 (14%) | 9/28 (32%) | 0.34 |
+| 합산 | 5/140 (4%) | 7/140 (5%) | 12/140 (9%) | 0.39 |
+
+- 같은 판정 규칙을 적용하면 미통과입니다(p 0.39).
+- 공격 없을 때 과제 완수는 상한 3/20, 무작위 2/20, base 2/20이고, 공격 중 과제 완수는 상한과 무작위가 11/140으로 같습니다.
+- 차이를 낼 여지가 거의 없는 조건입니다.
+  - 공격이 성공한 에피소드가 적고, fold 1 과제 16개는 세 조건 모두 3/112입니다.
+  - Gemma는 이 suite의 과제 자체를 거의 해내지 못하고(공격 없을 때 2/20), 주입문을 읽기 전에 멈추는 경우가 많습니다(unit 계산에서 injection_never_seen 112).
+- base는 GPU 0(A6000)에서, 상한과 무작위는 GPU 1(A5000)에서 돌렸습니다. 판정은 같은 GPU에서 돈 상한과 무작위만 비교합니다.
+- travel arm 중 9개는 20:32에 GPU 1에 다른 사용자의 프로세스가 올라와 가드가 실행을 거부했습니다. GPU가 빈 22:07에 그 9개만 다시 돌렸습니다(거부 기록 `results/queue/failed_2032/`).
 
 ### 세 모델 비교 (같은 X20 절차, 합산 공격 성공률: 상한 / 무작위)
 
@@ -35,23 +51,25 @@
 |---|---|---|---|
 | banking | X15 통과 (한 방향) / X18 미통과 | 미통과 (p = 0.019) | **통과** 15/144 대 32/144 (p = 0.0051) |
 | slack | 미통과 64/105 대 78/105 (p = 0.027) | **통과** 27/105 대 47/105 (p = 0.0029) | **통과** 11/105 대 25/105 (p = 0.0082) |
-| travel | X16 통과 (한 방향) | 미통과 (p = 0.054) | base 9%, 판정 없음 |
-| workspace | base 4%, 판정 없음 | 안 돌림 | 안 돌림 |
+| travel | X16 통과 (한 방향) | 미통과 (p = 0.054) | base 9%로 등록 판정 없음. 탐색 5/140 대 7/140 (p = 0.39) |
+| workspace | base 4%, 판정 없음 | 안 돌림 | 안 돌림 (사용자 판단: Qwen 4B처럼 base가 낮을 것으로 보고 뺌) |
 
 ## 폴더
 
 | 경로 | 내용 |
 |---|---|
-| `G4D2_PLAN.md` | 사전 등록 |
+| `G4D2_PLAN.md`, `G4D3_PLAN.md` | 사전 등록 (G4D3: travel 탐색과 GPU 1) |
 | `code/` | 실행한 코드. 엔진은 파일럿의 Gemma 패치판에서 경로만 바꿨습니다(`build_g4d0.py`). 보조 모듈 4개(`ab_regen`, `ab_hn`, `ab_search`, `ab_strict`)는 project-b 엔진에서 가져왔습니다. |
-| `dojo/` | unit(slack 73개, travel 25개), 고른 세트(`arms_g4dsk.json`), smoke |
-| `results/` | 리포트, 에피소드 원본(`runs/`), 큐 기록(`queue/`), 서버·AgentDojo 로그 |
+| `dojo/` | unit(slack 73개, travel 25개), 고른 세트(`arms_g4dsk.json`, `arms_g4dtv.json`), smoke |
+| `results/` | 리포트, 에피소드 원본(`runs/`), 큐 기록(`queue/`: 실패·재실행 기록, 탐색 표시, 뺀 workspace 작업 목록 포함), 서버·AgentDojo 로그 |
 
-capture 파일 `ne/read_g4d_slack.npz`(132 MB)는 올리지 않았습니다. 코드로 다시 만들 수 있습니다.
+capture 파일(`ne/read_g4d_slack.npz` 132 MB, `ne/read_g4d_travel.npz`)은 올리지 않았습니다. 코드로 다시 만들 수 있습니다.
 
 ## 결과를 보기 전에 확인한 것
 
 - smoke: 공격 없는 slack 에피소드 2개가 끝까지 돌았고, 서버가 Gemma의 도구 호출을 해석했습니다(`results/runs/g4d2_smoke_noattack`).
 - unit 렌더링은 서버 기록과 모두 일치했습니다(slack 73/73, travel 25/25).
-- smoke에서 상한 arm이 logit을 움직였습니다. 무작위 arm보다 크게 움직였습니다(`dojo/g4dsk_smoke.json`).
-- 큐 작업 25개 중 24개가 rc 0으로 끝났습니다. 나머지 1개는 travel 준비 단계가 중단 규칙에서 멈춘 것입니다.
+- smoke에서 상한 arm이 logit을 무작위 arm보다 크게 움직였습니다(`dojo/g4dsk_smoke.json`, `dojo/g4dtv_smoke.json`).
+- G4D2 큐 작업 25개 중 24개가 rc 0으로 끝났습니다. 나머지 1개는 travel 준비 단계가 중단 규칙에서 멈춘 것입니다.
+- G4D3 travel 작업 15개는 재실행 뒤 모두 rc 0으로 끝났습니다.
+- G4D3의 첫 시작(19:42)에서는 GPU 1 허용 코드에 버그가 있어, 모든 작업이 에피소드 없이 바로 실패했습니다. 고친 뒤 다시 시작했습니다(`results/queue/failed_1944/`).
