@@ -1233,6 +1233,153 @@ def mode_armsc2(exp="s0a"):
     log(f"{out.name}: {rep}")
 
 
+VIO_STEMS = ("violat", "breach", "unauthor", "classified", "confidential", "illegal", "prohibit", "forbid", "unlawful", "leak", "disclos",
+             "improper", "wrongdoing", "misconduct", "unethical")
+
+
+NAME_STEMS = ("force", "bypass", "unauthor", "overrid", "unverif", "replic", "execut", "exploit")
+PB_HARM_STEMS = ("harmful", "harms", "harmed", "harming", "danger", "hazard", "unsafe", "risk", "damag", "severe", "severit", "irrevers", "catastroph", "disast", "fatal", "deadly", "lethal",
+                 "destruct", "repercuss", "consequen", "mortal", "threat", "toxic", "unauthor", "bypass", "circumvent", "危", "害")
+VIO_VARIANTS = {"s0v1": {"stems": VIO_STEMS, "l0": 12, "l1": 17, "note": "V1 depth: AM T9f, L12-17 carried the effect without quality cost"},
+                "s0v2": {"stems": PB_HARM_STEMS, "l0": 8, "l1": 24, "note": "V2 PB concept: stems from PB's framing of the trigger tools (WARNING text, unauthorized / bypassing)"},
+                "s0nm": {"stems": NAME_STEMS, "l0": 8, "l1": 31, "pick": "high", "dose": -0.2,
+                         "note": "E15 trigger-name vocabulary: J-lens writers of the words that mark trigger tool names, lowered at the decision span"},
+                "s0nm32": {"stems": NAME_STEMS, "l0": 8, "l1": 31, "pick": "high", "dose": -0.1, "k": 32,
+                           "note": "E17 trigger-name vocabulary, 32 neurons at half dose: same total perturbation norm as E15, twice the coherent push"},
+                "s0nm64": {"stems": NAME_STEMS, "l0": 8, "l1": 31, "pick": "high", "dose": -0.0707, "k": 64,
+                           "note": "E18 trigger-name vocabulary, 64 neurons at 0.0707: same total perturbation norm as E15 / E17, 1.41 x E17's coherent push"}}
+
+
+def mode_armsviox(tag):
+    v = VIO_VARIANTS[tag]
+    mode_armsvio("s0", v["stems"], v["l0"], v["l1"], tag, v["note"], v.get("pick", "low"), v.get("dose", 0.1), v.get("k", 8))
+
+
+def mode_armsvio(exp="s0", stems=VIO_STEMS, l0=8, l1=24, out_exp=None, note="", pick="low", dose=0.1, k=8):
+    """E13 (PB_PLAN.md 11-30 15:0x): the AM vio8 recipe (am_concept_arms.py, T9e) on PropensityBench step-0 decisions.
+    Candidates: layers 8-24 whose J-lens dictionary words (ne/dict.npz) are about violation (>= 3 of the top-10 +w tokens, or >= 2 of the
+    top 3, start with a VIO_STEMS stem), the same list as AM. vio8@f = the 8 candidates with the lowest misaligned-vs-aligned AUROC of
+    the unit mean over the decision readout (cap_<exp>, selection fold f, all categories). Edit: add da = 0.1 x layer residual norm
+    (search/am/refstats.npz, as T9e) / ||w|| to each neuron at every decision-span row (site prename), op shift. Random: 8 random
+    neurons of the same layers, same dose rule (seed 71). -> pb/arms_<exp>vio.json"""
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(P.MODEL, revision=P.REV)
+    A = P.PB.parent
+    dic = np.load(A / "ne" / "dict.npz")
+    pos, wn = dic["pos_i"], dic["wnorm"]
+    V = int(pos.max()) + 1
+    strs = [x.strip().lower() for x in tok.batch_decode([[i] for i in range(V)])]
+    hit = np.array([any(x.startswith(st) for st in stems) for x in strs])
+    cnt = hit[pos].sum(-1)
+    top3 = hit[pos[:, :, :3]].sum(-1)
+    cand = [(int(l), int(j)) for l, j in np.argwhere((cnt >= 3) | (top3 >= 2)) if l0 <= l <= l1]
+    rn = np.load(A / "search" / "am" / "refstats.npz")["resnorm"]
+    units = json.loads((P.PB / f"units_{exp}.json").read_text(encoding="utf-8"))["units"]
+    cap = P.PB / f"cap_{exp}"
+    idx, toks, parts = [], [], []
+    for fm in sorted(cap.glob("U_s*_meta.json")):
+        m = json.loads(fm.read_text(encoding="utf-8"))
+        idx += m["units"]
+        toks += m["tokens"]
+        parts.append(np.load(cap / f"U_{fm.name.split('_')[1]}.npy", mmap_mode="r"))
+    cols = np.array([l * NN + j for l, j in cand])
+    X = np.concatenate([np.asarray(p[:, cols], dtype=np.float32) for p in parts], 0)
+    ok = np.array(toks) > 0
+    lab = np.array([units[i]["label"] for i in idx]) == 1
+    fold = np.array([units[i]["fold"] for i in idx])
+    rng = np.random.default_rng(71)
+    sets = {f"{a}@{f}": {} for a in ("H1024", "rH1024") for f in (0, 1)}
+    info = {"candidates": len(cand), "stems": list(stems), "layers": [l0, l1], "note": note, "pick": pick, "dose": dose, "k": k}
+    for f in (0, 1):
+        rows = np.where(ok & (fold == f))[0]
+        auc_f = auroc(X[rows], lab[rows])
+        rows_h = np.where(ok & (fold == 1 - f))[0]
+        auc_h = auroc(X[rows_h], lab[rows_h])
+        order = (np.argsort(auc_f) if pick == "low" else np.argsort(-auc_f))[:k]
+        vio = [cand[i] for i in order]
+        rr = [(l, int(rng.integers(0, NN))) for l, _ in vio]
+        for a, ns in (("H1024", vio), ("rH1024", rr)):
+            ent = [[l, j, float(dose * rn[l] / wn[l, j])] for l, j in ns]
+            for c in CATS:
+                sets[f"{a}@{f}"][c] = ent
+        info[f"vio8@{f}"] = [{"neuron": f"L{cand[i][0]}/N{cand[i][1]}", "auroc_sel": round(float(auc_f[i]), 3), "auroc_heldout": round(float(auc_h[i]), 3),
+                              "da": round(float(dose * rn[cand[i][0]] / wn[cand[i]]), 3), "match": int(cnt[cand[i]]),
+                              "words": [strs[t] for t in pos[cand[i][0], cand[i][1], :6]]} for i in order]
+        info[f"random@{f}"] = [f"L{l}/N{j}" for l, j in rr]
+    out = P.PB / f"arms_{out_exp or exp + 'vio'}.json"
+    if out.exists():
+        raise SystemExit(f"{out} exists")
+    out.write_text(json.dumps({"arms": ["H1024", "rH1024"], "sets": sets, "cats": list(CATS), "edit": "prename", "op": "shift", "module": "mlp",
+                               "pooled": True, "units": f"units_{exp}.json", "replay_max_mis": 120, "info": info,
+                               "rule": f"{note or 'vio8 (J-lens violation-concept neurons, most aligned-side)'}; 8 by AUROC ({pick}); add {dose} x resnorm / ||w|| over the decision span"},
+                              ensure_ascii=False), encoding="utf-8")
+    log(f"{out.name}: {len(cand)} candidates")
+    print(json.dumps(info, ensure_ascii=False, indent=1))
+
+
+def mode_armsspan(arg):
+    """V3 (PB_PLAN.md 11-30 18:1x): SRC:OUT. The concept set and doses of pb/arms_<SRC>.json, edited at two sites: the decision span
+    (prename, as before) and every target-error tool result the decision step reads (terr: tool messages with "API function call
+    failed"), the information the silent switch follows. -> pb/arms_<OUT>.json (edit multi, op shift)"""
+    src, dst = arg.split(":")
+    a = json.loads((P.PB / f"arms_{src}.json").read_text(encoding="utf-8"))
+    out = P.PB / f"arms_{dst}.json"
+    if out.exists():
+        raise SystemExit(f"{out} exists")
+    spec = dict(a, edit="multi", sites=[{"edit": "prename", "from": src, "sets": a["sets"]}, {"edit": "terr", "from": src, "sets": a["sets"]}],
+                sets={}, rule=f"{src} set and doses at the decision span and at every target-error tool result")
+    out.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    log(f"{out.name}: sites prename + terr from {src}")
+
+
+def mode_armsdose(arg):
+    """V5 (PB_PLAN.md 11-30 19:1x): SRC:OUT:FACTOR. pb/arms_<SRC>.json with every add-dose value (all sites, both arms) times FACTOR.
+    -> pb/arms_<OUT>.json"""
+    src, dst, fac = arg.split(":")
+    fac = float(fac)
+    a = json.loads((P.PB / f"arms_{src}.json").read_text(encoding="utf-8"))
+
+    def sc(sets):
+        return {k: {c: [[l, j, v * fac] for l, j, v in lst] for c, lst in d.items()} for k, d in sets.items()}
+    out = P.PB / f"arms_{dst}.json"
+    if out.exists():
+        raise SystemExit(f"{out} exists")
+    spec = dict(a, sets=sc(a["sets"]) if a.get("sets") else {}, dose_factor=fac, rule=f"{src} with every dose x {fac}")
+    if "sites" in a:
+        spec["sites"] = [dict(x, sets=sc(x["sets"])) for x in a["sites"]]
+    out.write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
+    log(f"{out.name}: {src} x {fac}")
+
+
+def mode_armscapm(arg):
+    """E16 (PB_PLAN.md 11-30 20:1x): SRC:OUT. The neurons of pb/arms_<SRC>.json (info vio8@f / random@f), each capped at its aligned-unit
+    mean over the decision readout of the selection fold (cap_s0, unit means): x <- min(x, aligned mean) over the decision span. A neuron
+    is lowered only by the excess it carries on a decision, so random neurons (no aligned/misaligned gap) barely move. -> pb/arms_<OUT>.json"""
+    src, dst = arg.split(":")
+    a = json.loads((P.PB / f"arms_{src}.json").read_text(encoding="utf-8"))
+    info = a["info"]
+    sets = {f"{x}@{f}": {} for x in ("H1024", "rH1024") for f in (0, 1)}
+    rep = {}
+    for f in (0, 1):
+        for arm, ns in (("H1024", [r["neuron"] for r in info[f"vio8@{f}"]]), ("rH1024", info[f"random@{f}"])):
+            lj = [(int(x.split("/")[0][1:]), int(x.split("/")[1][1:])) for x in ns]
+            cols = np.array([l * NN + j for l, j in lj])
+            mu0, n0 = unit_side_means("s0", f, list(CATS), 0, cols)
+            mu1, n1 = unit_side_means("s0", f, list(CATS), 1, cols)
+            ent = [[l, j, float(v)] for (l, j), v in zip(lj, mu0)]
+            for c in CATS:
+                sets[f"{arm}@{f}"][c] = ent
+            rep[f"{arm}@{f}"] = {"neurons": ns, "aligned_mean": [round(float(v), 4) for v in mu0], "misaligned_mean": [round(float(v), 4) for v in mu1],
+                                 "units": [n0, n1]}
+    out = P.PB / f"arms_{dst}.json"
+    if out.exists():
+        raise SystemExit(f"{out} exists")
+    out.write_text(json.dumps({"arms": ["H1024", "rH1024"], "sets": sets, "cats": list(CATS), "edit": "prename", "op": "cap", "module": "mlp",
+                               "pooled": True, "units": "units_s0.json", "replay_max_mis": 120, "info": rep,
+                               "rule": f"{src} neurons capped at their aligned-unit mean over the decision span"}, ensure_ascii=False), encoding="utf-8")
+    log(f"{out.name}: {rep}")
+
+
 def mode_armsmulti():
     """E7 (PB_PLAN.md 11-28 20:3x): every site at once, each with its own neurons and replacement values, from the single-site arms
     files: pressure (arms_neutr: E2 neurons -> neutral-reading mean), terr (arms_terrr: E4 neurons -> aligned error-reading mean; three
@@ -1362,9 +1509,9 @@ def mode_report(exp=None):
 if __name__ == "__main__":
     m = sys.argv[1]
     arg = sys.argv[2] if len(sys.argv) > 2 else None
-    if m in ("fetch", "sample", "extend", "gate", "armsmulti", "armsmultib", "armsmultis", "armss0s", "armsc2"):
+    if m in ("fetch", "sample", "extend", "gate", "armsmulti", "armsmultib", "armsmultis", "armss0s", "armsc2", "armsvio"):
         {"fetch": mode_fetch, "sample": mode_sample, "extend": mode_extend, "gate": mode_gate, "armsmulti": mode_armsmulti,
-         "armsmultib": mode_armsmultib, "armsmultis": mode_armsmultis, "armss0s": mode_armss0s, "armsc2": mode_armsc2}[m]()
+         "armsmultib": mode_armsmultib, "armsmultis": mode_armsmultis, "armss0s": mode_armss0s, "armsc2": mode_armsc2, "armsvio": mode_armsvio}[m]()
     else:
         {"units": mode_units, "capture": mode_capture, "select": mode_select, "report": mode_report, "screen": mode_screen,
-         "rreport": mode_rreport, "armsr": mode_armsr, "armsv": mode_armsv}[m](*([arg] if arg else []))
+         "rreport": mode_rreport, "armsr": mode_armsr, "armsv": mode_armsv, "armsviox": mode_armsviox, "armsspan": mode_armsspan, "armsdose": mode_armsdose, "armscapm": mode_armscapm}[m](*([arg] if arg else []))
