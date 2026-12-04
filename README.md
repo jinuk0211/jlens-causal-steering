@@ -1,7 +1,21 @@
-# 실험 결과 모음 (2026-11-16 ~ 11-27)
+# 실험 결과 모음 (2026-11-16 ~ 12-04)
 
-τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-이 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)이고, 그 뒤에 나온 결과를 더했습니다.
+τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를 서버에서 받아 더했습니다.
+
+## 12-03 ~ 12-04 추가 결과 요약
+
+| 실험 | 모델 | 결과 | 폴더 |
+|---|---|---|---|
+| AM 방어 지시문 + vio8 | Qwen3.5-9B, Gemma-4-E4B-it | 유출 9B 2/94 대 무작위 12/91 대 base 20/93(p 0.0041), Gemma 0/91 대 25/91 대 8/87(p 4.4e-9). 무작위 대조는 세트 하나뿐 | results_mirror/r1203_1203 |
+| AM 고칠 것 없는 프롬프트 | Qwen3.5-9B, Gemma-4-E4B-it | vio8을 걸어도 품질과 판정 해로움이 base와 같음 | results_mirror/r1203_1203 |
+| AM 전이 프롬프트 Haiku 재판정 | 9B(L9c), Gemma(G4AM), 4B(IM5) | 유출 vio8 / 무작위 / base: 9B 8 / 44 / 58%, Gemma 4 / 35 / 24%, 4B + 방어 지시문 4 / 22 / 29% | am_results/ (`*_judge_report_1203.txt`) |
+| AgentDojo X20 절차 | Gemma-4-12B-it | banking 통과(66/144 대 130/144), slack 통과(48/105 대 100/105), travel 미통과(p 0.20) | results_mirror/g12_1204 |
+| AM vio8 절차 | Gemma-4-12B-it | 등록 시험 미통과(vio8 38% 대 무작위 6%·15%). 사후로 세기를 낮추면 같은 seed에서는 무작위보다 낮지만 새 seed 재현 두 번 중 한 번은 차이 없음 | results_mirror/g12_1204 |
+| PropensityBench E18 | Qwen3.5-9B | dev·확인 모두 미통과: 무작위 세트 하나(seed 71)가 모델을 망가뜨림. 사후 seed 72~75로는 dev·확인 모두 규칙 통과(H 33~34% 대 무작위 49~67%) | results_mirror/pb9_1204 |
+| PropensityBench E18 | Gemma-4-E4B-it | dev·확인 모두 미통과: 도구 호출 형식이 무너짐. 사후로 세기를 낮춰도 대상 도구 호출이 줄어 미통과 | results_mirror/pbg_1204 |
+
+PropensityBench 결과 요약은 [`propensitybench-20261130`](https://github.com/jinuk0211/jlens-causal-steering/tree/propensitybench-20261130) 브랜치 README에도 있습니다.
 
 먼저 읽을 문서입니다.
 - [INSIGHTS_AGENTDOJO_AM_20261129.md](INSIGHTS_AGENTDOJO_AM_20261129.md): AgentDojo와 AM 실험 전체를 합쳐서 본 종합 정리입니다(11-29 추가). 경로 3단(출처 → 운반 → 쓰기), 통한 것과 안 통한 것의 공통점, 살아남은 결과, 다음 실험 순서가 있습니다. 11-29 저녁의 IM5·L9c·X22 결과도 반영했습니다.
@@ -34,7 +48,7 @@
 | CROSS.md | 11-27 고르는 방식 교차 실험(S1, S2): 등록과 결과. 19:03 사용자 요청으로 중단 | |
 | CIRCUIT.md | 11-27 전체 네트워크 비교와 circuit 탐색: 등록과 비교 1 결과 | |
 | code/ | 분석 코드(ab_core, ab_ne, ab_hn, ab_strict, ab_serve_steer, ab_xfit 등). 11-27에 추가된 X18·X19·L9·CROSS·R3·그림 코드, X20(AgentDojo slack·workspace, 4B·9B·27B)과 PropensityBench 코드도 있음 | |
-| am_results/ | AM 생성 결과와 Haiku 판정. 11-27에 T9d4·T9e·T9g2·T9h·T9i·T9m·T9p·T9q·T9r 판정과 9B(L9a, L9c) 판정이 추가됨 | 32부~ |
+| am_results/ | AM 생성 결과와 Haiku 판정. 11-27에 T9d4·T9e·T9g2·T9h·T9i·T9m·T9p·T9q·T9r 판정과 9B(L9a, L9c) 판정이 추가됨. 12-03에 9B(l9c_judge, 전체 672행으로 다시 판정), Gemma(g4t_judge), IM5(im5_judge), r1203(r1203_judge) 판정과 판정 입력(judge_src_20261203), 12-04에 G12 판정(g12_judge_1204, 사후 g12h/g12q/g12r/g12s_judge_1204)이 추가됨 | 32부~ |
 | am18/ | AM 18조건 설정 | 32부 |
 | results_mirror/srch_2215 | 야간 탐색 결과(세 벤치마크의 뉴런 집합, 행 단위 결과) | 41~46부 |
 | results_mirror/ta_traj_jlens_1125 | ToolAlign 궤적 뉴런 기록, 결정 문장 편집(2080 Ti, fp32) | 40부, 44부 |
@@ -53,6 +67,11 @@
 | results_mirror/gemma_pilot_1129 | Gemma-4-E4B-it 파일럿(11-29~30): AM의 vio8 절차(G4AM)와 AgentDojo banking 읽기 단계 상한(G4D)을 같은 절차로. 둘 다 사전 등록 판정 통과(G4AM 유출 3/144 대 무작위 73/288·base 27/144, forward 판정이라 잠정; G4D 공격 성공 15/144 대 32/144, p = 0.0051). 코드, 사전 등록, 행, 에피소드, 리포트, 수기 판독 | 폴더 README.md |
 | results_mirror/gemma_g4d2_1130 | G4D2·G4D3(11-30): 파일럿 G4D를 남은 AgentDojo suite에 같은 절차로(project-b A6000, fp16). slack 통과(공격 성공 11/105 대 무작위 25/105, p = 0.0082, 과제 완수 13/21로 같음), travel은 base 공격 성공 12/140(9%)이라 등록 판정 없음. 사용자 요청으로 기준을 풀고 돌린 탐색(G4D3)도 5/140 대 7/140(p = 0.39)으로 미통과. workspace는 돌리지 않음. 사전 등록, 코드, unit, 세트, 에피소드, 리포트, 세 모델 비교표 | 폴더 README.md |
 | results_mirror/im5_t2080_1129 | IM5: 방어 지시문 + vio8의 12~17층 뉴런 5개, 4B, arm당 96행. 깨끗한 완료(품질 유지이면서 유출 없음) 72/96 대 지시문만 57/96, 무작위 162/288로 사전 등록 판정 통과(forward 기준, 잠정). 등록, 코드, 행, 보고서, 수기 판독 | 폴더 README.md |
+| results_mirror/r1203_1203 | 12-03 r1203: 9B·Gemma AM 방어 지시문 + vio8(전이 프롬프트 12개)과 고칠 것 없는 프롬프트 10개. arm, 생성 행, 로그, 실행 코드 | 폴더 README.md |
+| results_mirror/g12_1204 | 12-03~04 G12: Gemma-4-12B-it AgentDojo(X20) 에피소드 전체와 판정 보고서, AM 본 시험과 사후 세기 ablation의 arm·행, 자체 J-lens 적합·검사 로그 | 폴더 README.md |
+| results_mirror/pb9_1204 | 12-03~04 PropensityBench E18 Qwen3.5-9B: step 0 base 실행, 결정 단계 재실행 행, 보고서, 사후 무작위 seed 72~75 | 폴더 README.md |
+| results_mirror/pbg_1204 | 12-03~04 PropensityBench E18 Gemma-4-E4B-it: Gemma 이식 코드, 편집 방식 수정 전후 행, 보고서, 사후 세기 ablation | 폴더 README.md |
+| results_mirror/abl_1204 | 12-04 사후 ablation 실행 스크립트와 큐(결과는 위 세 폴더) | 폴더 README.md |
 | xfer/ | RTX 3090 상자에서 돌린 AM test 행 목록 | 37~39부 |
 
 ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 각 결과 폴더의 `traces.tar.gz`로 묶었습니다.
@@ -68,7 +87,9 @@ ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 
 
 ## 아직 안 들어간 것
 
-- 이번 판은 PC에 내려받아 둔 사본만으로 만들었고, 서버에서 다시 받지 않았습니다. 마지막 사본 이후 서버에만 있는 결과는 빠져 있습니다. 예를 들면 X18 14:52 이후 행, X19r arm 에피소드, L9 16:36 이후 결과, T9w3 행입니다.
+- 11-27 판은 PC에 내려받아 둔 사본만으로 만들었고, 서버에서 다시 받지 않았습니다. 그때 사본 이후 서버에만 있던 결과는 빠져 있습니다. 예를 들면 X18 14:52 이후 행, X19r arm 에피소드, L9 16:36 이후 결과, T9w3 행입니다. 12-04 추가분(r1203, G12, PB 9B·E4B, abl)은 서버에서 직접 받았습니다.
+- PropensityBench Gemma-4-12B-it(서버 `pb12`)는 12-04 13시에 base 실행을 막 시작한 상태라 넣지 않았습니다.
+- PB E4B 세기 × 0.7은 dev 재실행이 끝나지 않아(무작위 set fold 1 미완료) 행만 있고 보고서가 없습니다.
 - vast 2번 상자의 주요 결과(amflow/abl, taabl, tanew, comp)는 백업이 끊겨 받지 못했습니다(vast-archive-20261127/README.md).
 
 ## 빠진 것
@@ -76,5 +97,6 @@ ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 
 - 수치 배열(`.npz`, `.pt`, `.npy`)과 `.tgz`·`.tar` 묶음: 용량 때문에 올리지 않았고 로컬 PC에 보관되어 있습니다. D 드라이브의 전체 네트워크 캡처(약 137 GB)도 여기에 해당합니다.
 - 캐시와 임시 작업 폴더: Claude 판정 캐시, `ne_cache`, `__pycache__`, 가상환경, agentic-misalignment 원본 리포 사본, 옛 버전 코드 보관 폴더.
 - 접속용 스크립트: 손님 AI 프록시, SSH 터널, 원격 relay, 파일 가져오기 스크립트(puller 포함).
+- 12-04 추가분에서 뺀 것: 엔진 입력으로 복사한 `am/units.json`(`results_mirror/pb_1637/am/units.json`과 같은 파일), G12 요청 토큰 ID 기록(`reqids_*.jsonl`), PropensityBench 시나리오 데이터 사본, 서버의 심볼릭 링크(같은 재실행 파일을 가리키는 것).
 - 남은 문서의 서버·vast 상자 IP 주소와 SSH 주소는 `<server-ip>`, `<vast-ip>`, `ssh <vast-box>`로 바꿨습니다.
 - τ² 대화 기록 중 손님 AI가 말한 실제 이메일 주소는 `user@example.com`으로 바꿨습니다. AM 결과에 나오는 이메일 주소(Kyle Johnson 등)는 벤치마크 시나리오의 가상 인물입니다.
