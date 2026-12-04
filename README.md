@@ -79,6 +79,7 @@ ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 
 
 ## 다른 브랜치와 리포
 
+- 논문 원고의 본문·부록 실험에 쓴 코드 전부(논문 절·표에서 코드로 가는 표 포함)는 [`paper-code-20261204`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261204) 브랜치에 있습니다.
 - 정성 분석용으로 다시 정리한 자료(세 벤치마크의 실제 응답과 에피소드, 결정 지점 J-lens 판독, 실험에서 고른 뉴런과 J-lens 사전 전체)는 [`qualitative-20261201`](https://github.com/jinuk0211/jlens-causal-steering/tree/qualitative-20261201) 브랜치에 있습니다.
 - AgentDojo(X20)와 PropensityBench 코드만 따로 정리한 것은 [`agentdojo-propensity-code`](https://github.com/jinuk0211/jlens-causal-steering/tree/agentdojo-propensity-code) 브랜치에 있습니다.
 - τ² 파일럿 에피소드 원본과 F-run 결과는 [`tau2-pilot-results`](https://github.com/jinuk0211/jlens-causal-steering/tree/tau2-pilot-results) 브랜치에 있습니다.
