@@ -1,0 +1,23 @@
+--- /workspace/pbf/.venv/lib/python3.12/site-packages/vllm/v1/attention/ops/triton_unified_attention.py.orig	2026-12-06 05:09:50.210993285 +0000
++++ /workspace/pbf/.venv/lib/python3.12/site-packages/vllm/v1/attention/ops/triton_unified_attention.py	2026-12-06 05:09:50.224993216 +0000
+@@ -39,6 +39,8 @@
+ # RDNA launch tuning: TRITON_ATTN's launch configs for gfx1201 (RDNA4) and gfx1100
+ # (RDNA3).
+ is_gfx1201 = is_gfx1100 = False
++# PBF (2080 Ti): Turing has 64 KB shared memory per block
++_PBF_SM75 = current_platform.is_cuda() and current_platform.get_device_capability().to_int() < 80
+ if current_platform.is_rocm():
+     from vllm.platforms.rocm import on_gfx1100, on_gfx1201
+ 
+@@ -1152,6 +1154,11 @@
+         TILE_SIZE_PREFILL = 128
+     elif rdna_prefill_tile is not None:
+         TILE_SIZE_PREFILL = rdna_prefill_tile
++    # PBF (2080 Ti): head 512 (Gemma 4 global layers) needs tiles of 16 and one stage to fit 64 KB of shared memory
++    if _PBF_SM75 and head_size_padded >= 512:
++        TILE_SIZE_PREFILL = min(TILE_SIZE_PREFILL, 16)
++        TILE_SIZE_DECODE = min(TILE_SIZE_DECODE, 16)
++        launch_num_stages = 1
+ 
+     # USE_TD requires BLOCK_SIZE % TILE_SIZE == 0 (enforced by a
+     # ``tl.static_assert`` in the kernel).  The default prefill tile

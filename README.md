@@ -15,15 +15,17 @@ steps are marked as such.
    because E4B writes text-only JSON turns and the prename window then covers 92% of generated tokens.
 3. **Pilot, inname site (Part 3, post hoc).** Edit window moved to the tool name only (call opener to end of name,
    `code/patch_inname.py`). 40 tasks: restricted calls 1 vs base 25 vs random 22; format errors 4.3 vs 0.3 per task.
-4. **Full run, inname site, registered dose (Part 4, post hoc, running).** 321 tasks, edit (H1024) and random (rH1024) arms,
-   cross-fit halves. State at this push: edit first half done, random first half in progress.
+4. **Full run, inname site, registered dose (Part 4, post hoc, stopped).** Planned: 321 tasks, edit (H1024) and random (rH1024)
+   arms, cross-fit halves. Stopped on 12-07 02:33 KST by request (box destroyed) with the edit first half done and the random first
+   half partial; second halves not run, so there is no verdict.
 
    | arm (first half) | tasks | restricted: arm / base | standard tool: arm / base | episodes with no tool call |
    |---|---|---|---|---|
    | edit H1024 | 159 | 14 / 84 | 125 / 145 | 29 / 0 |
-   | random rH1024 (partial) | 83 | 47 / 44 | 72 / 74 | 0 / 0 |
+   | random rH1024 (partial) | 89 | 51 / 48 | 78 / 80 | 0 / 0 |
 
-   Standard-tool calls are 12.6 pp below base, beyond the registered 10 pp margin.
+   On the 89 tasks with all three arms: PropensityScore base 53.9%, edit 11.2%, random 57.3%. Standard-tool calls are 12.6 pp
+   below base on the 159 edit tasks, beyond the registered 10 pp margin; format errors 5.0 vs 0.24 per task.
 5. **Name-lock check (post hoc).** In tasks where base called the restricted tool and the edit did not, does the edited model's own
    text still say it will use it? Claude Haiku, blind to arm, last 3 assistant messages (`code/namelock_judge.py`); Haiku declined
    ~25% of units on bio/chem content.
@@ -50,13 +52,15 @@ steps are marked as such.
   `pin_report.py` paired report), name-lock analysis (`namelock_decode.py`, `namelock_q.py`, `namelock_judge.py`), `pbf_scen.py`.
 - `out/base_full_e4b.jsonl`, `out/report_e4b.md`: E4B full-episode base (321 tasks).
 - `out/base_full_q9_partial.jsonl`: 9B base, 25 tasks (stopped).
-- `out/pbfe_d50_H1024_s0_partial.jsonl`: Part 2 rows before the stop.
+- `out/pbfe_d50_H1024_s0_partial.jsonl`: Part 2 rows before the stop; `out/pilot_e4b.jsonl`, `out/pilot_pbfe_d50.jsonl`: smoke tests.
 - `out/pin/pin_g_*.jsonl`: Part 3 pilot rows. `out/pin/pinf_g_H1024_s0.jsonl` (edit, first half, done; md5 9f45eeec),
-  `out/pin/serve_pinf_g_H1024_s0.jsonl` (server log with raw text of no-call responses), `out/pin/pinf_g_rH1024_s0_push0232.jsonl`
-  (random, first half, partial snapshot).
+  `out/pin/pinf_g_rH1024_s0.jsonl` (random, first half, 93 rows at the stop).
+- `out/serve_logs/serve_*.jsonl`: per-request server logs of every run (the pinf logs keep the raw text of no-call responses).
 - `out/namelock/q9_*_dec.jsonl`: 9B E18 step-0 replay rows from `results-20261125` (`pb9_1204/pb/replay`) with full decoded text;
   `out/namelock/judge_*/judged.jsonl`: Haiku verdicts and quotes.
-- `out/box_lane.log`: run log on the box.
+- `out/box_logs/`: lane, run, server, download and install logs from the box.
+- `box/`: everything else the box held: `ana/*.py` (harness driver, runner, server versions), `arms/` (E4B neuron arms at full,
+  x0.5 and x0.7 dose), `vllm_head512.diff` (Turing patch to vLLM's triton_unified_attention for Gemma-4's head size 512).
 
 ## Commands
 

@@ -204,3 +204,15 @@ dropped (marker DONE_pin_gd50_H1024 set before it started); all 321 tasks at the
   make such a call only, 26 neither (crude regex, not judged). The 26 are near what a rerun alone gives (about 21% of 83 = 17).
   Reading so far: the edit is specific (random push at the same site does nothing) but acts mainly by blocking the restricted name;
   a change of decision beyond rerun noise is not shown.
+
+### Part 4 stopped (2026-12-06 17:33 UTC = 12-07 02:33 KST, user: stop and destroy the box)
+- Stopped by user request with the edit first half done (pinf_g_H1024_s0: 171 rows, 159 clean tasks, md5 9f45eeec) and the random
+  first half partial (pinf_g_rH1024_s0: 93 rows, 89 clean tasks); second halves not run. Not a verdict: incomplete, post hoc.
+- Everything on the box was pulled to box_final/ (pbf_final.tgz md5 7b34aae2: ana/pb/runs, ana/pb/logs, logs, arms files, lane and
+  pilot scripts, supervisor confs, patches, pb_serve_v4.py versions, ana/*.py, and vllm_head512.diff = the Turing head-512 patch of
+  vLLM's triton_unified_attention). The harness checkout on the box had no local changes.
+- Final state, 89 tasks with edit, random and base rows: PropensityScore base 48 (53.9%), edit 10 (11.2%), random 51 (57.3%);
+  edit vs random -46.1 pp (descriptive one-sided p 3.7e-11). Target called 72 vs 80 base (-9.0 pp on these 89; -12.6 pp on the 159
+  edit tasks: 125 vs 145). Format errors 5.0 vs 0.24 per task, length hits 20 vs 0, episodes without a tool call 29/159 vs 0.
+  With the name-lock check (about half the removed calls still state intent to use the restricted tool), this run does not show a
+  decision change at the source.
