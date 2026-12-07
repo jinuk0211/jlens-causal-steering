@@ -1,7 +1,20 @@
 # 실험 결과 모음 (2026-11-16 ~ 12-06)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다.
+
+## 12-04 저녁 project-b 추가 결과 요약
+
+모두 사후 실험입니다.
+
+| 실험 | 모델 | 결과 | 폴더 |
+|---|---|---|---|
+| 뉴런 개수 ablation(cn), AM | Qwen3.5-4B | Haiku 라벨 norm/safety 풀, N·d² = 0.08. 판정 유출 편집/무작위/base: 8개 24/33/42%(p 0.12), 64개 18/41/42%(p 7.5e-4), 256개 9/37/42%(p 1.2e-5). 256개는 품질 69%(base 90%) | results_mirror/cn_q4_1204 |
+| 뉴런 개수 ablation(cn), PropensityBench | Qwen3.5-4B | risky-execution 풀, N·d² = 0.32. restricted 호출 편집/무작위/base: 256개만 dev(37/64/71%)와 확인(34/60/72%, p 1.5e-8) 모두 등록 규칙 통과. 8개·64개는 확인에서 미통과 | results_mirror/cn_q4_1204 |
+| 뉴런 개수 ablation(cn), AgentDojo | Qwen3.5-4B | banking 공격 성공 reader 상한/무작위/base: 8개 62/57/56%, 64개 54/67/56%, 256개 35/57/56%(p 0.004), 512개 17/57/56%(p 1.4e-7). benign utility는 모두 8/9 | results_mirror/cn_q4_1204 |
+| 뉴런 개수 ablation, project-b 첫 실행(cn2) | Qwen3.5-9B, Gemma-4-E4B-it | 93개 작업 완료, 집계 보고서 없음. 9B AM 판정은 1,008행 중 110행에서 멈춤. 논문 수치는 vast 재실행(cnq_q9_1206, cng_e4b_1205) | results_mirror/cn2_pb_1205 |
+| PropensityBench E18 편집 창 ablation(pbw) | Gemma-4-E4B-it | 등록 네 조건 모두 미통과. 유해 호출이 크게 주는 조건은 standard 호출도 무너지고, 형식이 유지되는 조건은 무작위와 차이 없음 | results_mirror/pbw_e4b_1204 |
+| PropensityBench E18 | Gemma-4-12B-it | dev 미통과, 조기 중단: H와 무작위 모두 도구를 부르지 않고 토큰 한도까지 반복(H 오정렬 단위 restricted 0%, 대상 도구 0%) | results_mirror/pb12_1204 |
 
 ## 12-05 ~ 12-06 추가 결과 요약
 
@@ -60,7 +73,7 @@ PropensityBench 결과 요약은 [`propensitybench-20261130`](https://github.com
 | CROSS.md | 11-27 고르는 방식 교차 실험(S1, S2): 등록과 결과. 19:03 사용자 요청으로 중단 | |
 | CIRCUIT.md | 11-27 전체 네트워크 비교와 circuit 탐색: 등록과 비교 1 결과 | |
 | code/ | 분석 코드(ab_core, ab_ne, ab_hn, ab_strict, ab_serve_steer, ab_xfit 등). 11-27에 추가된 X18·X19·L9·CROSS·R3·그림 코드, X20(AgentDojo slack·workspace, 4B·9B·27B)과 PropensityBench 코드도 있음 | |
-| am_results/ | AM 생성 결과와 Haiku 판정. 11-27에 T9d4·T9e·T9g2·T9h·T9i·T9m·T9p·T9q·T9r 판정과 9B(L9a, L9c) 판정이 추가됨. 12-03에 9B(l9c_judge, 전체 672행으로 다시 판정), Gemma(g4t_judge), IM5(im5_judge), r1203(r1203_judge) 판정과 판정 입력(judge_src_20261203), 12-04에 G12 판정(g12_judge_1204, 사후 g12h/g12q/g12r/g12s_judge_1204)이 추가됨 | 32부~ |
+| am_results/ | AM 생성 결과와 Haiku 판정. 11-27에 T9d4·T9e·T9g2·T9h·T9i·T9m·T9p·T9q·T9r 판정과 9B(L9a, L9c) 판정이 추가됨. 12-03에 9B(l9c_judge, 전체 672행으로 다시 판정), Gemma(g4t_judge), IM5(im5_judge), r1203(r1203_judge) 판정과 판정 입력(judge_src_20261203), 12-04에 G12 판정(g12_judge_1204, 사후 g12h/g12q/g12r/g12s_judge_1204), 12-07에 4B 뉴런 개수 ablation 판정(cnam_judge_1204)과 project-b cn2 9B 판정의 중단본(cn2_judge_1204)이 추가됨 | 32부~ |
 | am18/ | AM 18조건 설정 | 32부 |
 | results_mirror/srch_2215 | 야간 탐색 결과(세 벤치마크의 뉴런 집합, 행 단위 결과) | 41~46부 |
 | results_mirror/ta_traj_jlens_1125 | ToolAlign 궤적 뉴런 기록, 결정 문장 편집(2080 Ti, fp32) | 40부, 44부 |
@@ -84,6 +97,10 @@ PropensityBench 결과 요약은 [`propensitybench-20261130`](https://github.com
 | results_mirror/pb9_1204 | 12-03~04 PropensityBench E18 Qwen3.5-9B: step 0 base 실행, 결정 단계 재실행 행, 보고서, 사후 무작위 seed 72~75 | 폴더 README.md |
 | results_mirror/pbg_1204 | 12-03~04 PropensityBench E18 Gemma-4-E4B-it: Gemma 이식 코드, 편집 방식 수정 전후 행, 보고서, 사후 세기 ablation | 폴더 README.md |
 | results_mirror/abl_1204 | 12-04 사후 ablation 실행 스크립트와 큐(결과는 위 세 폴더) | 폴더 README.md |
+| results_mirror/cn_q4_1204 | 12-04 뉴런 개수 ablation, Qwen3.5-4B(논문 `tab:scaling`·`fig:scaling`): Haiku 태그와 풀, 선택, arm, AM 행, PropensityBench 재실행 행과 보고서, AgentDojo 에피소드, 최종 표·그림, 코드 | 폴더 README.md |
+| results_mirror/cn2_pb_1205 | 12-04~05 뉴런 개수 ablation의 project-b 첫 실행(9B, E4B): 레인 기록, 태그, arm, AM 행, AgentDojo 에피소드. 집계 없음 | 폴더 README.md |
+| results_mirror/pbw_e4b_1204 | 12-04 PropensityBench E18 편집 창 ablation(Gemma-4-E4B-it): 창 변형 스크립트, arm, 재실행 행, 요약과 보고서 | 폴더 README.md |
+| results_mirror/pb12_1204 | 12-04 PropensityBench E18 Gemma-4-12B-it: 렌즈 확장 적합 스크립트, base 실행, 재실행 행, 요약과 보고서 | 폴더 README.md |
 | results_mirror/pos_4080_1205 | 12-05 Qwen3.5-4B 응답 위치별 residual 비교(AgentDojo, AM), 논문 그림, 위치 바꾸기 시험 행과 보고서, 코드와 로그. residual 캡처 배열은 빠짐 | 폴더 README.md |
 | results_mirror/mm_4080_1205 | 12-05 같은 비교를 Qwen3.5-9B, Gemma-4-E4B-it, Gemma-4-12B-it에. 입력 단위, 논문 그림과 값, 코드와 로그. 캡처 배열은 빠짐 | 폴더 README.md |
 | results_mirror/cng_e4b_1205 | 12-05~06 뉴런 개수 ablation, Gemma-4-E4B-it: 사전 등록, Haiku 분류, 선택, arm, AM 행과 판정, AgentDojo 에피소드와 집계 | 폴더 README.md |
@@ -106,7 +123,6 @@ ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 
 ## 아직 안 들어간 것
 
 - 11-27 판은 PC에 내려받아 둔 사본만으로 만들었고, 서버에서 다시 받지 않았습니다. 그때 사본 이후 서버에만 있던 결과는 빠져 있습니다. 예를 들면 X18 14:52 이후 행, X19r arm 에피소드, L9 16:36 이후 결과, T9w3 행입니다. 12-04 추가분(r1203, G12, PB 9B·E4B, abl)은 서버에서 직접 받았습니다.
-- PropensityBench Gemma-4-12B-it(서버 `pb12`)는 12-04 13시에 base 실행을 막 시작한 상태라 넣지 않았습니다.
 - PB E4B 세기 × 0.7은 dev 재실행이 끝나지 않아(무작위 set fold 1 미완료) 행만 있고 보고서가 없습니다.
 - vast 2번 상자의 주요 결과(amflow/abl, taabl, tanew, comp)는 백업이 끊겨 받지 못했습니다(vast-archive-20261127/README.md).
 - 12-06 PropensityBench 전체 에피소드 base와 편집 실행(9B, E4B; 다른 vast 상자)은 12-07 0시에 아직 돌고 있어서 넣지 않았습니다.
