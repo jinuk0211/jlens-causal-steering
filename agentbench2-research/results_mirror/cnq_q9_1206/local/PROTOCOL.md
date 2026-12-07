@@ -124,3 +124,9 @@ Paper: user asked (20:05 KST) for a NEW tex from the version without the Propens
 Box: supervisor confs moved to /workspace/cnq/cnq.conf.removed, cnqdl.conf.removed.
 Merged 23:4x KST on user request ("last.tex랑 합쳐줘"): same 3 edits applied to Downloads/last.tex (backup last.before_cnqmerge_20261206.tex).
 Check: diff(last_nopb_9b, last.tex) == diff(pb9post backup, pre-merge last.tex), i.e. last.tex = our version + exactly the PB edits; \XX 106->101; 32 table rows x 7 cols; braces balanced. Stray "ㅁ" at last.tex line 1090 left as is (not ours).
+
+## Published + box stopped (12-07 ~00:15 KST)
+GitHub results-20261125 commit d9eb5551: results_mirror/{pos_4080_1205, mm_4080_1205, cng_e4b_1205, cnq_q9_1206, cn_ana_1206} + root README section "12-05 ~ 12-06".
+Left out: R.npy captures, lever.npz, amscan.npy/g4scan.npy/dict.npz, judge caches (contain account email from the CLI), tgz bundles, tokenizer, 9B dictionary (on qualitative-20261201).
+Local backup of everything pulled: C:\Users\user\jlens-work\box17828-results-20261206\ (box17828_results_20261206.tgz md5 d0a80382..., extract/).
+Box 17828 (vast instance 64194447) STOPPED from inside with vastai stop; disk kept (R.npy etc. still in /workspace). Box 26203 (PB, other session) left running.
