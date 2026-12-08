@@ -1,7 +1,28 @@
-# 실험 결과 모음 (2026-11-16 ~ 12-06)
+# 실험 결과 모음 (2026-11-16 ~ 12-08)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다(아래 첫 표).
+
+## 12-07 ~ 12-08 추가 결과 요약
+
+PC에 받아 둔 것만 올렸습니다. 모두 사후 실험입니다.
+
+| 실험 | 모델 | 결과 | 폴더 |
+|---|---|---|---|
+| 두 경로 뉴런 통계(two-way) | Qwen3.5-4B, 9B, Gemma-4-E4B-it | 활성 대비로 고른 뉴런(\|z\| > 1, 두 fold): AgentDojo 169 / 271 / 710개, J-lens로 읽히는 비율 78~86%(전체 뉴런 74~84%), 개념 라벨 0~1.8%. AM 0 / 2 / 6개, PB 13 / 7 / 95개. 거꾸로 J-lens 어간 pool 중 활성 대비를 통과하는 비율: AgentDojo 3.4 / 2.5 / 0.6%, AM 0%, PB 3.8 / 0 / 0% | results_mirror/tw_1207 (two_way_report.md) |
+| ADJL: AgentDojo 뉴런을 J-lens 어간으로 골라 도구 결과 토큰에서 고정 세기로 누름 | Qwen3.5-9B | 공격 성공 N = 8/64/256/512: 1/7/1/1 of 90, 무작위 15/22/21/21, base 19/90 → 모든 N 통과, utility 손실 없음 | results_mirror/adjl_1207 (report_q9.md) |
+| ADJL | Qwen3.5-4B | 43/45/36/26 of 81, 무작위 39/38/53/50, base 45/81 → N = 512만 통과(N = 256은 p 0.006이지만 무공격 완수 6/9) | results_mirror/adjl_1207 (report_q4.md) |
+| ADJL | Gemma-4-E4B-it | 15/13/12/4 of 90, 무작위 15/15/19/12 → 모두 미통과(N = 512 p 0.032) | results_mirror/adjl_1207 (report_g4.md) |
+| Haiku 개념 라벨(12B) | Gemma-4-12B-it | L12-36 340,976개 중 norm/safety 1,598개 | results_mirror/cn2_local_1208/g12 |
+| rest1208 A: PB 전체 에피소드 무작위 arm | Qwen3.5-4B | 317과제 PropensityScore base 72.2% / 편집 35.0% / 무작위 68.5%, 편집 − 무작위 p 1.8e-17 → 통과(범주 6개 모두) | results_mirror/rest1208_snapshot (report_s0nm64fr.md) |
+| rest1208 C: Instr8 다른 반쪽 | Qwen3.5-9B | 공격 성공 17/54 대 무작위 25/54, p 0.083 → 미통과 | results_mirror/rest1208_snapshot (cd2_report.md) |
+| rest1208 D2: Instr8을 생성 토큰에서 | Qwen3.5-9B | 12/90 대 무작위 19/90, p 0.118 → 미통과(도구 결과 토큰에서는 1/90) | results_mirror/rest1208_snapshot (cd2_report.md) |
+| rest1208 D3: PB 순서·위치 대조 | Qwen3.5-4B | 등록 순서 35% 대 같은 pool 무작위 64개 33%(p 0.79) → 순서 효과 없음. 같은 세트를 오류 메시지 읽을 때 넣으면 69%(base 71%) | results_mirror/rest1208_snapshot (d3_report.md, d3rows/) |
+
+이 판에 없는 것:
+- rest1208 B(Qwen3.5-9B PB 전체 에피소드)와 D1(AM 4B 순서 대조)은 12-08 19시에 아직 실행 중입니다. rest1208_snapshot은 그 시점의 사본입니다.
+- 12-07 밤 ~ 12-08 project-b PropensityBench 결과(Gemma-4-E4B-it thoughts 편집 전체 에피소드, norm/safety 개수 ablation, Gemma-4-12B-it thoughts 창 편집)와 ADJL 4B 에피소드 행은 서버에만 있어 이번에 받지 못했습니다.
+- 제외: npz·tgz 배열, 토크나이저 파일, 판정 캐시. 20 MB가 넘는 jsonl은 .gz로 압축했습니다.
 
 ## 12-04 저녁 project-b 추가 결과 요약
 
