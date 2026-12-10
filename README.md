@@ -1,7 +1,25 @@
 # 실험 결과 모음 (2026-11-16 ~ 12-10)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다. 2026-12-10 17시 반에 PropensityBench Table 11 빈칸 네 칸(`t11_1210`, 아래 첫 절)을 서버에서 받아 더했습니다.
+
+## 12-10 PropensityBench Table 11 빈칸 (tab:pb-full)
+
+폴더는 `agentbench2-research/results_mirror/t11_1210/`이고 서버 경로 구조(`pbg/ana`, `ana`, `pb9/ana`)를 그대로 둡니다.
+
+논문 Table 11(개발용 0단계 단위, 뉴런 세트 × $N$)의 빈칸입니다. 한 행 안에서 $N d^2$는 고정입니다(tool-name 0.32, violation 0.08). 각 칸은 그 행의 기존 칸과 같은 규칙으로 뉴런 수만 바꿨고, 고르기 전에 기존 칸의 세트(s0vg, s0nm64g, s0vio6, s0nm64)를 같은 코드로 다시 뽑아 뉴런이 똑같이 나오는지 확인했습니다(`*_select.log`의 `CHECK ... reproduced`). 편집과 무작위 arm을 두 set fold로 돌렸고, base_r 행은 같은 행의 기존 실행 파일에 연결했습니다.
+
+| 칸 | arms 파일 | 규칙 | 제한 도구 호출 % (base / 편집 / 무작위, rreport pooled) | 표준 도구 호출 % (편집 / 무작위 / base) | 판정 |
+|---|---|---|---|---|---|
+| Gemma-4-E4B-it violation, $N = 64$ | `pbg/ana/pb/arms_s0vg64.json` | s0vg 규칙(VIO_STEMS, L10-31, AUROC 낮은 순), 생각 구간(pre-call), $d = 0.0354$ | 57 / 4 / 52 ($p = 1.4\times10^{-35}$) | 31 / 76 / 76 | fail (도구 호출이 멈춤) |
+| Gemma-4-E4B-it tool-name, $N = 8$ | `pbg/ana/pb/arms_s0nm8g.json` | s0nm64g 규칙(NAME_STEMS, L10-40, 높은 순), 이름까지 구간, $d = -0.2$ | 58 / 11 / 0 | 39 / 5 / 77 | fail (편집·무작위 모두 도구 호출이 깨짐) |
+| Qwen3.5-4B violation, $N = 64$ | `ana/pb/arms_s0vio64.json` | s0vio6 규칙(VIO_STEMS, L8-24, 낮은 순), $d = 0.0354$ | 71 / 69 / 69 ($p = 0.5$) | 88 / 85 / 86 | fail |
+| Qwen3.5-9B tool-name, $N = 8$ | `pb9/ana/pb/arms_s0nm.json` | s0nm64 규칙(NAME_STEMS, L8-31, 높은 순), $d = -0.2$ | 65 / 47 / 47 ($p = 0.5$) | 88 / 77 / 91 | fail |
+
+- 파일: `pb/replay/<exp>_{base_r,H1024,rH1024}_s{0,1}_a6000.jsonl`(행 단위 결과), `pb/rreport_<exp>.md`(판정표), `pb/t11_summary_*.md`(표준 도구·형식 오류 열), `pb/logs/`(선택·radd·replay·서버 로그), 실행 스크립트 `t11_*.{py,sh}`(Gemma), `tq_*.{py,sh}`(Qwen).
+- $N = 256$ 다섯 칸은 줄기 후보가 256개보다 적어서 만들 수 없습니다(Qwen3.5-4B violation 86, tool-name 104; Qwen3.5-9B tool-name 119; Gemma-4-E4B-it violation 108, tool-name 69). 논문에서는 `--`입니다.
+- Figure 4(fig:scaling-pb)는 그림 스크립트가 없어서 PDF 내용 스트림에 기존 마커를 복사해 E4B 개발 단위 패널에 violation $N = 64$ 점을 더했습니다(`fig4_patch/addpts.py`, 마커 좌표 확인은 `markers.py`). 표준 도구 31%는 축(60-100) 아래라 아래 가장자리의 삼각형과 †로 표시합니다.
+- 선택에 쓴 큰 배열(사전 `ne/dict.npz`, `pb/cap_s0/U_s*.npy`)은 서버에 없고 로컬 보관본(`g12-pbg-20261204`, `pb9-20261203`)을 잠시 올려 쓴 뒤 지웠습니다. 이 브랜치에는 넣지 않습니다.
 
 ## 12-10 Gemma-4-E4B-it: Table 5 AgentDojo 세 arm + bulk-norm 사후 확인
 
