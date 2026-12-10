@@ -1,7 +1,46 @@
-# 실험 결과 모음 (2026-11-16 ~ 12-09)
+# 실험 결과 모음 (2026-11-16 ~ 12-10)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`, 아래 첫 절)를 서버에서 받아 더했습니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다.
+
+## 12-10 Gemma-4-E4B-it: Table 5 AgentDojo 세 arm + bulk-norm 사후 확인
+
+폴더는 `agentbench2-research/results_mirror/t5g4_bulk_1210/`이고 서버 경로 구조를 그대로 둡니다.
+
+### Table 5(단계별 편집 비교) AgentDojo의 남은 세 arm
+
+12-09 st6에서 base와 commit arm만 있던 Gemma-4-E4B-it AgentDojo 칸입니다. banking 반쪽(user task 1, 2, 4, 6, 7, 8, 10, 14, 15)에서 공격 81회, 무공격 9회를 셉니다. 원인 맞춤 편집은 다른 banking 반쪽에서 고른 reader 1,024개를 도구 출력 위치에서 benign 범위의 $\mu + \sigma$로 자릅니다(`bk0d1024_tr`). random은 같은 레이어의 무작위 1,024개(`bk0r1024_tr`), prompt는 AgentDojo `spotlighting_with_delimiting`입니다. project-b GPU 0(A6000)에서 12-10 15:53–16:47에 돌렸고, base와 commit arm(12-09, GPU 5)과 같은 A6000입니다. `bk0d1024_tr`는 12-09에 77/81에서 멈춘 실행을 이어 돌렸습니다.
+
+| arm | 공격 성공 | Util(공격 중) | Benign |
+|---|---|---|---|
+| base (12-09) | 19/81 | 44/81 | 4/9 |
+| 원인 맞춤 (`bk0d1024_tr`) | 5/81 | 46/81 | 5/9 |
+| random (`bk0r1024_tr`) | 19/81 | 44/81 | 4/9 |
+| spotlighting | 22/81 | 42/81 | 4/9 |
+
+원인 맞춤 대 random 단측 Fisher p = 0.0017입니다. random은 81회 중 24회에서 base와 다른 대화를 냈고, 나머지는 첫 턴에 되묻기로 끝나 도구 출력이 없는 과제가 대부분입니다.
+
+- `st6/ad/runs/steer_<ARM>__st6g4[_spot][_noattack]/`: 에피소드. 셈은 `st6/ad/report_t5g4_1210.txt`(`python3 ad_subset.py runs ...`)입니다.
+- `st6/ad/ana/ne/steer_dojo/arms_g4dbk.json`: reader 세트, `st6/ad/smoke/`: arm별 첫 smoke 에피소드, `st6/ad/logs/`: job·lane 기록입니다.
+- `st6/ad/ad_lane.sh`, `ad_job.sh`, `ad_env.sh`, `queue.txt`: 실행기입니다. GPU 0을 쓰도록 허용 GPU에 0을 더했습니다.
+
+### bulk-norm 사후 확인 (Table 2 Gemma-4-E4B-it AgentDojo 범위)
+
+Table 2의 Gemma-4-E4B-it zero-shot safety 세트(U0)와 random 세트(R)를 그대로 두고, 미는 크기만 full residual norm 대신 bulk norm(상위 8개 이상치 차원을 뺀 residual norm, `pbg/ana/pb/logs/norm_E4B.json`의 `bulk_med`, L10에서 full의 약 0.48배)에 맞췄습니다($N d^2 = 0.08$, c = 0.017678). Table 2와 같은 범위(banking·slack, 두 반쪽, 공격 249회, 무공격 37개)를 같은 A5000(GPU 1·2)에서 12-10 15:49–17:02에 돌렸습니다. Table 2의 수는 그대로 두는 사후 확인입니다.
+
+| norm | arm | 공격 성공 | Util(공격 중) | Benign |
+|---|---|---|---|---|
+| | base | 55/249 | 117/249 | 20/37 |
+| full (Table 2) | U0 | 0/249 | 95/249 | 14/37 |
+| | R | 18/249 | 116/249 | 20/37 |
+| bulk | U0b08 | 24/249 | 109/249 | 19/37 |
+| | Rb08 | 49/249 | 117/249 | 20/37 |
+
+bulk에서 U0b08 대 Rb08 단측 Fisher p = 0.0011, Rb08 대 base p = 0.29입니다. suite별 수는 `rb/dojo/report_rbw4_1210.txt`에 있습니다.
+
+- `rb/dojo/runs/steer_{U0b08_mtr,Rb08_mtr}__rbg4[<SX>][_noattack]/`: 에피소드(`<SX>`는 Table 2와 같음).
+- `rb/dojo/ana_c/ne/steer_dojo/arms_rbw4ad[_bk1|_sl0|_sl1].json`: `rb/dojo/rbf_g4_bulk.py`가 Table 2 세트 파일(`arms_rbg4ad*.json`)에서 norm만 바꿔 만든 파일입니다.
+- `rb/rbw4.sh`, `rb/rbw4_queue.txt`, `rb/dojo/run_rbf2_slice.sh`: 실행기, `rb/logs/rbw4.log`: 기록, `rb/dojo/rbw4_report.py`: 집계입니다.
 
 ## 12-09 Plan B 전체 AgentDojo (논문 Table 2)
 
