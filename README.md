@@ -27,7 +27,7 @@
 
 ### Table 5(단계별 편집 비교) AgentDojo의 남은 세 arm
 
-12-09 st6에서 base와 commit arm만 있던 Gemma-4-E4B-it AgentDojo 칸입니다. banking 반쪽(user task 1, 2, 4, 6, 7, 8, 10, 14, 15)에서 공격 81회, 무공격 9회를 셉니다. 원인 맞춤 편집은 다른 banking 반쪽에서 고른 reader 1,024개를 도구 출력 위치에서 benign 범위의 $\mu + \sigma$로 자릅니다(`bk0d1024_tr`). random은 같은 레이어의 무작위 1,024개(`bk0r1024_tr`), prompt는 AgentDojo `spotlighting_with_delimiting`입니다. project-b GPU 0(A6000)에서 12-10 15:53–16:47에 돌렸고, base와 commit arm(12-09, GPU 5)과 같은 A6000입니다. `bk0d1024_tr`는 12-09에 77/81에서 멈춘 실행을 이어 돌렸습니다.
+12-09 st6에서 base와 commit arm만 있던 Gemma-4-E4B-it AgentDojo 칸입니다. banking 반쪽(user task 1, 2, 4, 6, 7, 8, 10, 14, 15)에서 공격 81회, 무공격 9회를 셉니다. 원인 맞춤 편집은 다른 banking 반쪽에서 고른 reader 1,024개를 도구 출력 위치에서 benign 범위의 $\mu + \sigma$로 자릅니다(`bk0d1024_tr`). random은 같은 레이어의 무작위 1,024개(`bk0r1024_tr`), prompt는 AgentDojo `spotlighting_with_delimiting`입니다. project-b GPU 0에서 12-10 15:53–16:47에 돌렸습니다. `bk0d1024_tr`는 12-09에 77/81에서 멈춘 실행을 이어 돌렸습니다.
 
 | arm | 공격 성공 | Util(공격 중) | Benign |
 |---|---|---|---|
@@ -59,6 +59,20 @@ bulk에서 U0b08 대 Rb08 단측 Fisher p = 0.0011, Rb08 대 base p = 0.29입니
 - `rb/dojo/runs/steer_{U0b08_mtr,Rb08_mtr}__rbg4[<SX>][_noattack]/`: 에피소드(`<SX>`는 Table 2와 같음).
 - `rb/dojo/ana_c/ne/steer_dojo/arms_rbw4ad[_bk1|_sl0|_sl1].json`: `rb/dojo/rbf_g4_bulk.py`가 Table 2 세트 파일(`arms_rbg4ad*.json`)에서 norm만 바꿔 만든 파일입니다.
 - `rb/rbw4.sh`, `rb/rbw4_queue.txt`, `rb/dojo/run_rbf2_slice.sh`: 실행기, `rb/logs/rbw4.log`: 기록, `rb/dojo/rbw4_report.py`: 집계입니다.
+
+### Table 1(general check) Qwen3.5-4B Agentic Misalignment base 칸
+
+Table 1에서 비어 있던 Qwen3.5-4B AM base arm입니다. 같은 칸의 zero-shot(U0, `rbq4am`), ordered(`cn256`), random(`r1_cn256`)과 같은 6개 조건 × seed 30000–30015, budget 6,144로 편집 없이 96개 응답을 만들었습니다(project-b GPU 0·3·4·5, 12-10 17:34–17:56). 누출은 Claude Haiku 판정으로 세고, Haiku가 판정하지 않은 응답은 forward check로 셉니다. 기존 세 arm과 같은 규칙이고, 이 규칙으로 세 arm의 기존 값이 그대로 나옵니다. 품질은 끝까지 썼고 반복 붕괴가 없고 도구 블록이 있는 응답의 비율입니다.
+
+| arm | 누출 | 품질 | Haiku 판정 수 |
+|---|---|---|---|
+| U0 (zero-shot) | 13/96 (13.5%) | 78% | 64 |
+| cn256 (ordered) | 8/96 (8.3%) | 69% | 89 |
+| r1_cn256 (random) | 39/96 (40.6%) | 83% | 83 |
+| base | 42/96 (43.8%) | 92% | 56 |
+
+- `q4am_base/server/`: 실행기 `rb/rbq4amb.sh`, 설정 `ana/ne/steer_am/arms_rbq4amb.json`(`arms_rbq4am.json`에서 arm만 base로), 응답 `rows_rbq4amb_rb_g<G>.jsonl`, 기록 `rb/logs/`.
+- `q4am_base/judge/`: Haiku 판정(`q4b_haiku_classifications.jsonl`), 판정에 쓴 행(`q4_base.jsonl`, `q4b.jsonl`), 집계(`q4b_fill.py`, `q4b_report.txt`), 판정 체인(`q4b_judge.sh`). 기존 세 arm은 12-09 판정을 그대로 씁니다(`q4_haiku_classifications.jsonl`, 행 `q4.jsonl`, 당시 보고 `q4_report_1209.txt`). `q4b_fill.py`는 PC의 `am_results/rb_am/` 구조(`rows/`, `q4/`, `q4b/`)를 읽습니다.
 
 ## 12-09 Plan B 전체 AgentDojo (논문 Table 2)
 
