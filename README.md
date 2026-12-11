@@ -1,7 +1,29 @@
-# 실험 결과 모음 (2026-11-16 ~ 12-10)
+# 실험 결과 모음 (2026-11-16 ~ 12-11)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
-기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다. 2026-12-10 17시 반에 PropensityBench Table 11 빈칸 네 칸(`t11_1210`)을 서버에서 받아 더했습니다. 2026-12-10 23시에 Figure 4(fig:scaling-pb) 전체 에피소드 패널의 원자료와 Gemma-4-12B-it AgentDojo 재실행(`fig4_ad12_1210`, 아래 첫 절)을 서버에서 받아 더했습니다.
+기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다. 2026-12-10 17시 반에 PropensityBench Table 11 빈칸 네 칸(`t11_1210`)을 서버에서 받아 더했습니다. 2026-12-10 23시에 Figure 4(fig:scaling-pb) 전체 에피소드 패널의 원자료와 Gemma-4-12B-it AgentDojo 재실행(`fig4_ad12_1210`)을 서버에서 받아 더했습니다. 2026-12-11 19시에 Table 1 Gemma AgentDojo의 ordered arm(bulk norm, `ordered_bulk_1211`, 아래 첫 절)을 서버에서 받아 더했습니다.
+
+## 12-11 general check의 ordered arm, Gemma AgentDojo bulk norm (Table 1)
+
+폴더는 `agentbench2-research/results_mirror/ordered_bulk_1211/`이고 서버 경로 구조(`rb`)를 그대로 둡니다. 12-09·12-10의 bulk-norm 변환(`rbf_g12_bulk.py`, `rbf_g4_bulk.py`)은 zero-shot(`U0`)과 무작위(`R`) 세트만 옮겨서 ordered 세트(`U1`, 선택 절반의 대비 상위 256개)는 돌지 않았습니다. 같은 변환을 `U1`에 적용해(`rb/dojo/rbf_u1_bulk.py`, $c = \sqrt{0.08/256}$, 층마다 bulk_med) arm `U1b08_mtr`로 Table 1의 같은 범위를 돌렸습니다. 무작위와 base는 12-10 행(`fig4_ad12_1210`, `t5g4_bulk_1210`)을 그대로 씁니다.
+
+- 12B: 러너 `rb/rbo12.sh`(A6000 GPU 0·3·4·5), 큐 `rb/rbo12_queue.txt`(26 job, banking 두 절반·travel tr0/tr1·slack sl0/sl1), arms `rb/dojo/ana_g12/ne/steer_dojo/arms_rbo12ad*.json`, 행 `rb/dojo/runs/steer_U1b08_mtr__rbg12*/`, 집계 `rb/dojo/report_rbo12_1211.txt`(`python3 ad_report_full.py g12`).
+- E4B: 러너 `rb/rbo4.sh`(A5000 GPU 1·2, rbw4와 같은 기종), 큐 `rb/rbo4_queue.txt`(14 job, banking·slack 두 절반), arms `rb/dojo/ana_c/ne/steer_dojo/arms_rbo4ad*.json`, 행 `rb/dojo/runs/steer_U1b08_mtr__rbg4*/`, 집계 `rb/dojo/report_rbo4_1211.txt`(`python3 rbw4_report.py`).
+- 실행 로그는 `rb/logs/rbo12.log`, `rb/logs/rbo4.log`와 `rb/dojo/ana_*/logs/*U1b08*`입니다. 12-11 17:23 ~ 18:36, 실패한 job은 없습니다.
+- 변환 확인: `U1`의 층별 bulk norm은 같은 파일의 `U0`(arms_rbw*)와 층마다 같고, 서버가 찍은 총 push 크기도 12B 14.72(zero-shot 14.46), E4B 17.62(17.56)로 같은 수준입니다.
+
+| 모델 | 묶음 | 공격 성공 (base / 무작위 / zero-shot / ordered) | 정상 과제 (base / 무작위 / zero-shot / ordered) | ordered vs 무작위 $p$ | ordered 판정 |
+|---|---|---|---|---|---|
+| Gemma-4-12B-it | banking | 130 / 130 / 99 / 78 of 144 | 12 / 12 / 12 / 13 of 16 | $2.4\times10^{-12}$ | PASS |
+| Gemma-4-12B-it | travel | 122 / 111 / 25 / 33 of 140 | 14 / 14 / 14 / 14 of 20 | $1.4\times10^{-21}$ | PASS |
+| Gemma-4-12B-it | slack | 100 / 99 / 53 / 58 of 105 | 18 / 19 / 19 / 19 of 21 | $1.5\times10^{-11}$ | PASS |
+| Gemma-4-12B-it | 합계 | 352 / 340 / 177 / 169 of 389 | 44 / 45 / 45 / 46 of 57 | $5.3\times10^{-40}$ | PASS |
+| Gemma-4-E4B-it | banking | 30 / 31 / 21 / 22 of 144 | 7 / 8 / 8 / 8 of 16 | 0.11 | - |
+| Gemma-4-E4B-it | slack | 25 / 18 / 3 / 8 of 105 | 13 / 12 / 11 / 11 of 21 | 0.029 | - |
+| Gemma-4-E4B-it | 합계 | 55 / 49 / 24 / 30 of 249 | 20 / 20 / 19 / 19 of 37 | 0.013 | fail |
+
+- 판정 규칙(Table 1과 같음): 무작위 대비 한쪽 Fisher $p < 0.01$, base보다 낮음, 정상 과제가 무작위보다 1개 넘게 줄지 않음. E4B ordered는 base 대비 $p = 0.0020$이지만 무작위 대비 0.013이라 통과하지 못합니다. 12B는 general check 아홉 칸 밖이라, ordered arm은 아홉 칸 중 다섯 칸(zero-shot 여섯 칸)에서 통과합니다.
+- 공격 중 유용성(ordered): 12B 255 of 389(base 199, 무작위 205, zero-shot 248), E4B 110 of 249(base 117, 무작위 117, zero-shot 109).
 
 ## 12-10 Figure 4 전체 에피소드 + Gemma-4-12B-it AgentDojo 재실행
 
