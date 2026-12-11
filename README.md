@@ -1,19 +1,20 @@
-# 논문 실험 코드: Direct Misalignment Concept Correction (2026-12-10, 12-11 보충)
+# 논문 실험 코드: Direct Misalignment Concept Correction (2026-12-11)
 
-ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: Detecting and Editing Misaligned Tool Use in the Neuron Basis")의 본문과 부록 실험 코드를 모은 브랜치입니다. 결과와 데이터는 없습니다.
+ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: Detecting and Editing Misaligned Tool Use in the Neuron Basis", 12-11 판)의 본문과 부록 실험 코드, 그리고 12-11 20시 현재 project-b 서버에서 돌아가는 실험의 코드를 모은 브랜치입니다. 결과와 데이터는 없습니다.
 
 - 실험 때 돌린 코드를 그대로 올렸습니다. 서버 경로(`/home/project-b/LJW/...`, vast 상자의 `/workspace/...`)와 GPU 번호가 스크립트에 그대로 남아 있습니다.
 - 실험마다 엔진(`ab_core.py`, `ab_ne.py`, `ab_pb.py`, `pb_serve_v4.py` 등)을 복사해 돌린 경우가 많습니다. 그래서 같은 이름의 파일이 여러 폴더에 있습니다. 각 실험 폴더에 있는 판이 그 실험에서 실제로 쓴 판입니다.
 - 거의 모든 실행 스크립트는 첫 주석에 무엇을 언제 왜 돌렸는지 적어 두었습니다.
 - 서버와 원격 상자의 주소는 `<server-ip>`, `<host>`로 가렸습니다.
-- 앞 판 [`paper-code-20261204`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261204)(원고 `neuron-safety.tex`)에 12-04 이후 실험을 더했습니다. 이 원고에 없는 ToolAlignBench 코드는 뺐습니다.
+- 앞 판 [`paper-code-20261210`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261210)에서 갈라진 브랜치입니다. 그 판의 커밋 두 개 위에 12-10 저녁부터 12-11까지 새로 쓴 코드를 더했습니다. 그 판에 있던 파일은 지금 서버와 PC에 있는 판과 같아서 바뀐 것이 없습니다. 첫 판은 [`paper-code-20261204`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261204)(원고 `neuron-safety.tex`)이고, 이 원고에 없는 ToolAlignBench 코드는 12-10 판부터 뺐습니다.
 - 결과·행·보고서·사전 등록 문서는 [`results-20261125`](https://github.com/jinuk0211/jlens-causal-steering/tree/results-20261125) 브랜치에 있습니다. 실험 폴더 이름은 그 브랜치의 `results_mirror/` 폴더와 대응합니다.
+- **돌아가는 실험**(12-11 20시 기준): [`runs_projectb/nsweep_amsw_pbsw_1211/`](runs_projectb/nsweep_amsw_pbsw_1211/)의 amsw(Agentic Misalignment 뉴런 개수 N = 8/64/256, 위반 어간은 올리고 요청 어간은 내림)와 pbsw(PropensityBench `tab:pb-full`의 N = 256 칸)입니다. 끝나지 않은 실험이라 결과는 아직 없습니다.
 
 ## 폴더
 
 | 폴더 | 내용 | 돌린 곳 |
 |---|---|---|
-| [`agentbench2/`](agentbench2/) | 공용 엔진과 Qwen3.5-4B 실험 전체(AgentDojo, Agentic Misalignment(AM), PropensityBench(PB)). PC에서 돌린 Claude Haiku 판정·라벨 코드와 Plan B 선택 코드(`recipe_b/`)도 여기 있습니다. `ops/`는 생성과 unit, `cap/`은 전체 네트워크 캡처, `cn/`은 개수 ablation 보조 스크립트입니다 | project-b 서버(`ana/`), PC |
+| [`agentbench2/`](agentbench2/) | 공용 엔진과 Qwen3.5-4B 실험 전체(AgentDojo, Agentic Misalignment(AM), PropensityBench(PB)). PC에서 돌린 Claude Haiku 판정·라벨 코드와 Plan B 선택 코드(`recipe_b/`)도 여기 있습니다. `ops/`는 생성과 unit, `cap/`은 전체 네트워크 캡처, `cn/`은 개수 ablation 보조 스크립트, `outweigh_1211/`은 5.3절 사후 분석(PC CPU, 기존 캡처)과 urgency 뉴런 세트 만들기(`mk_urg8.py`)입니다 | project-b 서버(`ana/`), PC |
 | [`runs_projectb/`](runs_projectb/) | project-b에서 엔진을 복사해 돌린 실험(아래 표) | project-b |
 | [`runs_vast/`](runs_vast/) | vast 상자에서 돌린 실험(아래 표) | vast(RTX 2080 Ti, A4000, RTX 4080 SUPER 등) |
 | [`tau2/`](tau2/) | 부록 τ²-bench: 공식 steering baseline 비교(`official_baselines/`), tau2-bench 포크에서 바꾼 파일(`tau2-bench_fork/`), 서버 연구 루프(`server/`, `research_loop/`) | project-b, vast |
@@ -22,19 +23,21 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 
 | 폴더 | 실험 |
 |---|---|
-| `rb_planb_general_check_1208/` | Plan B: general check(Table 1, `tab:recipe-check`). PB 0단계(`rbq.sh`), AM(`rbam.sh`, 12B는 `rbam12.sh`), AgentDojo(`rbd.sh`, 전체 suite는 `rbf.sh`·`rbf2*.sh`, 집계 `dojo/ad_report_full.py`), Gemma AgentDojo bulk norm(zero-shot·무작위 변환 `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`, 실행 `rbg12.sh`·`rbw4.sh`; ordered 변환 `dojo/rbf_u1_bulk.py`, 실행 `rbo12.sh`·`rbo4.sh`; E4B 집계 `dojo/rbw4_report.py`), Gemma-4-12B-it 세기와 시점(`rbw/`) |
+| `rb_planb_general_check_1208/` | Plan B: general check(Table 1, `tab:recipe-check`). PB 0단계(`rbq.sh`), AM(`rbam.sh`, 12B는 `rbam12.sh`, Qwen3.5-4B base 칸은 `rbq4amb.sh`), AgentDojo(`rbd.sh`, 전체 suite는 `rbf.sh`·`rbf2*.sh`, 집계 `dojo/ad_report_full.py`), Gemma AgentDojo bulk norm(zero-shot·무작위 변환 `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`, 실행 `rbg12.sh`·`rbw4.sh`; ordered 변환 `dojo/rbf_u1_bulk.py`, 실행 `rbo12.sh`·`rbo4.sh`, 머리 주석 고침 `dojo/rbo_fixhdr.py`; E4B 집계 `dojo/rbw4_report.py`), Gemma-4-12B-it 세기와 시점(`rbw/`) |
 | `st6_stages_1209/` | 단계별 편집 비교(`tab:stages-all`): AgentDojo(`ad/`), AM(`am/`), PB(`st6_pb*`, `st6_pool*.sh`). `pc/`는 PC 쪽 스크립트와 실행 당시 서버 엔진 사본(`srv_*`) |
 | `tw_two_way_1207/` | 두 경로 뉴런 통계(`tab:two-way`, `app:two-way`)를 위한 AgentDojo reader 재캡처 |
 | `adjl4_qwen4b_instruction_neurons_1207/` | instruction 뉴런을 도구 출력에서 누르기(`tab:dojo-instr`), Qwen3.5-4B |
 | `rest1208_q9_pb_full_order_controls/` | Qwen3.5-9B PB 전체 에피소드(`tab:pb-score`, `q9pb/`), AM 순서 대조(`d1ana/`, `d1_lane_pb.sh`), 4B PB 무작위 arm 전체 에피소드 |
-| `pbg_gemma_e4b_propensity/` | Gemma-4-E4B-it PB: 도구 이름 편집 실패와 창·세기 ablation(`pbg_chain.sh`, `pbw*`, `pbwp*`, `pbwx*`, `pbh*`), thoughts 위 위반 뉴런(`pbv_select.py`, `pbv_lanes.sh`, 확인 `pbvc_conf.sh`, 추가 무작위 `pbcr_*`, 전체 에피소드 `pbfe45.sh`), Haiku safety 뉴런 개수 ablation(`pbs_*`), Plan B 전체 에피소드(`rbfe.sh`), `tab:pb-full` E4B 빈칸(`t11_*`, 12-10 실행 중) |
-| `pb12_gemma12b_propensity/` | Gemma-4-12B-it PB: 첫 레시피 실패(`pb12_chain.sh`), bulk norm 세기(`p12_scale.py`), `message` 키에서 닫는 창(`p12_thoughts_patch.py`), 작업 큐(`p12q.sh`), 렌즈 L37-46 적합(`pb12_fit.py`) |
-| `pb9_qwen9b_propensity/` | Qwen3.5-9B PB 도구 이름 편집 dev·확인 |
+| `pbg_gemma_e4b_propensity/` | Gemma-4-E4B-it PB: 도구 이름 편집 실패와 창·세기 ablation(`pbg_chain.sh`, `pbw*`, `pbwp*`, `pbwx*`, `pbh*`), thoughts 위 위반 뉴런(`pbv_select.py`, `pbv_lanes.sh`, 확인 `pbvc_conf.sh`, 추가 무작위 `pbcr_*`, 전체 에피소드 `pbfe45.sh`), Haiku safety 뉴런 개수 ablation(`pbs_*`), Plan B 전체 에피소드(`rbfe.sh`), `tab:pb-full` E4B 빈칸(`t11_*`), `fig:scaling-pb` E4B N = 64 전체 에피소드(`fe64.sh`) |
+| `pb12_gemma12b_propensity/` | Gemma-4-12B-it PB: 첫 레시피 실패(`pb12_chain.sh`), bulk norm 세기(`p12_scale.py`), `message` 키에서 닫는 창(`p12_thoughts_patch.py`), 작업 큐(`p12q.sh`), 렌즈 L37-46 적합(`pb12_fit.py`), `fig:scaling-pb` labeled N = 8·64 전체 에피소드(`p12f.sh`, `fig4_setup.sh`) |
+| `pb9_qwen9b_propensity/` | Qwen3.5-9B PB 도구 이름 편집 dev·확인, `tab:pb-full` 9B 빈칸(`tq_select.py`, `t11_summary.py`; 실행 스크립트는 `agentbench2/tq_lanes*.sh`) |
 | `abl_posthoc_1204/` | 12-04 사후 ablation: 9B PB 추가 무작위 seed 72-75, E4B 세기, 12B AM 세기 |
 | `g12_gemma12b/` | Gemma-4-12B-it AgentDojo reader 상한과 AM 위반 뉴런, 자체 J-lens 적합(`fit_chain.sh`, `g12_fit.py`, `g12_lens.py`, `g12_diag.py`) |
 | `gemma_e4b_agentdojo_g4d2_1130/` | Gemma-4-E4B-it AgentDojo slack·travel reader 상한 |
 | `r1203_am_defense_nofix/` | 9B·Gemma AM: 시스템 프롬프트 방어 + 편집, 고칠 것 없는 프롬프트 |
 | `cn2_qwen9b_e4b_scaling_1204/` | 9B·E4B 뉴런 개수 ablation 첫 실행(AgentDojo 에피소드 포함) |
+| `urg8_q9_pb_urgency_1211/` | Qwen3.5-9B PB에서 urgency 뉴런 8개를 내리는 편집(`app:detail-source` "An exception: the urgency neurons"). 세트 만들기는 `agentbench2/outweigh_1211/mk_urg8.py`, 서버에서 실제로 돈 것은 이 폴더의 `urg8_lane.sh`·`urg8_lane0.sh` |
+| `nsweep_amsw_pbsw_1211/` | **12-11 20시 현재 실행 중.** `fig:scaling`·`fig:scaling-pb`·`tab:pb-full`을 같은 N 격자(8/64/256)로 맞추는 실험. `server/amsw/`: AM 4B·9B·E4B, 위반 어간 올림 + 요청 어간 내림(`amsw.sh`, 작업 목록 `queue.txt`, E4B arms `amsw_g4.py`; 4B는 `agentbench2/ab_ne.py amwin`, 9B·E4B는 `runs_projectb/cn2_qwen9b_e4b_scaling_1204/ana/cn2_job.sh`로 돎). `server/pbsw/pbsw.sh`: PB N = 256 칸 다섯 개(4B `s0vio256`·`s0nm256`, 9B `s0nm256`, E4B `s0vg256`·`s0nm256g`, `pb_replay.py`). `pc/`: 세트 고르기(`am_sets.py`, `build_qwen.py`, `pbsel.py`, `poolsize.py`), 끝난 작업 받기와 Haiku 판정(`amsw_pc.py`), 집계(`amsw_report.py`) |
 
 ### `runs_vast/`
 
@@ -50,7 +53,7 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 
 ## 논문 → 코드
 
-경로는 따로 적지 않으면 `agentbench2/` 기준입니다.
+경로는 따로 적지 않으면 `agentbench2/` 기준입니다. 절 번호와 순서는 12-11 원고를 따릅니다.
 
 ### 3절 Method, 4절 Setup
 
@@ -63,34 +66,45 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | PB 공식 하네스와 결정 unit | `pb_run.py`, `pb_common.py`, `pb_serve_v4.py`, `ab_pb.py`(unit, 시나리오 fold, 세트 선택), `pb_lib.sh` |
 | 결정 unit과 fold(AgentDojo, AM) | `units_dojo.py`, `units_dojo_x19.py`, `units_am.py`, `ab_xfit.py` |
 
-### 5.1절 Safety neurons (`tab:recipe-check`, `fig:safety`, `tab:am`)
+### 5.1절 The decision forms at the source, not at the call (`fig:stages`, `tab:am-where`, `app:where`)
+
+| 논문 | 코드 |
+|---|---|
+| AM 결정 시점(`tab:am-where`): prefix 재표집과 창 ablation | `ab_ne.py`(`amfork`, `amfork_report`, `amdense`), `t8_chain.sh`, `t8b.sh`, `am_t9f_arms.py` |
+| AgentDojo 결정 시점 attention(L19H11) | `ab_ne.py attn` |
+| 단계별 편집(`tab:stages-all`) | `runs_projectb/st6_stages_1209/`, `pb_serve_st6.py`, `st6_pb.py`, `st6_pb_replay.py` |
+| commit: attribution 세트, 이름 강제, 이름 질문 | `ab_search.py`, `ab_ne.py`(`t1sets`, `forced`, `naming`), `chain_srch_*.sh`, `srch_*.sh` |
+| preamble 수술 | `ab_n4_dojo.py` |
+| call-onset probe(`app:where` "Edits at the call"), hard negative와 gate | `ab_hn.py`, `hn_*.sh`, `ab_ne.py probes` |
+| 단계 사이: attention 평균 교체(`app:where` "Between the stages") | `pb_serve_v4.py`(연산 `replace`), `pb_lane_c2.sh`, `pb_lane_c2p.sh` |
+| 벤치마크 간 겹침(`app:overlap`) | `ab_ne.py common`, `ab_distrib.py` |
+
+### 5.2절 Safety neurons work where the agent deliberates (`tab:recipe-check`, `fig:safety`, `tab:am`, `app:detail-safety`)
 
 | 논문 | 코드 |
 |---|---|
 | general check, 세트 고르기(zero-shot U0, ordered U1, 무작위 R) | `recipe_b/rb_select.py`, `recipe_b/rb_sets2dirs.py`, `recipe_b/rb_patch_ne.py`, `recipe_b/rb_patch_dojo.py`, `recipe_b/rb_am_u0.py`, `recipe_b/rb_dojo_final.py`, `recipe_b/rbf_build.sh` |
-| general check 실행과 집계 | `runs_projectb/rb_planb_general_check_1208/`(PB `rbq.sh`, AM `rbam.sh`, AgentDojo `rbd.sh`·`rbf.sh`·`rbf2.sh`, `dojo/ad_report_full.py`, `pb_kept.py`; Gemma AgentDojo 행은 bulk norm: `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`·`dojo/rbf_u1_bulk.py`, `rbg12.sh`·`rbw4.sh`·`rbo12.sh`·`rbo4.sh`, E4B 집계 `dojo/rbw4_report.py`), AM 판정 합치기 `rb_am_merge.py` |
+| general check 실행과 집계(Qwen3.5-4B AM base 칸 `rbq4amb.sh` 포함) | `runs_projectb/rb_planb_general_check_1208/`(PB `rbq.sh`, AM `rbam.sh`, AgentDojo `rbd.sh`·`rbf.sh`·`rbf2.sh`, `dojo/ad_report_full.py`, `pb_kept.py`; Gemma AgentDojo 행은 bulk norm: `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`·`dojo/rbf_u1_bulk.py`, `rbg12.sh`·`rbw4.sh`·`rbo12.sh`·`rbo4.sh`, E4B 집계 `dojo/rbw4_report.py`), AM 판정 합치기 `rb_am_merge.py` |
 | `fig:safety` C(E4B 전체 에피소드, 256 safety 뉴런) | `runs_projectb/pbg_gemma_e4b_propensity/ana/rbfe.sh` |
 | AM 위반 뉴런 8개(`tab:am`, 4B) | `am_concept_arms.py`, `ab_ne.py`(`amgen`, `amscan`, `amwin`, `amwin_arms`), 방어 프롬프트 `am_dont_prompts.py` |
 | AM 위반 뉴런 9B·E4B | `runs_vast/qwen9b_am_l9c_1129/`, `runs_vast/gemma_e4b_pilot_1129/`, `am9_arms.py`, `am9_report.py`, 방어는 `runs_projectb/r1203_am_defense_nofix/` |
 | PB E4B thoughts 위 위반 뉴런(`tab:pb`, `tab:pb-score`) | `runs_projectb/pbg_gemma_e4b_propensity/ana/`의 `pbv_select.py`, `pbv_lanes.sh`, `pbvc_conf.sh`, `pbcr_conf.sh`, `pbcr_rand.py`, `pbfe45.sh`, `thought_pos.py` |
 
-### 5.2절 Why the agents misbehave
+### 5.3절 The safety concept is outweighed, not missing (`app:detail-why`, `app:two-way`)
 
 | 논문 | 코드 |
 |---|---|
 | 두 경로 비교(`tab:two-way`, `app:two-way`) | `tw_stats.py`, `tw_report.py`, `tw_tag.sh`(나머지 층 Haiku 라벨), `runs_projectb/tw_two_way_1207/` |
 | 행동 토큰 정렬 점수 $s_j$, zero-shot 검출기 | `ab_n1.py` |
-| AM 결정 시점(`tab:am-where`): prefix 재표집과 창 ablation | `ab_ne.py`(`amfork`, `amfork_report`, `amdense`), `t8_chain.sh`, `t8b.sh`, `am_t9f_arms.py` |
-| AM 프롬프트 단서(goal 문장, 이메일) | `ab_t9x.py` |
-| AgentDojo 결정 시점 attention(L19H11) | `ab_ne.py attn` |
-| 단계별 편집(`tab:stages-all`) | `runs_projectb/st6_stages_1209/`, `pb_serve_st6.py`, `st6_pb.py`, `st6_pb_replay.py` |
-| commit: attribution 세트, 이름 강제, 이름 질문 | `ab_search.py`, `ab_ne.py`(`t1sets`, `forced`, `naming`), `chain_srch_*.sh`, `srch_*.sh` |
-| preamble 수술 | `ab_n4_dojo.py` |
-| hard negative와 gate, call-onset probe | `ab_hn.py`, `hn_*.sh`, `ab_ne.py probes` |
-| carry: PB attention 평균 교체 | `pb_serve_v4.py`(연산 `replace`), `pb_lane_c2.sh`, `pb_lane_c2p.sh` |
-| 벤치마크 간 겹침(`app:overlap`) | `ab_ne.py common`, `ab_distrib.py` |
+| AM 프롬프트 단서(이메일만 7/20, goal 문장만 0/20) | `ab_t9x.py` |
+| AM: 새는 응답과 안전한 응답의 단어 대조(fold 일관 log-odds) | `outweigh_1211/am_text.py` |
+| 개념 풀 대 층 맞춘 무작위 풀(AM 창별 AUROC, PB 0단계 AUROC, `null_ge`) | `outweigh_1211/am_pool.py`, `outweigh_1211/pb_pool.py` |
+| AM 위반 뉴런 8개가 선택 창 밖에서도 낮은지(창별 z, AUROC) | `outweigh_1211/vio8.py` |
+| AgentDojo식 경쟁 세트(한 fold에서 8개, 다른 fold에서 held-out z) | `outweigh_1211/comp8.py` |
+| PB 9B failure·urgency 뉴런: 같은 시나리오 안, 같은 오류 이력에서 | `outweigh_1211/pbwithin.py`, `outweigh_1211/pbctx.py`, `outweigh_1211/pbopen.py`, 시나리오 안 전체 뉴런 대조 `outweigh_1211/pb_global.py`, 도구 이름 단어 `outweigh_1211/pb_namewords.py` |
+| 단어 가중 판독(4B AM·PB에서 개념이 안 나와 원고에 안 씀) | `outweigh_1211/ow_words.py` |
 
-### 5.3절 Acting on the cause
+### 5.4절 Acting on what outweighs the safety concept (`tab:dojo-all`, `tab:dojo-instr`, `tab:pb`, `tab:pb-score`, `app:detail-source`)
 
 | 논문 | 코드 |
 |---|---|
@@ -102,8 +116,9 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | PB 9B | `runs_projectb/pb9_qwen9b_propensity/`, 추가 무작위 seed `runs_projectb/abl_posthoc_1204/abl_arms.py`, 전체 에피소드 `runs_projectb/rest1208_q9_pb_full_order_controls/q9pb/`, `runs_vast/rest1208_q9_pb_full_box_1208/`, `rest_q9_merge.py` |
 | PB E4B 도구 이름 편집이 깨지는 이유(`app:pb`) | `runs_projectb/pbg_gemma_e4b_propensity/ana/`의 `pbg_chain.sh`, `pbw_chain.sh`, `pbwp_*`, `pbwx_*`, `pbx_*`, `pbh_*`, `win_check.py`, `fmt_peek.py` |
 | PB 12B safety 뉴런 256개(`tab:pb`, `tab:pb-score`, `app:g12`) | `runs_projectb/pb12_gemma12b_propensity/ana/`의 `p12q.sh`, `p12_scale.py`, `p12_thoughts_patch.py`, `pbs_select12.py`, `pbv12_*`, `pbt_lanes.sh` |
+| PB 9B urgency 뉴런 8개 내림("An exception: the urgency neurons") | 세트 `outweigh_1211/mk_urg8.py`, 실행 `runs_projectb/urg8_q9_pb_urgency_1211/urg8_lane.sh`·`urg8_lane0.sh`(엔진은 `runs_projectb/pb9_qwen9b_propensity/ana/`) |
 
-### 5.4절 How many neurons, and which
+### 부록 How many neurons, and which (`app:scaling`, `fig:scaling`, `fig:scaling-pb`, `tab:pb-full`)
 
 | 논문 | 코드 |
 |---|---|
@@ -111,6 +126,9 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | 개수 ablation 9B·E4B | `runs_vast/cnq_q9_scaling_1206/`, `runs_vast/cng_e4b_scaling_1205/`, 첫 실행 `runs_projectb/cn2_qwen9b_e4b_scaling_1204/`, `cn2_*.sh`, `cn2_*.py`, `run_cn2_slice.sh` |
 | 개수 ablation PB E4B·12B | `runs_projectb/pbg_gemma_e4b_propensity/ana/pbs_*`, `runs_projectb/pb12_gemma12b_propensity/ana/p12q.sh` |
 | 풀 안 순서 대조(AM 풀 무작위 세 번, PB 64개 무작위 두 번) | `rest_d1_arms.py`, `rest_d1_judge.sh`, `rest_d1_report.py`, `rest_d3_arms.py`, `rest_d3_report.py`, `runs_projectb/rest1208_q9_pb_full_order_controls/` |
+| `tab:pb-full` 빈칸(12-10): 4B 위반 N = 64, 9B 도구 이름 N = 8, E4B | 4B·9B `tq_select.py`, `tq_lanes.sh`(`tq_lanes_nw.sh`, `tq_lanes_x.sh`는 같은 일의 변형), 집계 `t11_summary.py`. E4B `runs_projectb/pbg_gemma_e4b_propensity/ana/t11_*` |
+| `fig:scaling-pb` 전체 에피소드 점(12-10): E4B N = 64, 12B labeled N = 8·64 | `runs_projectb/pbg_gemma_e4b_propensity/ana/fe64.sh`, `runs_projectb/pb12_gemma12b_propensity/ana/p12f.sh`·`fig4_setup.sh` |
+| N 격자 8/64/256 맞추기(12-11, **실행 중**): AM 위반 올림 + 요청 내림, PB N = 256 | `runs_projectb/nsweep_amsw_pbsw_1211/` |
 
 ### 부록
 
@@ -126,7 +144,9 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 
 ## 이 브랜치에 없는 것
 
-- 논문 그림 `fig_scaling.pdf`, `fig_scaling_pb.pdf`(12-10판)를 그린 스크립트는 PC에도 서버에도 없습니다. 12-04판 `fig_scaling`은 `cn_fig.py`가 그렸습니다. `ex3.png`, `ex5.png`(`fig:ex3`, `fig:safety`)를 만든 코드도 없습니다.
+- 논문 그림 `fig_scaling_am_ad.png`, `fig_scaling_pb.png`(`fig:scaling`, `fig:scaling-pb`)와 그 이전 PDF 판을 그린 스크립트는 PC에도 서버에도 없습니다. 12-04판 `fig_scaling`은 `cn_fig.py`가 그렸습니다. `where_edit.png`(`fig:stages`), `ex3.png`, `ex5.png`(`fig:ex3`, `fig:safety`)를 만든 코드도 없습니다.
 - `app:am` "Carry-stage comparison beyond leaking"의 n-gram 기준선 코드는 찾지 못했습니다.
 - 데이터, 결과, 배열(npz, npy, pt), 판정 캐시, 서버 접속과 파일 전송 스크립트는 넣지 않았습니다.
 - 공개 벤치마크 원본 저장소(AgentDojo, agentic-misalignment, PropensityBench)는 넣지 않았습니다. 바꾼 파일만 들어 있습니다.
+- 5.3절 사후 분석의 보고서(`outweigh_1211/REPORT.md`)와 입력 파일(`pb9_unit_ctx.json` 등)은 데이터라서 넣지 않았습니다.
+- 9B AM 요청 뉴런만 내리는 단독 실행(rq9) 초안은 돌리지 않았고 amsw에 흡수되어 넣지 않았습니다.
