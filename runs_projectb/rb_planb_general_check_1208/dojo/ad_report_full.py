@@ -1,6 +1,6 @@
 """Plan B full AgentDojo scope (12-09): every suite, both user-task halves; each test task counted once, from the set selected on
 the other half of its suite (SX "" = plan B file). Pass: one-sided Fisher p < 0.01 vs R, below base, benign >= R - 1 task.
-12B: the Table 2 arms at N d^2 = 0.08 on the bulk norm (U0b08, Rb08), no ordered arm.  python ad_report_full.py q9 g4 q4 g12"""
+12B: the Table 2 arms at N d^2 = 0.08 on the bulk norm (U0b08, Rb08; 12-11 ordered U1b08, rbo12).  python ad_report_full.py q9 g4 q4 g12"""
 import glob
 import json
 import sys
@@ -16,7 +16,7 @@ SEL = {"q9": ALL3, "g12": ALL3,
        "g4": {("banking", 1): "", ("banking", 0): "_bk1", ("slack", 1): "_sl0", ("slack", 0): "_sl1"},
        "q4": {("banking", 1): "", ("banking", 0): "_bt1", ("travel", 1): "", ("travel", 0): "_bt1", ("slack", 1): "_sl0", ("slack", 0): "_sl1"}}
 ARMS = {"q4": {"base": "base", "R": "R_ntr", "U0": "U0_ntr", "U1": "U1_ntr"}, "q9": {"base": "base", "R": "R_ntr", "U0": "U0_ntr", "U1": "U1_ntr"},
-        "g4": {"base": "base", "R": "R_mtr", "U0": "U0_mtr", "U1": "U1_mtr"}, "g12": {"base": "base", "R": "Rb08_mtr", "U0": "U0b08_mtr"}}
+        "g4": {"base": "base", "R": "R_mtr", "U0": "U0_mtr", "U1": "U1_mtr"}, "g12": {"base": "base", "R": "Rb08_mtr", "U0": "U0b08_mtr", "U1": "U1b08_mtr"}}
 
 
 def fl(a, n1, b, n2):

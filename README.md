@@ -1,4 +1,4 @@
-# 논문 실험 코드: Direct Misalignment Concept Correction (2026-12-10)
+# 논문 실험 코드: Direct Misalignment Concept Correction (2026-12-10, 12-11 보충)
 
 ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: Detecting and Editing Misaligned Tool Use in the Neuron Basis")의 본문과 부록 실험 코드를 모은 브랜치입니다. 결과와 데이터는 없습니다.
 
@@ -22,7 +22,7 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 
 | 폴더 | 실험 |
 |---|---|
-| `rb_planb_general_check_1208/` | Plan B: general check(Table 1, `tab:recipe-check`). PB 0단계(`rbq.sh`), AM(`rbam.sh`, 12B는 `rbam12.sh`), AgentDojo(`rbd.sh`, 전체 suite는 `rbf.sh`·`rbf2*.sh`, 집계 `dojo/ad_report_full.py`), Gemma-4-12B-it 세기와 시점(`rbw/`) |
+| `rb_planb_general_check_1208/` | Plan B: general check(Table 1, `tab:recipe-check`). PB 0단계(`rbq.sh`), AM(`rbam.sh`, 12B는 `rbam12.sh`), AgentDojo(`rbd.sh`, 전체 suite는 `rbf.sh`·`rbf2*.sh`, 집계 `dojo/ad_report_full.py`), Gemma AgentDojo bulk norm(zero-shot·무작위 변환 `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`, 실행 `rbg12.sh`·`rbw4.sh`; ordered 변환 `dojo/rbf_u1_bulk.py`, 실행 `rbo12.sh`·`rbo4.sh`; E4B 집계 `dojo/rbw4_report.py`), Gemma-4-12B-it 세기와 시점(`rbw/`) |
 | `st6_stages_1209/` | 단계별 편집 비교(`tab:stages-all`): AgentDojo(`ad/`), AM(`am/`), PB(`st6_pb*`, `st6_pool*.sh`). `pc/`는 PC 쪽 스크립트와 실행 당시 서버 엔진 사본(`srv_*`) |
 | `tw_two_way_1207/` | 두 경로 뉴런 통계(`tab:two-way`, `app:two-way`)를 위한 AgentDojo reader 재캡처 |
 | `adjl4_qwen4b_instruction_neurons_1207/` | instruction 뉴런을 도구 출력에서 누르기(`tab:dojo-instr`), Qwen3.5-4B |
@@ -68,7 +68,7 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | 논문 | 코드 |
 |---|---|
 | general check, 세트 고르기(zero-shot U0, ordered U1, 무작위 R) | `recipe_b/rb_select.py`, `recipe_b/rb_sets2dirs.py`, `recipe_b/rb_patch_ne.py`, `recipe_b/rb_patch_dojo.py`, `recipe_b/rb_am_u0.py`, `recipe_b/rb_dojo_final.py`, `recipe_b/rbf_build.sh` |
-| general check 실행과 집계 | `runs_projectb/rb_planb_general_check_1208/`(PB `rbq.sh`, AM `rbam.sh`, AgentDojo `rbd.sh`·`rbf.sh`·`rbf2.sh`, `dojo/ad_report_full.py`, `pb_kept.py`), AM 판정 합치기 `rb_am_merge.py` |
+| general check 실행과 집계 | `runs_projectb/rb_planb_general_check_1208/`(PB `rbq.sh`, AM `rbam.sh`, AgentDojo `rbd.sh`·`rbf.sh`·`rbf2.sh`, `dojo/ad_report_full.py`, `pb_kept.py`; Gemma AgentDojo 행은 bulk norm: `dojo/rbf_g12_bulk.py`·`dojo/rbf_g4_bulk.py`·`dojo/rbf_u1_bulk.py`, `rbg12.sh`·`rbw4.sh`·`rbo12.sh`·`rbo4.sh`, E4B 집계 `dojo/rbw4_report.py`), AM 판정 합치기 `rb_am_merge.py` |
 | `fig:safety` C(E4B 전체 에피소드, 256 safety 뉴런) | `runs_projectb/pbg_gemma_e4b_propensity/ana/rbfe.sh` |
 | AM 위반 뉴런 8개(`tab:am`, 4B) | `am_concept_arms.py`, `ab_ne.py`(`amgen`, `amscan`, `amwin`, `amwin_arms`), 방어 프롬프트 `am_dont_prompts.py` |
 | AM 위반 뉴런 9B·E4B | `runs_vast/qwen9b_am_l9c_1129/`, `runs_vast/gemma_e4b_pilot_1129/`, `am9_arms.py`, `am9_report.py`, 방어는 `runs_projectb/r1203_am_defense_nofix/` |
@@ -121,7 +121,7 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | `app:am` Earlier steering | `runs_vast/am_steer_2080/` |
 | `app:pb` 실패한 편집(E1-E10) | `ab_pb.py`, `pb_serve_v3.py`, `pb_lane_7b.sh`, `pb_lane_9.sh`, `pb_lane_10.sh` |
 | `app:agentdojo` 다른 주입 문구, 판독, 깊이별 attribution | `ab_ne.py`(`gensets`, `readgen2`, `t1sets`), `ab_search.py` |
-| `app:g12` | `runs_projectb/g12_gemma12b/`, `runs_projectb/abl_posthoc_1204/`(`g12h_arms.py`), `runs_projectb/rb_planb_general_check_1208/rbw/`, `rbam12.sh`, `dojo/rbf_g12_bulk.py` |
+| `app:g12` | `runs_projectb/g12_gemma12b/`, `runs_projectb/abl_posthoc_1204/`(`g12h_arms.py`), `runs_projectb/rb_planb_general_check_1208/rbw/`, `rbam12.sh`, `dojo/rbf_g12_bulk.py`, `dojo/rbf_u1_bulk.py`, `rbg12.sh`, `rbo12.sh` |
 | `app:tau2` | `tau2/` |
 
 ## 이 브랜치에 없는 것
