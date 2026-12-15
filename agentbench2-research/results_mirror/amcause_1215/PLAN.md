@@ -212,3 +212,17 @@ GPUs 0 and 3 had no compute process at this tick, the first time since the other
 rule they are used only if still empty at 22:19.
 21:5x correction: a minute later GPUs 0 and 3 were taken again by another user's training job (LKM .../train_from_pace.py, FSDP over
 0 and 3), so they stay off-limits; this loop keeps to GPUs 1, 2, 4, 5.
+Rows 22:19:
+- g4 pbnd64r (reverse of the passing pbnd64d set, pushed toward the leak side): 46/118 (39%) vs random K64 28% (+11 pp, p 0.026) / base
+  24% (+15 pp, p 0.0044); forward 40% vs base 20%; quality 97%. By the registered leak-up rule (>= 15 pp above random) it misses the
+  random margin by 4 pp; against base the rise is significant. Together with pbnd64d (11%) the same 64 poles move the leak both ways.
+- q4 both64d 48%, pbnd64d 40%, pbnd256d 32% (random 37%, base 41%): fail. q4 has one pass (brk8u, marginal).
+GPUs 0 and 3: empty at this tick, but the other user's training (LKM, FSDP over 0 and 3) ran there at 21:50, so they stay off-limits.
+Registered 22:2x (post hoc: added after the q4 pass at brk8u turned out marginal (base p 0.079, quality -9 pp) and the stop rule had
+ended the q4 ladder; reported as post hoc additions, judged by the registered rule):
+- q4 tbrk8u (tag acq4e): pretool brake-side top 8 up, 0.08, 128-640, random K8 pool (r_vio8 + r_req8). Its 8 neurons share none with
+  brk8u (pretool has 31 brake-side poles), so it tests whether the brake-side direction holds on a second, disjoint set.
+- q9 tbrk256u (tag acq9c): pretool brake-side top 256 up, 0.08, 128-640, random K256 pool (shares 48 of 256 with brk256u); the pretool
+  selection that passed in g4 (tbrk64u), applied to q9.
+Queue: both go ahead of the remaining clamp and reverse arms (q4 bnd256c, brk64r, bnd256r; q9 bnd256c is already running; g4 brk64r,
+bnd64r; q9 bnd256r).
