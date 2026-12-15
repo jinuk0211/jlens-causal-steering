@@ -173,3 +173,6 @@ Registered 19:2x for g4 (tag acg4c), queued after g4 bnd8d: L5 pbnd64d (pre256 b
 candidates in g4), tbrk64u and tbnd64d (pretool candidates), all pushed at 128-640 with N d^2 0.08 (random K64 pool; selection window
 differs from the edit window); then L4 bnd64dx4 and brk64ux4 (N d^2 0.32, vs base only, flagged). L3 (g4 K 256) skipped: the g4 K 256
 random pool is 11-14%, below base, so a 15 pp margin is impossible.
+Rows 19:25: g4 brk8u 20% vs random K8 pool 30% (p 0.014) / base 24% (p 0.25): fail. 19:49: pbfail1215 full lanes exited on GPUs 0 and
+3 (19:39, 19:45; "nothing left"), still running on 4 and 5 (q4c 4.1, 5.1); GPUs 0, 3 empty at this tick only (two-tick rule: start at the
+next tick if still empty).
