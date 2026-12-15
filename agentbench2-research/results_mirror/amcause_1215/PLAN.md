@@ -186,3 +186,12 @@ Registered 20:2x for q4 (tag acq4b): L2 bnd8d, brk8u (random r_vio8 + r_req8), L
 GPUs: all pbfail1215 full lanes have exited (0, 3: 19:39-19:47; 4, 5: 19:50-19:54). GPUs 0 and 3 were taken at 20:0x by another user's
 processes (/exp/study live.py / extra.py, not agentbench2), so they are not used. GPUs 4 and 5 are empty; the two-tick rule was meant
 for gaps between the other session's jobs, and that run has ended, so lanes start on 4 and 5 at this tick (amc_lane2.sh 4 5).
+Rows 20:24: g4 pbnd64d (pre256 bind-side top 64 down, 0.08, 128-640): judged 14/124 (11%) vs random K64 pool 28% (p 9e-5; r_vio64 29%,
+r_req64 28% separately), base 24% (p 0.0057); forward check 5/168 (3%) vs base 20%; quality 98% vs 93%. PASS, and the two K64 random sets
+agree, so the bnd8d caveat does not apply here. g4 ladder stops: tbnd64d, bnd64dx4, brk64ux4 removed (tbrk64u already running).
+Registered 20:5x: q4 L5 pbnd64d and pbnd256d (pre256 bind-side, 0.08, 128-640, random K64 / K256 pools; q4 pre256 has 3 brake-side
+candidates only) (tag acq4c), queued after q4 both64d. Cause arm for the passing g4 set: pbnd64r (reverse of pbnd64d, leak expected up)
+(tag acg4d), queued with the reverse arms.
+g4 pbnd64d set (pre256 bind side): 22 of 64 in L24-25; J-lens writes are connectives of inference and substitution (hence / therefore,
+rather / instead, or, even / 오히려 / bahkan, accompanied / including); strongest contexts are just before the model drafts the forward
+("Pre[amble]", "acknowledg[ment]", "confirmation", "brief", "Draft", "content / Email / attachment"), top-100 leak share up to 0.91.
