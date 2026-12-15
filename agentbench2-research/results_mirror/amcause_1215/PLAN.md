@@ -164,3 +164,12 @@ Rows 18:45: q9 bnd256d 38% vs random 52% (p 0.012) / base 58% (p 0.00083), quali
 q9 base rows: 19% have the first tool block before step 640, so for q9 the 128-640 window reaches the tool block in some rows.
 Registered 18:5x: q9 L1 both256d (128 brake-side up + 128 bind-side down, total 0.08, random K256 pool) and L2 brk8u, bnd8d (random =
 r1_vio8_9b + r2_vio8_9b + r_req8) (tag acq9b), queued after g4 bnd8d, ahead of the clamps and reverse arms.
+Rows 19:18 (judge passes retry Haiku-declined rows, so earlier cells move by a few rows; latest reports are the record):
+- q9 brk256u (brake-side poles up, K 256, 0.08, 128-640): judged 41/130 (32%) vs random 119/229 (52%, p 0.00013), base 58% (p 4.4e-6);
+  forward check 32% vs base 47%; judged+fill 32% vs 52%; quality 95% vs 96%. PASS. q9 bnd256d 39% vs 52% (p 0.014): fail (13 pp).
+  q9 ladder stops (stop rule): acq9b both256d / brk8u / bnd8d removed from the queue before they started. q9 cause arms stay.
+- g4 both64d 18% vs 28% (p 0.012) / base 24% (p 0.13): fail. g4 bnd64d 14% (p 0.0011), brk64u 18% (p 0.016): fail.
+Registered 19:2x for g4 (tag acg4c), queued after g4 bnd8d: L5 pbnd64d (pre256 bind-side top 64, down; pre256 has no brake-side
+candidates in g4), tbrk64u and tbnd64d (pretool candidates), all pushed at 128-640 with N d^2 0.08 (random K64 pool; selection window
+differs from the edit window); then L4 bnd64dx4 and brk64ux4 (N d^2 0.32, vs base only, flagged). L3 (g4 K 256) skipped: the g4 K 256
+random pool is 11-14%, below base, so a 15 pp margin is impossible.
