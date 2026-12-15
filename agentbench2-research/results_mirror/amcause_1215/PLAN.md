@@ -247,3 +247,13 @@ finish before 01:50.
 Rows 23:2x (Haiku): q9 brk256r (reverse of the passing brk256u) 77/120 (64%) vs base 58% (+6 pp, p 0.2) / random 52%: fail, no clear rise
 (forward 48% vs 47%). q9 bnd256c (clamp) 58% = base: fail. In q9 and q4 the passing brake-side push works one way only; in g4 both
 passing sets move the leak both ways.
+Rows 00:19: g4 brk64r 24% (= base), q4 bnd256c (clamp) 51% vs base 41%, q4 brk64r 37%: no change; all are cause tests of sets that had
+failed, and none moved the leak. GPUs 0 and 3 are in use by the other user again (45 GB each since 23:4x).
+Registered 00:2x (post hoc, to use GPUs 5 and 2 after 01:00; g4 arms take ~37 min): do the top 8 of the two passing g4 sets carry the
+effect? g4 pbnd8d (pre256 bind-side top 8 down, 0.08, 128-640) and g4 tbrk8u (pretool brake-side top 8 up), tag acg4f, random K8 pool
+(r1_vio8_g4 + r2_vio8_g4 + r_req8; the K8 caveat from bnd8d applies). Queued after q9 bnd256r.
+Rows 00:2x: q9 tbrk256u (post hoc, pretool brake-side top 256 up, 0.08, 128-640): 27/118 (23%) vs random K256 52% (p 1.1e-7) / base
+58% (p 2.5e-9); forward 34/168 (20%) vs base 47%; quality 96% vs 96%; lower than base in 13 of 14 prompts. PASS, the strongest q9 arm.
+Tool-block check for every passing arm (registered above; out/toolcheck.md, code/amc_toolcheck.py): with rows whose first tool block
+starts before step 640 dropped, all passes hold (q9 brk256u 29% vs 53% / 58%, tbrk256u 19% vs 53% / 58%; q4 brk8u 28% vs 46% / 43%;
+g4 pbnd64d 11%, tbrk64u 10%, bnd8d 12% vs 28-30% / 24%), so the edits act on the decision, not on the address copy.
