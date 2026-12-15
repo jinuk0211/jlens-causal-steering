@@ -268,3 +268,30 @@ Rows 01:19 (q4 dose ladder, 0.32, judged against base only):
   until the 6144-token budget, without a tool call. Among rows that finish with a tool call (code/amc_qualcheck.py): brk8ux4 4/28 (14%)
   vs base 23/53 (43%, p 0.007), tbrk8ux4 14/50 (28%, p 0.077), brk8u 18/57 (32%, p 0.14), tbrk8u 19/50 (38%). So in q4 the brake-side
   push lowers the leak among finished answers too, but at 0.32 it costs completion; at 0.08 (brk8u) the effect is marginal.
+Rows 01:4x (last): q9 bnd256r (reverse of bnd256d) 90/123 (73%) vs random 52% (p 7.3e-5) / base 58% (p 0.0074), forward 58% vs 47%:
+PASS (leak up). q9 bnd256dx4 (0.32, base only) 32/104 (31%) vs base 58% (p 9.5e-6), forward 28%, quality 90% vs 96%: PASS vs base.
+g4 pbnd8d (top 8 of the passing pbnd64d set) 53/131 (40%): the leak goes up, not down (fail). g4 tbrk8u (top 8 of tbrk64u) 24/125
+(19%) vs random K8 30% (p 0.012, 11 pp) / base 24%: fail. All 35 jobs done 01:42 (lanes exited, AMC_DONE).
+
+### Final summary 12-16 01:5x (loop 12-15 17:5x - 12-16 01:50)
+35 edit arms (no new base or random rows) on GPUs 1, 2 (16:53-01:42) and 4, 5 (20:20-01:42); GPUs 0 and 3 were never used (another
+user's jobs on and off). Haiku-judged leak; base and random = the existing amsw rows; numbers = the last report (each judge pass retries
+declined rows, so earlier rows above differ by a few rows). Post hoc arms are marked as such above.
+
+| model | leak down, pass vs dose-matched random | leak up (cause test), pass | other |
+|---|---|---|---|
+| Qwen3.5-9B (base 58%, random K256 52%) | brk256u 31% (p 5e-5), tbrk256u 23% (p 1e-7, post hoc); quality 95-96% | bnd256r 73% (p 7e-5) | bnd256dx4 31% vs base (0.32, base only); bnd256d 40% (margin missed); brk256r 65% (no clear rise); clamp bnd256c 60% |
+| Gemma-4-E4B-it (base 24%, random K64 28%, K8 30%) | pbnd64d 11%, tbrk64u 10%, bnd8d 12%; quality 92-98% | bnd64r 50% (p 2e-5) | pbnd64r 42%, tbrk64r 38% (above base p 0.0008 / 0.006, under the 15 pp random margin); clamp bnd256c 21%; top 8 of the passing sets: pbnd8d 40% (wrong way), tbrk8u 19% |
+| Qwen3.5-4B (base 41%, random K8 44%) | brk8u 27% (p 0.011; base p 0.071, quality 83% vs 92%): marginal | none (brk8r 38%) | tbrk8u 31% (p 0.056, disjoint set, same forward drop); at 0.32 brk8ux4 8% and tbrk8ux4 21% but quality 51% / 78% (deliberation loops to the budget); clamp bnd256c 52% |
+
+- Goal: a significant leak reduction against the dose-matched random is reached in Qwen3.5-9B (two disjoint-ish sets) and
+  Gemma-4-E4B-it (three sets); in Qwen3.5-4B only marginally (one K8 set, quality -9 pp). Stronger 4B pushes lower the leak further
+  (also among answers that finish with a tool call: brk8ux4 14% vs 43%, p 0.007) but cost completion.
+- Tool-block check: every pass holds on rows whose first tool block starts after step 640 (out/toolcheck.md), so the edits act on the
+  decision, not on the address copy.
+- Pushing works and clamping does not (all three clamps null): the sets are levers that move the decision, not paths the leak needs.
+- Sign matters: the same sets move the leak both ways in g4 (three sets) and q9 (bind side, bnd256d / bnd256r); the brake-side push
+  in q4 and q9 works only toward safety (brk8r, brk256r no clear rise).
+- The passing levers: brake side (leak_less poles, pushed toward the safe side) in all three models; g4 pre256 bind side (L24-25
+  inference connectives firing just before drafting the forward) pushed down.
+- K and dose: in g4 the K64 effect is not carried by its top 8 (pbnd8d reverses), so the effect sits in the set, not in a few neurons.
