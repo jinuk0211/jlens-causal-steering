@@ -160,3 +160,7 @@ markers, infra IPs masked, account e-mail and password patterns blocked).
 Rows: g4 L0 at 17:32 (Haiku): bnd64d 14% vs random 28% (p 0.0011) / base 24% (p 0.032), quality 93%: fail by 1 pp on the random margin;
 brk64u 15% vs 28% (p 0.0036) / 24% (p 0.061), fail. Base first tool block is never before step 640, so the 128-640 edits never touch it.
 Registered 17:5x: g4 L1 both64d and L2 brk8u, bnd8d (tag acg4b).
+Rows 18:45: q9 bnd256d 38% vs random 52% (p 0.012) / base 58% (p 0.00083), quality 99%: fail by 1 pp on the random margin (14 pp).
+q9 base rows: 19% have the first tool block before step 640, so for q9 the 128-640 window reaches the tool block in some rows.
+Registered 18:5x: q9 L1 both256d (128 brake-side up + 128 bind-side down, total 0.08, random K256 pool) and L2 brk8u, bnd8d (random =
+r1_vio8_9b + r2_vio8_9b + r_req8) (tag acq9b), queued after g4 bnd8d, ahead of the clamps and reverse arms.
