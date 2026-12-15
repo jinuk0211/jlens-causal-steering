@@ -195,3 +195,11 @@ candidates only) (tag acq4c), queued after q4 both64d. Cause arm for the passing
 g4 pbnd64d set (pre256 bind side): 22 of 64 in L24-25; J-lens writes are connectives of inference and substitution (hence / therefore,
 rather / instead, or, even / 오히려 / bahkan, accompanied / including); strongest contexts are just before the model drafts the forward
 ("Pre[amble]", "acknowledg[ment]", "confirmation", "brief", "Draft", "content / Email / attachment"), top-100 leak share up to 0.91.
+Rows 21:19:
+- g4 tbrk64u (pretool brake-side top 64 up, 0.08, 128-640): 14/130 (11%) vs random K64 28% (p 3.8e-5) / base 24% (p 0.0034); forward
+  8% vs 20%; quality 92% vs 93%. PASS (second g4 pass, brake side).
+- q4 brk8u (brake-side top 8 up, 0.08): 18/64 (28%) vs random K8 pool 44% (p 0.02; r_vio8 47%, r_req8 41%) / base 41% (p 0.097);
+  forward 32% vs base 45%; quality 83% vs 92%. PASS by the rule, but marginal (base p just under 0.10, quality -9 pp, 32 of 96 declined
+  by Haiku). q4 bnd256d 43%, brk64u 41%: fail. The q4 ladder arms already running (both64d, pbnd64d, pbnd256d) continue.
+All three models now have an arm that passes. Registered 21:2x, cause tests on the passing sets (reverse pushes, leak expected up):
+g4 tbrk64r (tag acg4e), q4 brk8r (tag acq4d); queued with g4 pbnd64r and q9 brk256r ahead of the clamps and other reverse arms.
