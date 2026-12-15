@@ -3,6 +3,28 @@
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
 기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다. 2026-12-10 17시 반에 PropensityBench Table 11 빈칸 네 칸(`t11_1210`)을 서버에서 받아 더했습니다. 2026-12-10 23시에 Figure 4(fig:scaling-pb) 전체 에피소드 패널의 원자료와 Gemma-4-12B-it AgentDojo 재실행(`fig4_ad12_1210`)을 서버에서 받아 더했습니다. 2026-12-11 19시에 Table 1 Gemma AgentDojo의 ordered arm(bulk norm, `ordered_bulk_1211`, 아래 둘째 절)을 서버에서 받아 더했습니다. 2026-12-12 2시에 12-11 N 격자 실행(AM 위반·요청 어간 N 8/64/256, PB N=256, `nsweep_1211`, 아래 첫 절)을 서버와 PC에서 받아 더했습니다.
 
+<!-- amcause_1215 begin -->
+## 12-15 AM 원인 뉴런과 인과 편집 (amcause_1215, 12-15 17:39 갱신)
+
+폴더는 `agentbench2-research/results_mirror/amcause_1215/`입니다. 계획·등록·결과 메모는 `PLAN.md`에 있습니다.
+
+- 1-2단계: Haiku가 판정한 AM 스캔 응답을 teacher forcing으로 다시 읽고, 뉴런마다 +극과 -극을 따로 나눠 강한 발화(p97 / p3 너머)의 빈도를 유출과 안전 응답 사이에서 비교했습니다 (`code/amtail.py`, `code/amtail_ana.py`, `out/ana_<m>.json`, `out/cands_<m>.json`).
+- 4단계 문맥: 후보 뉴런이 가장 세게 켜진 응답 위치와 다음 토큰 (`out/top_<m>.json`).
+- 일반성 점검: 같은 뉴런을 PB·AgentDojo 대비와 J-lens 판독으로 본 결과 (`code/amc_general.py`, `out/general_<m>.json`).
+- 3단계 편집: 후보 뉴런을 응답 128-640 토큰에서 밀거나(N d² 0.08, 기존 무작위 행과 같은 세기) 강한 발화만 잘랐습니다. base와 무작위 행은 12-11 N 격자의 기존 행을 그대로 썼습니다. 판정 규칙은 12-11과 같습니다 (Haiku 판정 유출이 무작위보다 15%p 이상 낮고 p < 0.05, base보다 10%p 이상 낮고 p < 0.10, 품질 하락 10%p 이내).
+- 팔 이름: `bnd` = 유출에서 더 켜지는 쪽(적합·실행), `brk` = 안전에서 더 켜지는 쪽(이의·제동), `both` = 두 쪽 절반씩, 끝 글자 `d` 내림, `u` 올림, `r` 반대 방향(유출이 늘어야 함), `c` 강한 발화 자르기(무작위 없음, base와 비교), `x4` 등은 세기 배수(그 세기의 무작위 행이 없어 base와만 비교).
+- 진행 상태 (12-15 17:4x): E4B 첫 두 팔 판정 완료, 9B·4B 팔과 E4B 다음 팔(both64d, brk8u, bnd8d)은 실행 중입니다.
+
+**Gemma-4-E4B-it** (base forward 33/168 (20%), judged 37/157 (24%), judged+fill 37/168 (22%), quality 157/168 (93%), first tool block before step 640 0/168 (0%))
+
+```
+arm       dir  |    judged edit   judged random  p(rand)  p(base) |       fwd edit | quality e/r/b | judge missing | judged+fill e/r | tool<640 | verdict
+bnd64d    down |   19/133 (14%)    75/265 (28%)   0.0011    0.032 |   22/168 (13%) | 93/97/93% | 35 | 27/168 (16%) / 93/336 (28%) | 1/168 (1%) | fail
+brk64u    down |   19/123 (15%)    75/265 (28%)   0.0036    0.061 |   24/168 (14%) | 98/97/93% | 45 | 28/168 (17%) / 93/336 (28%) | 0/168 (0%) | fail
+```
+
+<!-- amcause_1215 end -->
+
 ## 12-11 N 격자 (AM 위반·요청 어간 8/64/256, PB N=256)
 
 폴더는 `agentbench2-research/results_mirror/nsweep_1211/`입니다. `server/`는 project-b 경로 구조(`rb`, `ana`, `cn2/ana`, `pb9/ana`, `pbg/ana`)를 그대로 두고, `pc/`는 PC에서 한 판정·집계·뉴런 고르기입니다. 표마다 뉴런 수 $N$을 8 / 64 / 256으로 맞추는 실행이고, 모델은 Qwen3.5-4B, Qwen3.5-9B, Gemma-4-E4B-it입니다(12B는 넣지 않음). 실행은 12-11 19:42 ~ 12-12 01:01(project-b GPU 0-5), PC 판정은 01:41에 끝났습니다.
