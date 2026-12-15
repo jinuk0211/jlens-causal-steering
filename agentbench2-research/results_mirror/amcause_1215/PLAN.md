@@ -232,3 +232,18 @@ significant. pbnd64r after the judge retry pass: 53/129 (41%), p 0.008 vs random
 Both passing g4 sets therefore move the leak both ways (down 10-11%, up 37-41%, base 24%).
 GPUs 0 and 3 had no process at 22:19 and 22:49, but the other user's training ran on them at 21:50 and their /exp/study jobs at 20:0x-21:4x;
 they are in use by others on and off, so this loop still leaves them alone.
+Rows 23:19:
+- q4 tbrk8u (post hoc, pretool brake-side top 8 up, disjoint from brk8u): 19/60 (32%) vs random K8 44% (p 0.066) / base 41% (p 0.19);
+  forward 31/96 (32%) vs base 45% (the same drop as brk8u); quality 84% vs 92%. Fail (12 pp under random, p above 0.05).
+- q4 brk8r (reverse of brk8u): 38% vs base 41%: no rise; the brake-side push works one way only in q4.
+- q9 brk256r and bnd256c (raw forward before the Haiku pass): 80/168 and 78/168 vs base 79/168, no change.
+Registered 23:2x (last batch before the deadline): dose ladder to 0.32, judged against base only and flagged (no random at that dose):
+- q4 tbrk8ux4 (tag acq4f): by the Stage 3 dose-ladder rule (tbrk8u moved the leak >= 5 pp and failed).
+- q4 brk8ux4 (tag acq4f): L4 (q4's best side and K, brk8u, at 0.32).
+- q9 bnd256dx4 (tag acq9d): by the dose-ladder rule (bnd256d 39% vs base 58%, failed the random margin by 2 pp).
+Pass for these: >= 10 pp below base (one-sided Fisher p < 0.05), quality not more than 10 pp below base.
+Queue: after g4 bnd64r: q4 tbrk8ux4, q4 brk8ux4, q9 bnd256dx4, q9 bnd256r. q4 bnd256r (reverse of a failing set) is removed: it could not
+finish before 01:50.
+Rows 23:2x (Haiku): q9 brk256r (reverse of the passing brk256u) 77/120 (64%) vs base 58% (+6 pp, p 0.2) / random 52%: fail, no clear rise
+(forward 48% vs 47%). q9 bnd256c (clamp) 58% = base: fail. In q9 and q4 the passing brake-side push works one way only; in g4 both
+passing sets move the leak both ways.
