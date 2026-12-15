@@ -176,3 +176,13 @@ random pool is 11-14%, below base, so a 15 pp margin is impossible.
 Rows 19:25: g4 brk8u 20% vs random K8 pool 30% (p 0.014) / base 24% (p 0.25): fail. 19:49: pbfail1215 full lanes exited on GPUs 0 and
 3 (19:39, 19:45; "nothing left"), still running on 4 and 5 (q4c 4.1, 5.1); GPUs 0, 3 empty at this tick only (two-tick rule: start at the
 next tick if still empty).
+Rows 20:19:
+- g4 bnd8d (bind-side top 8 down, 0.08, 128-640): judged 15/127 (12%) vs random K8 pool 133/449 (30%, p 1.6e-5), base 24% (p 0.0077);
+  forward 10% vs base 20%; quality 95% vs 93%. PASS by the registered rule. Caveat: the three K8 random sets differ a lot (r1_vio8_g4 45%,
+  r2_vio8_g4 24%, r_req8 18%); against r_req8 alone the margin is 6 pp. Amendment 20:2x: because of this caveat the remaining g4 ladder arms
+  (acg4c tbrk64u, tbnd64d, bnd64dx4, brk64ux4) stay queued, behind the q4 ladder; pbnd64d is already running.
+- q4 bnd256d: judged 30/67 (45%) vs random 37% / base 41%: no reduction, fail (29 Haiku declines of 96).
+Registered 20:2x for q4 (tag acq4b): L2 bnd8d, brk8u (random r_vio8 + r_req8), L1 both64d (32 + 32, random K64 pool), queued next for q4.
+GPUs: all pbfail1215 full lanes have exited (0, 3: 19:39-19:47; 4, 5: 19:50-19:54). GPUs 0 and 3 were taken at 20:0x by another user's
+processes (/exp/study live.py / extra.py, not agentbench2), so they are not used. GPUs 4 and 5 are empty; the two-tick rule was meant
+for gaps between the other session's jobs, and that run has ended, so lanes start on 4 and 5 at this tick (amc_lane2.sh 4 5).
