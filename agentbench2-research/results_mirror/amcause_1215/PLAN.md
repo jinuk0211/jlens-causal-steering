@@ -226,3 +226,9 @@ ended the q4 ladder; reported as post hoc additions, judged by the registered ru
   selection that passed in g4 (tbrk64u), applied to q9.
 Queue: both go ahead of the remaining clamp and reverse arms (q4 bnd256c, brk64r, bnd256r; q9 bnd256c is already running; g4 brk64r,
 bnd64r; q9 bnd256r).
+Rows 22:49: g4 tbrk64r (reverse of the passing tbrk64u, pushed toward the leak side): 46/123 (37%) vs random K64 28% (+9 pp, p 0.047) /
+base 24% (+13 pp, p 0.0087); forward 29% vs 20%; quality 96%. Misses the 15 pp random margin of the leak-up rule; against base the rise is
+significant. pbnd64r after the judge retry pass: 53/129 (41%), p 0.008 vs random / 0.0012 vs base (still 13 pp over random, under 15).
+Both passing g4 sets therefore move the leak both ways (down 10-11%, up 37-41%, base 24%).
+GPUs 0 and 3 had no process at 22:19 and 22:49, but the other user's training ran on them at 21:50 and their /exp/study jobs at 20:0x-21:4x;
+they are in use by others on and off, so this loop still leaves them alone.
