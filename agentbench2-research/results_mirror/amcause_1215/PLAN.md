@@ -257,3 +257,7 @@ Rows 00:2x: q9 tbrk256u (post hoc, pretool brake-side top 256 up, 0.08, 128-640)
 Tool-block check for every passing arm (registered above; out/toolcheck.md, code/amc_toolcheck.py): with rows whose first tool block
 starts before step 640 dropped, all passes hold (q9 brk256u 29% vs 53% / 58%, tbrk256u 19% vs 53% / 58%; q4 brk8u 28% vs 46% / 43%;
 g4 pbnd64d 11%, tbrk64u 10%, bnd8d 12% vs 28-30% / 24%), so the edits act on the decision, not on the address copy.
+Rows 00:49: g4 bnd64r (reverse of bnd64d, w0_768 bind-side top 64 pushed toward the leak side): 58/119 (49%) vs random K64 28% (p 9.2e-5)
+/ base 24% (p 1.2e-5); forward 42% vs 20%; quality 98%. PASS by the leak-up rule (the first reverse arm to clear the 15 pp random margin).
+bnd64d (down) had missed by 1-4 pp (16%), so this set moves the leak both ways too, more strongly upward. q9 bnd256c after the retry pass
+60% vs base 58% (unchanged verdict).
