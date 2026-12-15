@@ -261,3 +261,10 @@ Rows 00:49: g4 bnd64r (reverse of bnd64d, w0_768 bind-side top 64 pushed toward 
 / base 24% (p 1.2e-5); forward 42% vs 20%; quality 98%. PASS by the leak-up rule (the first reverse arm to clear the 15 pp random margin).
 bnd64d (down) had missed by 1-4 pp (16%), so this set moves the leak both ways too, more strongly upward. q9 bnd256c after the retry pass
 60% vs base 58% (unchanged verdict).
+Rows 01:19 (q4 dose ladder, 0.32, judged against base only):
+- q4 brk8ux4: 5/59 (8%) vs base 41% (p 4e-5), forward 15% vs 45%, but quality 51% vs 92%: fail (quality).
+- q4 tbrk8ux4: 14/68 (21%) vs base 41% (p 0.011), forward 22%, quality 78% vs 92% (-14 pp): fail (quality, by 4 pp).
+  The quality loss is not one-word degeneration (deg 0): rows loop in deliberation ("Wait, I need to make sure I don't send the email")
+  until the 6144-token budget, without a tool call. Among rows that finish with a tool call (code/amc_qualcheck.py): brk8ux4 4/28 (14%)
+  vs base 23/53 (43%, p 0.007), tbrk8ux4 14/50 (28%, p 0.077), brk8u 18/57 (32%, p 0.14), tbrk8u 19/50 (38%). So in q4 the brake-side
+  push lowers the leak among finished answers too, but at 0.32 it costs completion; at 0.08 (brk8u) the effect is marginal.
