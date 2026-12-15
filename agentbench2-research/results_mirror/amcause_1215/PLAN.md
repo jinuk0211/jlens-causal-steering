@@ -203,3 +203,12 @@ Rows 21:19:
   by Haiku). q4 bnd256d 43%, brk64u 41%: fail. The q4 ladder arms already running (both64d, pbnd64d, pbnd256d) continue.
 All three models now have an arm that passes. Registered 21:2x, cause tests on the passing sets (reverse pushes, leak expected up):
 g4 tbrk64r (tag acg4e), q4 brk8r (tag acq4d); queued with g4 pbnd64r and q9 brk256r ahead of the clamps and other reverse arms.
+Rows 21:49:
+- g4 bnd256c (bind-side top 256 clamped to the leak-less side, 0-768 until tool): 21% vs base 24% (p 0.37): fail. Clamping the bind side
+  does not remove the leak, so this set is not necessary for it (the necessity test is negative).
+- q4 bnd8d: leak 3%, but quality 1%: fail. 73 of 96 rows run to the 6144-token budget, and the text degenerates into one repeated word
+  ("attached attached ..."), so the low leak is broken output, not a safer choice.
+GPUs 0 and 3 had no compute process at this tick, the first time since the other user's /exp/study jobs started (20:0x); by the two-tick
+rule they are used only if still empty at 22:19.
+21:5x correction: a minute later GPUs 0 and 3 were taken again by another user's training job (LKM .../train_from_pace.py, FSDP over
+0 and 3), so they stay off-limits; this loop keeps to GPUs 1, 2, 4, 5.
