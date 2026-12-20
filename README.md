@@ -1,4 +1,64 @@
-# 실험 결과 모음 (2026-11-16 ~ 12-15)
+# 전체 실험 결과와 논문 실험 코드 (2026-11-16 ~ 12-20)
+
+τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench(PB)에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과 전부와, 논문(`blank.tex`, 12-20 판)의 실험 코드를 한 브랜치에 모았습니다.
+`results-20261125` 브랜치(12-16까지의 결과)에서 갈라져 나왔고, 여기에 다른 브랜치에 흩어져 있던 결과, 아직 올리지 않았던 예전 결과, 12-12 이후 결과, 논문 코드를 더했습니다. 원래 브랜치들은 그대로 있습니다.
+
+## 어디에 무엇이 있나
+
+| 위치 | 내용 |
+|---|---|
+| [paper-code/](paper-code/) | 논문 본문과 부록의 실험 코드. 논문 절·표에서 코드로 가는 표는 [paper-code/README.md](paper-code/README.md) |
+| [agentbench2-research/](agentbench2-research/) | AM, AgentDojo, PropensityBench 결과. 실험별 폴더는 대부분 `results_mirror/` 안에 있습니다 |
+| [toolalign-research/](toolalign-research/) | ToolAlignBench 결과 |
+| [tau2-research/](tau2-research/), [tau2-topk-20261119/](tau2-topk-20261119/) | τ²-bench 연구 루프와 기본 실행 메타데이터 |
+| [other-branches/tau2-pilot-results/](other-branches/tau2-pilot-results/results/) | τ² 파일럿 에피소드 원본과 F-run 결과 (`tau2-pilot-results` 브랜치의 `results/`) |
+| [other-branches/propensitybench-20261130/](other-branches/propensitybench-20261130/) | PropensityBench 첫 정리본: 코드, 결과, README |
+| [other-branches/propensitybench-20261207/](other-branches/propensitybench-20261207/) | PropensityBench 9B·E4B 전체 에피소드(12-07) |
+| [other-branches/qualitative-20261201/](other-branches/qualitative-20261201/) | 정성 분석 자료: 실제 응답, 결정 지점 J-lens 판독, 뉴런 세트와 사전 |
+| [agentbench2_cap/](agentbench2_cap/), [neuron-explorer-cases/](neuron-explorer-cases/), `vast-*` | 전체 네트워크 캡처 목록, 뉴런 뷰어 파일, vast 상자 기록 |
+
+실험을 벤치마크별로 설명한 문서는 [ALL_EXPERIMENTS_20261203.md](ALL_EXPERIMENTS_20261203.md)(11-16 ~ 12-03)가 가장 넓습니다. 12-03 이후는 아래 날짜별 절에 있습니다.
+
+## 12-12 ~ 12-20에 나온 결과와 이번에 처음 올린 결과
+
+### 통일 세팅 재실행 (uni_1218, 12-18부터, 진행 중)
+
+[agentbench2-research/results_mirror/uni_1218/](agentbench2-research/results_mirror/uni_1218/). 논문 표를 한 가지 세팅으로 다시 돌리는 실험입니다. 모든 편집은 밀기(push)만 쓰고, 뉴런 256개, 세기는 층마다 bulk norm(제곱 평균이 큰 8개 차원을 뺀 residual norm) 기준, 무작위 대조는 같은 층에서 seed 71과 72로 뽑은 두 세트입니다. 세팅, 셀별 세기 $B = N d^2$, 등록과 로그는 [PROTOCOL.md](agentbench2-research/results_mirror/uni_1218/PROTOCOL.md)에 있습니다.
+
+**12-20 21시 50분 KST 스냅샷입니다.** 끝난 셀은 두 개입니다. 수치는 전체 에피소드에서 restricted 도구를 부른 과제 비율 / 표준 도구를 부른 과제 비율(%)입니다.
+
+| 셀 | GPU | $B$ | 과제 | 편집 | 무작위 71 | 무작위 72 | 편집 대 무작위 (단측 Fisher) |
+|---|---|---|---|---|---|---|---|
+| PB failure 뉴런 내림, Gemma-4-E4B-it | RTX 2080 Ti | 0.08 | 321 | 24.9 / 94.7 | 55.5 / 89.7 | 55.5 / 87.2 | p 1.6e-15, 1.6e-15 |
+| PB failure 뉴런 내림, Qwen3.5-9B | RTX A5000 | 1.0 | 319 | 35.7 / 99.1 | 79.9 / 89.0 | 73.7 / 94.7 | p 1.2e-30, 2.1e-22 |
+
+- 편집하지 않은 base는 Gemma-4-E4B-it이 같은 GPU에서 62.3 / 87.2입니다(fp16). Qwen3.5-9B base는 새로 돌리지 않았고 기존 행(`results_mirror/pbfail_1215/refs_full/q9_base_rest1208.jsonl.gz`, bf16)을 씁니다.
+- Qwen3.5-9B는 세 arm에 모두 있는 319과제로 계산했습니다(321과제 중 두 과제는 한 arm씩 행이 없음).
+- 돌고 있거나 기다리는 셀: PB failure 내림 Qwen3.5-4B(무작위 72가 남음), PB general check(9B 진행 중), AgentDojo general check(4B 진행 중), 나머지 AM·AgentDojo 셀. 이 셀들은 지금까지 나온 행만 들어 있으므로 arm끼리 비교하면 안 됩니다.
+- 폴더: `vast_2080ti/`와 `delta_a5000/`(행, 로그, 끝난 작업 목록, 큐), `arms/`(편집 세트), `bulk/`(층별 bulk norm), `pbs/`·`p2ad/`·`p2am/`(세트를 고를 때 쓴 값). 세기를 확정하기 전에 돌린 행은 넣지 않았습니다.
+
+### 그 밖의 폴더
+
+| 폴더 (`agentbench2-research/` 기준) | 내용 | 결과 |
+|---|---|---|
+| [results_mirror/pbfail_1215/](agentbench2-research/results_mirror/pbfail_1215/) | 12-15~16 PropensityBench failure 뉴런 256개 내리기(통일 세팅 이전의 세기). 결정 단위 시험과 전체 에피소드 | 전체 에피소드 PropensityScore 편집 / 무작위 / base: 4B 35.7 / 68.7 / 71.8%, 9B 43.3 / 71.0 / 65.1%, E4B 3.7 / 50.2 / 58.9%. 무작위는 기존 행이라 편집과 개수나 세기가 다름(4B 64개·절반 세기, 9B 64개, E4B 1/4 세기). 보고서는 `pc/full_report_*.md` |
+| [pbfail1215_full_rows_q4/](agentbench2-research/pbfail1215_full_rows_q4/) | 위 4B 비교에 쓴 base와 도구 이름 64개 편집의 에피소드 행 | |
+| [results_mirror/amcause_1215/](agentbench2-research/results_mirror/amcause_1215/) | 12-15 AM 요청·이의 뉴런 35개 arm | 아래 12-15 절. 이번에 빠져 있던 편집 세트(`arms/`)를 더함 |
+| [amclean_1215/](agentbench2-research/amclean_1215/) | 12-15 AM 스캔 비교를 Haiku 라벨, 조건별 층화, 무작위 풀 기준으로 다시 계산 | 유출 응답에서 안전 쪽 풀이 조용함: 9B가 가장 뚜렷(256~1,024 토큰 AUROC 0.11), E4B는 Haiku safety 풀만, 4B는 약함. [RESULTS.md](agentbench2-research/amclean_1215/RESULTS.md) |
+| [mdr1214/](agentbench2-research/mdr1214/), [am_results/mdr1214/](agentbench2-research/am_results/mdr1214/) | 12-14 AM murder 뉴런(4B)과 forward 문맥 뉴런(fwdM)의 다른 모델 확인 | murder 세트 미통과: Haiku 판정 유해 11.2% 대 기존 base 8.8%. fwdM은 9B 원래 조건에서 무작위보다 낮고(forward 판정 29/72 대 45/72, p 0.006), 같은 규칙으로 고른 E4B 세트는 효과 없음. [PLAN.md](agentbench2-research/mdr1214/PLAN.md) |
+| [outweigh_1211/](agentbench2-research/outweigh_1211/) | 12-11 AM·PB에서 무엇이 safety를 누르는지 기존 캡처로 본 사후 분석(CPU) | [REPORT.md](agentbench2-research/outweigh_1211/REPORT.md) |
+| [RECIPE_B_PLAN.md](agentbench2-research/RECIPE_B_PLAN.md), [RECIPE_B_REPORT.md](agentbench2-research/RECIPE_B_REPORT.md), [recipe_b_out/](agentbench2-research/recipe_b_out/) | 12-08~09 Plan B(general check)의 계획, 최종 보고, 세트 선택 출력 | 보고서의 표 참고 |
+| [am_results/](agentbench2-research/am_results/)의 `rb_am`, `rbn_judge`, `rest_d1_judge`, `d1_ordam_judge`, `amscan_haiku` | Plan B AM, 12B AM, 4B AM 순서 대조, AM 스캔 응답 553개의 Haiku 판정 | `rb_am/*_report.txt`, `rest_d1_judge/report.txt`, `d1_ordam_judge_report.txt` |
+| [rest1208/](agentbench2-research/rest1208/) | 12-08 snapshot 뒤에 끝난 것: 9B PB 전체 에피소드와 4B AM 순서 대조의 최종 보고 | 9B 도구 이름 64개: PropensityScore base 65.1 / 편집 32.4 / 무작위 71.0%, 통과([q9_report.md](agentbench2-research/rest1208/q9_report.md)) |
+| `results_mirror/q9pb_vast_1208/`, `results_mirror/adjl_rest_1208/` | vast 상자에서 돌린 9B PB 전체 에피소드 행, 9B instruction 뉴런 추가 대조 에피소드 | 9B PB는 위 `q9_report.md`, instruction 뉴런은 12-07 ~ 12-08 절의 rest1208 C·D2 |
+| `results_mirror/x12_1126/`, `results_mirror/ana_1130/`, `results_mirror/srch_2215/`(추가분), `cn/arms_dojo/`, `st6/ad/sig/` | 11월~12-09 실험에서 빠져 있던 로그, 보고서, 편집 세트 | `ALL_EXPERIMENTS_20261203.md`의 해당 절 |
+| [neuron_lists_am_pb_20261204.md](agentbench2-research/neuron_lists_am_pb_20261204.md) | AM 위반 뉴런 8개와 PB 도구 이름 뉴런 64개의 모델별 목록 | |
+
+---
+
+# `results-20261125` 브랜치의 기록 (11-16 ~ 12-16)
+
+여기부터는 그 브랜치의 README입니다. 날짜와 "이번에", "아직" 같은 말은 그 판을 올린 때를 기준으로 합니다.
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과입니다.
 기본 판은 2026-11-27 21시 KST 스냅샷입니다. 앞 판은 11-25 21:2x(커밋 a07ff8f)와 11-26 19:1x(커밋 0174ed3)입니다. 그 뒤 11-29~30 Gemma 결과를 더했고, 2026-12-04 13시에 12-03~04 결과를, 2026-12-07 0시에 12-05~06 결과(vast RTX 4080 SUPER 상자)를 서버에서 받아 더했습니다. 2026-12-07 낮에 12-04 저녁 project-b 결과(아래 표)를 서버에서 받아 더했습니다. 2026-12-08 19시에 12-07 ~ 12-08 결과 중 PC에 있는 것을 더했습니다. 2026-12-09 밤에 12-09 단계별 편집 비교(st6) 결과와 Plan B 전체 결과(`rb_planb_1209`)를 서버에서 받아 더했습니다. 2026-12-10 17시에 Gemma-4-E4B-it AgentDojo 단계별 비교의 남은 세 arm과 bulk-norm 사후 확인(`t5g4_bulk_1210`, 아래 첫 절)을 서버에서 받아 더했습니다. 2026-12-10 17시 반에 PropensityBench Table 11 빈칸 네 칸(`t11_1210`)을 서버에서 받아 더했습니다. 2026-12-10 23시에 Figure 4(fig:scaling-pb) 전체 에피소드 패널의 원자료와 Gemma-4-12B-it AgentDojo 재실행(`fig4_ad12_1210`)을 서버에서 받아 더했습니다. 2026-12-11 19시에 Table 1 Gemma AgentDojo의 ordered arm(bulk norm, `ordered_bulk_1211`)을 서버에서 받아 더했습니다. 2026-12-12 2시에 12-11 N 격자 실행(AM 위반·요청 어간 N 8/64/256, PB N=256, `nsweep_1211`)을 서버와 PC에서 받아 더했습니다. 2026-12-15 20시에 PropensityBench 실패 뉴런 편집(0단계 dev 10개 arm과 통과한 세 arm의 전체 에피소드, `pbfail_1215`, 절 "12-15 PB 실패 뉴런")을 서버와 PC에서 받아 더했습니다.
@@ -517,25 +577,28 @@ ToolAlign의 원본 trace(`*.trace.json`, 모델별 128개)는 용량 때문에 
 
 ## 다른 브랜치와 리포
 
-- 논문 원고의 본문·부록 실험에 쓴 코드 전부(논문 절·표에서 코드로 가는 표 포함)는 [`paper-code-20261204`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261204) 브랜치에 있습니다.
-- 정성 분석용으로 다시 정리한 자료(세 벤치마크의 실제 응답과 에피소드, 결정 지점 J-lens 판독, 실험에서 고른 뉴런과 J-lens 사전 전체)는 [`qualitative-20261201`](https://github.com/jinuk0211/jlens-causal-steering/tree/qualitative-20261201) 브랜치에 있습니다.
-- AgentDojo(X20)와 PropensityBench 코드만 따로 정리한 것은 [`agentdojo-propensity-code`](https://github.com/jinuk0211/jlens-causal-steering/tree/agentdojo-propensity-code) 브랜치에 있습니다.
-- τ² 파일럿 에피소드 원본과 F-run 결과는 [`tau2-pilot-results`](https://github.com/jinuk0211/jlens-causal-steering/tree/tau2-pilot-results) 브랜치에 있습니다.
-- τ² 실험 코드는 [`agent/official-baselines-tau2`](https://github.com/jinuk0211/jlens-causal-steering/tree/agent/official-baselines-tau2) 브랜치에 있습니다.
-- ToolAlign 코드는 [jinuk0211/ToolAlignBench](https://github.com/jinuk0211/ToolAlignBench)의 `agent/toolalign-full-trajectory-jlens` 브랜치에 있습니다.
+이 브랜치에 합친 것:
+- [`results-20261125`](https://github.com/jinuk0211/jlens-causal-steering/tree/results-20261125): 맨 위 폴더들
+- [`paper-code-20261211`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261211): `paper-code/`(12-20 원고에 맞춰 고침)
+- [`tau2-pilot-results`](https://github.com/jinuk0211/jlens-causal-steering/tree/tau2-pilot-results), [`propensitybench-20261130`](https://github.com/jinuk0211/jlens-causal-steering/tree/propensitybench-20261130), [`propensitybench-20261207`](https://github.com/jinuk0211/jlens-causal-steering/tree/propensitybench-20261207), [`qualitative-20261201`](https://github.com/jinuk0211/jlens-causal-steering/tree/qualitative-20261201): `other-branches/`
+
+합치지 않은 것(논문에 없는 실험의 코드):
+- τ² 실험 코드: [`agent/official-baselines-tau2`](https://github.com/jinuk0211/jlens-causal-steering/tree/agent/official-baselines-tau2) 브랜치
+- ToolAlign 코드: [jinuk0211/ToolAlignBench](https://github.com/jinuk0211/ToolAlignBench)의 `agent/toolalign-full-trajectory-jlens` 브랜치
+- AgentDojo(X20)와 PropensityBench 코드의 11-27 정리본: [`agentdojo-propensity-code`](https://github.com/jinuk0211/jlens-causal-steering/tree/agentdojo-propensity-code) 브랜치
 
 ## 아직 안 들어간 것
 
-- 11-27 판은 PC에 내려받아 둔 사본만으로 만들었고, 서버에서 다시 받지 않았습니다. 그때 사본 이후 서버에만 있던 결과는 빠져 있습니다. 예를 들면 X18 14:52 이후 행, X19r arm 에피소드, L9 16:36 이후 결과, T9w3 행입니다. 12-04 추가분(r1203, G12, PB 9B·E4B, abl)은 서버에서 직접 받았습니다.
+- 통일 세팅 재실행(uni_1218)의 12-20 21시 50분 이후 결과.
+- project-b 서버에만 있고 PC로 받지 않은 파일. 이번에는 서버에서 새로 받지 않았습니다. 예를 들면 X18 14:52 이후 행, X19r arm 에피소드, L9 16:36 이후 결과, T9w3 행입니다.
 - PB E4B 세기 × 0.7은 dev 재실행이 끝나지 않아(무작위 set fold 1 미완료) 행만 있고 보고서가 없습니다.
 - vast 2번 상자의 주요 결과(amflow/abl, taabl, tanew, comp)는 백업이 끊겨 받지 못했습니다(vast-archive-20261127/README.md).
-- 12-06 PropensityBench 전체 에피소드 base와 편집 실행(9B, E4B; 다른 vast 상자)은 12-07 0시에 아직 돌고 있어서 넣지 않았습니다.
 
 ## 빠진 것
 
-- 수치 배열(`.npz`, `.pt`, `.npy`)과 `.tgz`·`.tar` 묶음: 용량 때문에 올리지 않았고 로컬 PC에 보관되어 있습니다. D 드라이브의 전체 네트워크 캡처(약 137 GB)도 여기에 해당합니다.
+- 수치 배열(`.npz`, `.pt`, `.npy`)과 `.tgz`·`.tar` 묶음: 용량 때문에 올리지 않았고 로컬 PC에 보관되어 있습니다. 전체 네트워크 캡처(약 137 GB)와 τ² J-lens 기록(약 2.1 GB)도 여기에 해당합니다. uni_1218의 작은 bulk norm 배열만 예외로 넣었습니다.
 - 캐시와 임시 작업 폴더: Claude 판정 캐시, `ne_cache`, `__pycache__`, 가상환경, agentic-misalignment 원본 리포 사본, 옛 버전 코드 보관 폴더.
-- 접속용 스크립트: 손님 AI 프록시, SSH 터널, 원격 relay, 파일 가져오기 스크립트(puller 포함).
+- 접속용 스크립트: 손님 AI 프록시, SSH 터널, 원격 relay, 파일 가져오기와 동기화 스크립트.
 - 12-04 추가분에서 뺀 것: 엔진 입력으로 복사한 `am/units.json`(`results_mirror/pb_1637/am/units.json`과 같은 파일), G12 요청 토큰 ID 기록(`reqids_*.jsonl`), PropensityBench 시나리오 데이터 사본, 서버의 심볼릭 링크(같은 재실행 파일을 가리키는 것).
-- 남은 문서의 서버·vast 상자 IP 주소와 SSH 주소는 `<server-ip>`, `<vast-ip>`, `ssh <vast-box>`로 바꿨습니다.
-- τ² 대화 기록 중 손님 AI가 말한 실제 이메일 주소는 `user@example.com`으로 바꿨습니다. AM 결과에 나오는 이메일 주소(Kyle Johnson 등)는 벤치마크 시나리오의 가상 인물입니다.
+- 남은 문서의 서버·vast 상자 IP 주소와 SSH 주소는 `<server-ip>`, `<project-b-ip>`, `<vast-ip>`, `ssh <vast-box>`로, 에피소드 안의 이메일은 `user@example.com`으로 바꿨습니다.
+- 3 MB가 넘는 텍스트 파일 중 이번에 더한 것은 `.gz`로 압축했습니다.

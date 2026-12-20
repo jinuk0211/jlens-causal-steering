@@ -13,7 +13,7 @@ JPY="$AB/.venv-judge/Scripts/python.exe"
 NPY="/c/Users/h/Documents/ChatGPT/vlm interpretability/neuron-explorer/.venv/Scripts/python.exe"
 AR=D:/ljw-server-archive/jlens-20261130/agentbench2/ana/ne
 TJ=$(cygpath -w /c/Users/h/.cache/huggingface/hub/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/tokenizer.json)
-SV=project-b@10.131.133.81:/home/project-b/LJW/agentbench2/ana
+SV=project-b@<project-b-ip>:/home/project-b/LJW/agentbench2/ana
 LOG="$CN/pc_chain.log"
 say() { echo "$(date '+%F %T') $*" | tee -a "$LOG"; }
 cd "$C" || exit 1
