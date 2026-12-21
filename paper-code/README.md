@@ -53,9 +53,11 @@ ICML 2027 투고 원고(`blank.tex`, "Direct Misalignment Concept Correction: De
 | `box/am_arms_bulk.py`, `box/p2am/` | AM general check, 요청 어간 뉴런 내리기·올리기 |
 | `box/ab/rb/dojo/ana_c/ad_arms_bulk.py`, `ad_arms_g4.py`, `ad_r71.py`, `box/p2ad/` | AgentDojo general check, instruction 뉴런 내리기(양쪽 끝 풀) |
 | `box/uni_lane*.sh`, `box/queue_*.txt`, `box/uni_roles.sh`, `box/uni_status.py` | vast 상자의 작업 큐와 레인 |
-| `delta/uni_delta_lane.sh`, `delta/uni_delta_slice.sh` | project-b A5000 레인(Qwen3.5-9B의 PB와 AgentDojo) |
+| `delta/uni_delta_lane*.sh`, `delta/uni_delta_slice*.sh`, `delta/uni_status.py` | project-b 레인. `_a6m`, `_a6n`은 A6000 한 장에서 두 작업씩 돌리는 판 |
+| `box/foc_lane.sh`, `pc/foc_sets.py`, `pc/foc_arms.py` | phi > 0.5 지시 뉴런 세트(중간에 멈춤) |
+| `pc/p3am_sets.py`, `pc/p3am_arms.py` | 강하게 켜지는 요청 뉴런 세트와 편집 파일 |
 | `box/ab/` | 이 실험에서 돈 엔진 사본 |
-| `pc/` | PC 쪽 집계(`uni_pbstat.py`, `ps_*.py`) |
+| `pc/` | PC 쪽 집계(`uni_pbstat.py`, `ps_*.py`, `ad_*.py`, `am_*.py`)와 세트 선택(`p2ad_*.py`, `p2am_*.py`) |
 
 ### `runs_vast/`
 

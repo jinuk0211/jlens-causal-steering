@@ -20,5 +20,5 @@ for m, P in (("q9", D), ("q4", D), ("g4", V)):
         e = {a: f(a) for a in ("U0", "U1")}; e = {a: d for a, d in e.items() if d}
         if not e: continue
         own = {a: f(a) for a in ("R71", "R72")}; need = 290 if s == "*" else 145; own = {a: d for a, d in own.items() if len(d) >= need}
-        bor = {a + "(pf)": load([PP + f"uni_{pf}_{m}_{a}_s{s}.jsonl"]) for a in ("R71", "R72") if a not in own}; bor = {a: d for a, d in bor.items() if d}; e = {a: d for a, d in e.items() if len(d) >= need}
+        bor = {a + "(pf)": load([PP + f"uni_{pf}_{m}_{a}_s{s}.jsonl"]) for a in ("R71", "R72") if a not in own}; bor = {a: d for a, d in bor.items() if len(d) >= need}; e = {a: d for a, d in e.items() if len(d) >= need}
         show(f"{m} fold {s}", {**e, **own, **bor, "base": base}, list(e))

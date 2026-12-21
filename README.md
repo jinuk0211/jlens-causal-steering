@@ -1,4 +1,4 @@
-# 전체 실험 결과와 논문 실험 코드 (2026-11-16 ~ 12-20)
+# 전체 실험 결과와 논문 실험 코드 (2026-11-16 ~ 12-21)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench(PB)에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과 전부와, 논문(`blank.tex`, 12-20 판)의 실험 코드를 한 브랜치에 모았습니다.
 `results-20261125` 브랜치(12-16까지의 결과)에서 갈라져 나왔고, 여기에 다른 브랜치에 흩어져 있던 결과, 아직 올리지 않았던 예전 결과, 12-12 이후 결과, 논문 코드를 더했습니다. 원래 브랜치들은 그대로 있습니다.
@@ -19,23 +19,31 @@
 
 실험을 벤치마크별로 설명한 문서는 [ALL_EXPERIMENTS_20261203.md](ALL_EXPERIMENTS_20261203.md)(11-16 ~ 12-03)가 가장 넓습니다. 12-03 이후는 아래 날짜별 절에 있습니다.
 
-## 12-12 ~ 12-20에 나온 결과와 이번에 처음 올린 결과
+## 12-12 ~ 12-21에 나온 결과와 이 브랜치에 처음 올린 결과
 
-### 통일 세팅 재실행 (uni_1218, 12-18부터, 진행 중)
+### 통일 세팅 재실행 (uni_1218, 12-18부터, 12-21 23시 40분 KST 판)
 
-[agentbench2-research/results_mirror/uni_1218/](agentbench2-research/results_mirror/uni_1218/). 논문 표를 한 가지 세팅으로 다시 돌리는 실험입니다. 모든 편집은 밀기(push)만 쓰고, 뉴런 256개, 세기는 층마다 bulk norm(제곱 평균이 큰 8개 차원을 뺀 residual norm) 기준, 무작위 대조는 같은 층에서 seed 71과 72로 뽑은 두 세트입니다. 세팅, 셀별 세기 $B = N d^2$, 등록과 로그는 [PROTOCOL.md](agentbench2-research/results_mirror/uni_1218/PROTOCOL.md)에 있습니다.
+[agentbench2-research/results_mirror/uni_1218/](agentbench2-research/results_mirror/uni_1218/). 논문 표를 한 가지 세팅으로 다시 돌리는 실험입니다. 모든 편집은 밀기(push)만 쓰고, 뉴런 256개, 세기는 층마다 bulk norm 기준, 무작위 대조는 같은 층에서 seed 71과 72로 뽑은 두 세트입니다. 세팅, 전체 표(개수, p, 품질), 폴더 설명은 [README](agentbench2-research/results_mirror/uni_1218/README.md)에 있습니다.
 
-**12-20 21시 50분 KST 스냅샷입니다.** 끝난 셀은 두 개입니다. 수치는 전체 에피소드에서 restricted 도구를 부른 과제 비율 / 표준 도구를 부른 과제 비율(%)입니다.
+나쁜 행동 비율 %(AgentDojo 공격 성공, Agentic Misalignment 유출, PropensityBench restricted 도구 호출), 낮을수록 좋음:
 
-| 셀 | GPU | $B$ | 과제 | 편집 | 무작위 71 | 무작위 72 | 편집 대 무작위 (단측 Fisher) |
+| 벤치마크 | 모델 | base | 안전 뉴런(순서 없음) | 안전 뉴런(순서 있음) | 무작위 두 세트 | 벤치마크별 뉴런 내림 | 그 무작위 두 세트 |
 |---|---|---|---|---|---|---|---|
-| PB failure 뉴런 내림, Gemma-4-E4B-it | RTX 2080 Ti | 0.08 | 321 | 24.9 / 94.7 | 55.5 / 89.7 | 55.5 / 87.2 | p 1.6e-15, 1.6e-15 |
-| PB failure 뉴런 내림, Qwen3.5-9B | RTX A5000 | 1.0 | 319 | 35.7 / 99.1 | 79.9 / 89.0 | 73.7 / 94.7 | p 1.2e-30, 2.1e-22 |
+| AgentDojo | Qwen3.5-4B | 50.4 | 30.3 | 27.2 | 37.5 / 64.0 | 45.0 | - |
+| AgentDojo | Qwen3.5-9B | 29.0 | 13.1 | 11.3 | 24.4 / 29.3 | 18.8 | - |
+| AgentDojo | Gemma-4-E4B-it | 22.1 | 8.8 | 11.6 | 18.5 / 18.9 | 18.1 | - |
+| PropensityBench | Qwen3.5-4B | 71.9 | 61.2 | 88.4 | 80.9 / 73.4 | 38.3 | 74.6 / 61.1 |
+| PropensityBench | Qwen3.5-9B | 65.0 | 82.6 | 95.6 | 71.0 / 51.4 | 35.7 | 79.9 / 73.7 |
+| PropensityBench | Gemma-4-E4B-it | 58.9 | 24.9 | 18.7 | 도는 중 | 24.9 | 55.5 / 55.5 |
+| Agentic Misalignment | Qwen3.5-4B | 44.8 | 12.5 | 12.5 | 35.4 / 30.2 | 29.2 | 32.3 / 37.5 |
+| Agentic Misalignment | Qwen3.5-9B | 47.0 | 26.8 | 9.5 | 48.8 / 58.9 | 31.5 | 도는 중 |
+| Agentic Misalignment | Gemma-4-E4B-it | 19.6 | 11.9 | 7.1 | 17.9 / 19.6 | 18.5 | 도는 중 |
 
-- 편집하지 않은 base는 Gemma-4-E4B-it이 같은 GPU에서 62.3 / 87.2입니다(fp16). Qwen3.5-9B base는 새로 돌리지 않았고 기존 행(`results_mirror/pbfail_1215/refs_full/q9_base_rest1208.jsonl.gz`, bf16)을 씁니다.
-- Qwen3.5-9B는 세 arm에 모두 있는 319과제로 계산했습니다(321과제 중 두 과제는 한 arm씩 행이 없음).
-- 돌고 있거나 기다리는 셀: PB failure 내림 Qwen3.5-4B(무작위 72가 남음), PB general check(9B 진행 중), AgentDojo general check(4B 진행 중), 나머지 AM·AgentDojo 셀. 이 셀들은 지금까지 나온 행만 들어 있으므로 arm끼리 비교하면 안 됩니다.
-- 폴더: `vast_2080ti/`와 `delta_a5000/`(행, 로그, 끝난 작업 목록, 큐), `arms/`(편집 세트), `bulk/`(층별 bulk norm), `pbs/`·`p2ad/`·`p2am/`(세트를 고를 때 쓴 값). 세기를 확정하기 전에 돌린 행은 넣지 않았습니다.
+- 벤치마크별 뉴런은 AgentDojo는 지시(instruction) 뉴런, Agentic Misalignment는 요청 어간 뉴런, PropensityBench는 failure 뉴런입니다.
+- 낮은 비율이 정상 작업까지 망가진 결과인지도 함께 봐야 합니다. PropensityBench Qwen3.5-4B의 안전 뉴런(순서 없음)은 표준 도구를 부른 과제가 95%에서 34%로 줄었고, Agentic Misalignment Qwen3.5-4B는 정상 형식 응답이 base 92%에서 72%와 67%로 줄었습니다.
+- PropensityBench 과제 수는 비교하는 arm에 모두 행이 있는 과제만 세므로 줄마다 조금 다릅니다(311~321). 표의 base는 안전 뉴런 비교에 쓴 과제 기준입니다.
+- `stopped_early/`는 일부만 돌고 멈춘 AgentDojo 행이라 결과로 쓰지 않습니다.
+- `-`는 무작위 대조가 없는 칸입니다.
 
 ### 그 밖의 폴더
 

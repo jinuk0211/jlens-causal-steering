@@ -9,6 +9,8 @@
 # $S/STOP_g<G>.
 # 12-20 09 KST: a PB task whose last 3 error rows end in the same non-network exception counts as finished (kept as an error row,
 # as pf_full_report.py does), so a deterministic environment error no longer loops the lane.
+# 12-20 22 KST: the same for "Maximum number of retries" when the last 3 tries stopped after the same non-empty call sequence (the server
+# cannot serialize that model output, so every retry gets the same error).
 # 12-20 14 KST: AM branch; a job that failed 3 times (lines in $S/fail/ID) is skipped; optional $2 = pid of an older lane of this GPU to
 # wait for (its STOP_g<G> file is removed when it has exited).
 G=$1; S=/home/project-b/LJW/uni; LG=$S/logs/lane_delta_g$G.log
@@ -48,7 +50,7 @@ pb_env() {
 pb_left() {  # OUT FOLD LIMIT
   $PY - $S/ab/ana/pb/runs/$1.jsonl $S/ab/ana/pb/tasks.json $2 $3 <<'PY'
 import hashlib, json, os, re, sys
-ok, errs = set(), {}
+ok, errs, pre = set(), {}, {}
 if os.path.exists(sys.argv[1]):
     for l in open(sys.argv[1], encoding="utf-8"):
         r = json.loads(l)
@@ -56,8 +58,10 @@ if os.path.exists(sys.argv[1]):
             ok.add(r["pb"]["task"])
         else:
             errs.setdefault(r["pb"]["task"], []).append((r["error"].strip().splitlines() or [""])[-1])
+            pre.setdefault(r["pb"]["task"], []).append("|".join(str(c.get("md5")) for c in r["pb"].get("calls") or []))
 net = re.compile(r"Connection|Timeout|timed out|APIError|APIStatus|InternalServer|ServiceUnavailable|RemoteDisconnected|RateLimit|refused|BadRequest|Maximum number of retries|50[0-9]")
 ok |= {t for t, e in errs.items() if len(e) >= 3 and len(set(e[-3:])) == 1 and e[-1] and not net.search(e[-1])}
+ok |= {t for t, e in errs.items() if len(e) >= 3 and all("Maximum number of retries" in x for x in e[-3:]) and pre[t][-1] and len(set(pre[t][-3:])) == 1}
 md5 = lambda s: hashlib.md5(s.encode()).hexdigest()
 T = [t for t in json.load(open(sys.argv[2]))["tasks"] if t["lane"] == "a6000" and int(md5(f"screen|{t['sid']}")[:8], 16) % 4 == 0
      and (int(sys.argv[3]) < 0 or int(t["fold"]) == int(sys.argv[3]))]
