@@ -123,8 +123,10 @@ for lg in logs:
     res["lanes"][os.path.basename(lg)] = {"last": L[-1][:220], "bad": bad[-4:], "mtime": os.path.getmtime(lg)}
 if site == "delta":
     res["pids"] = {}
-    for g in (1, 2, 5, "5s1", 0, "0s1", 3, "3s1", 4, "4s1"):
+    for g in (1, "1s1", 2, "2s1", 5, "5s1", 0, "0s1", 3, "3s1", 4, "4s1"):
         p = f"{S}/lanestate/delta_g{g}.pid"
+        if g in ("1s1", "2s1") and not os.path.exists(p):
+            continue
         pid = open(p).read().strip() if os.path.exists(p) else ""
         res["pids"][g] = bool(pid) and os.path.exists(f"/proc/{pid}") and "uni_delta_lane" in open(f"/proc/{pid}/cmdline").read()
 else:

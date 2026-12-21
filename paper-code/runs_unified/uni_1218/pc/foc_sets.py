@@ -1,4 +1,4 @@
-"""UNI AD focused instruction sets (2026-12-21 22:5x KST; user: "select and concentrate, keep the poles and the rest of the method").
+"""UNI AD focused instruction sets (2026-12-21 22:5x KST).
 Changes against p2ad_sets.py: (1) stems: the 7 ADJL stems plus "your*", "task*" and the exact token "you"; (2) a pole enters the set only
 when phi > 0.5 (at most 256, highest phi first); (3) every set is chosen on one suite (Q4 main / bt1 are split into banking and travel).
 Unchanged: pool rule (>= 3 of the 10 tokens of an end, or >= 2 of its top 3; both ends qualify -> dropped), all layers, phi = s * median over
