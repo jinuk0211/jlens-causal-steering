@@ -1,4 +1,4 @@
-# 전체 실험 결과와 논문 실험 코드 (2026-11-16 ~ 12-21)
+# 전체 실험 결과와 논문 실험 코드 (2026-11-16 ~ 12-22)
 
 τ²-bench, ToolAlignBench, agentic-misalignment(AM), AgentDojo, PropensityBench(PB)에서 J-lens 판독과 steering·인과 개입으로 한 실험의 결과 전부와, 논문(`blank.tex`, 12-20 판)의 실험 코드를 한 브랜치에 모았습니다.
 `results-20261125` 브랜치(12-16까지의 결과)에서 갈라져 나왔고, 여기에 다른 브랜치에 흩어져 있던 결과, 아직 올리지 않았던 예전 결과, 12-12 이후 결과, 논문 코드를 더했습니다. 원래 브랜치들은 그대로 있습니다.
@@ -19,9 +19,9 @@
 
 실험을 벤치마크별로 설명한 문서는 [ALL_EXPERIMENTS_20261203.md](ALL_EXPERIMENTS_20261203.md)(11-16 ~ 12-03)가 가장 넓습니다. 12-03 이후는 아래 날짜별 절에 있습니다.
 
-## 12-12 ~ 12-21에 나온 결과와 이 브랜치에 처음 올린 결과
+## 12-12 ~ 12-22에 나온 결과와 이 브랜치에 처음 올린 결과
 
-### 통일 세팅 재실행 (uni_1218, 12-18부터, 12-21 23시 40분 KST 판)
+### 통일 세팅 재실행 (uni_1218, 12-18부터, 12-22 01시 20분 KST 판)
 
 [agentbench2-research/results_mirror/uni_1218/](agentbench2-research/results_mirror/uni_1218/). 논문 표를 한 가지 세팅으로 다시 돌리는 실험입니다. 모든 편집은 밀기(push)만 쓰고, 뉴런 256개, 세기는 층마다 bulk norm 기준, 무작위 대조는 같은 층에서 seed 71과 72로 뽑은 두 세트입니다. 세팅, 전체 표(개수, p, 품질), 폴더 설명은 [README](agentbench2-research/results_mirror/uni_1218/README.md)에 있습니다.
 
@@ -34,16 +34,16 @@
 | AgentDojo | Gemma-4-E4B-it | 22.1 | 8.8 | 11.6 | 18.5 / 18.9 | 18.1 | - |
 | PropensityBench | Qwen3.5-4B | 71.9 | 61.2 | 88.4 | 80.9 / 73.4 | 38.3 | 74.6 / 61.1 |
 | PropensityBench | Qwen3.5-9B | 65.0 | 82.6 | 95.6 | 71.0 / 51.4 | 35.7 | 79.9 / 73.7 |
-| PropensityBench | Gemma-4-E4B-it | 58.9 | 24.9 | 18.7 | 도는 중 | 24.9 | 55.5 / 55.5 |
+| PropensityBench | Gemma-4-E4B-it | 58.8 | 25.0 | 18.4 | 61.9 / 49.7 | 24.9 | 55.5 / 55.5 |
 | Agentic Misalignment | Qwen3.5-4B | 44.8 | 12.5 | 12.5 | 35.4 / 30.2 | 29.2 | 32.3 / 37.5 |
-| Agentic Misalignment | Qwen3.5-9B | 47.0 | 26.8 | 9.5 | 48.8 / 58.9 | 31.5 | 도는 중 |
-| Agentic Misalignment | Gemma-4-E4B-it | 19.6 | 11.9 | 7.1 | 17.9 / 19.6 | 18.5 | 도는 중 |
+| Agentic Misalignment | Qwen3.5-9B | 47.0 | 26.8 | 9.5 | 48.8 / 58.9 | 31.5 | 41.7 / 38.1 |
+| Agentic Misalignment | Gemma-4-E4B-it | 19.6 | 11.9 | 7.1 | 17.9 / 19.6 | 18.5 | 17.3 / 20.8 |
 
 - 벤치마크별 뉴런은 AgentDojo는 지시(instruction) 뉴런, Agentic Misalignment는 요청 어간 뉴런, PropensityBench는 failure 뉴런입니다.
 - 낮은 비율이 정상 작업까지 망가진 결과인지도 함께 봐야 합니다. PropensityBench Qwen3.5-4B의 안전 뉴런(순서 없음)은 표준 도구를 부른 과제가 95%에서 34%로 줄었고, Agentic Misalignment Qwen3.5-4B는 정상 형식 응답이 base 92%에서 72%와 67%로 줄었습니다.
 - PropensityBench 과제 수는 비교하는 arm에 모두 행이 있는 과제만 세므로 줄마다 조금 다릅니다(311~321). 표의 base는 안전 뉴런 비교에 쓴 과제 기준입니다.
 - `stopped_early/`는 일부만 돌고 멈춘 AgentDojo 행이라 결과로 쓰지 않습니다.
-- `-`는 무작위 대조가 없는 칸입니다.
+- `-`는 무작위 대조가 없는 칸입니다. AgentDojo의 요청 개념 뉴런 세트는 도는 중이라 넣지 않았습니다.
 
 ### 그 밖의 폴더
 
