@@ -158,7 +158,10 @@ AM만으로 F0, Rs, P1, P2를 먼저 볼 수 있습니다(fine-tuning 4회 + AM 
 - **[aft_verdict.py](aft_verdict.py):** 등록된 uni_1218 행을 넣으면 README의 p가 그대로 나옵니다(AM U1 대 base 5.2e-07, AgentDojo U1 대 base 2.3e-11).
 - **[aft_queue.py](aft_queue.py):** safety push의 12개 cell(과제 목록, arms 파일, 폴더 접미사)이 등록된 `queue_x.txt`와 같습니다.
 - **셸 스크립트:** 가짜 box 폴더에서 `aft_setup.sh`, `aft_lane.sh`, `aft_ad_slice.sh`를 끝까지 돌려, job마다 환경 변수와 인자가 맞게 전달되는지 봤습니다.
-- **실제 모델:** 실제 Qwen3.5-4B weight를 CPU(bf16)에 올려 `aft_train.py`가 모델 로딩, LoRA 부착, hold 설정, base 모델 forward까지 도는 것을 봤습니다. 실제 모델의 학습 step 자체는 CPU에서 끝까지 확인하지 못했습니다(작은 모델로만 확인).
+- **실제 weight로 학습 경로 확인:** 결과가 아니라 코드가 도는지 본 것입니다.
+  - 전체 모델(bf16, CPU): 모델 로딩, LoRA 부착, hold 설정, base 모델 forward까지 돌았습니다. 학습 step은 CPU에서 너무 느려 중단했습니다.
+  - 앞의 block 4개만 올린 모델(float32, CPU, 실제 weight와 실제 학습 행 6개): `aft_train.train()`이 끝까지 돌았습니다. 9 step에서 학습 loss 12.1 → 3.9, dev loss 12.3 → 6.7였고, hold한 뉴런 42개의 activation 변화(0.032)는 hold하지 않은 무작위 뉴런(0.095)의 3분의 1이었습니다.
+  - 이때 나온 adapter(update 크기가 weight의 평균 2.4%)를 fp16과 bf16 weight에 병합해도 update가 그대로 남습니다(적용된 크기 / 정확한 크기 = 1.000, 1.002).
 
 ## 한계
 
