@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뉴런 묶음 경로 추적</title>
+<meta name="claude:search" content="그림으로 보는 뉴런 묶음 경로 추적 설명 페이지. 모델을 32층 건물, 부품을 전선, 뉴런 밀기를 스위치, 결정을 전구 색에 빗대어, 켠 건물과 끈 건물의 전선을 한 토막씩 바꿔 끼우며 신호가 지나가는 길을 찾는 방법을 보여 준다. 위층부터 한 층씩 내려가는 탐색을 단계별로 넘겨 보고, 층·부품·토큰 구간별 중간 결과를 남색 바탕의 히트맵과 막대로 본다. 인과 경로 추적, activation patching 설명서.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--bg2:#111c45;--ink:#eef1ff;--mute:#a9b3dd;--line:#2c3a78;--c1:#3b4fd8;--c2:#4fc1c6;--c3:#f7e463;--c4:#e8452c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text","Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display","Noto Sans KR","Malgun Gothic",sans-serif;font-weight:800;line-height:1.12;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:22ch}
+h2{font-size:clamp(22px,2.8vw,32px);max-width:30ch}
+p{margin:0 0 1em;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+section:nth-of-type(even){background:var(--bg2)}
+.hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start;margin-top:8px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.map{margin:0;display:grid;gap:10px}
+.map div{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.03)}
+.map dt{font-weight:600;color:var(--c3)}
+.map dd{margin:2px 0 0;color:var(--ink)}
+.meta{color:var(--mute);font-size:14px;margin-bottom:14px}
+.lede{font-size:17px;color:var(--ink)}
+.scroll{overflow-x:auto}
+figure{margin:18px 0 0}
+figure svg{display:block;width:100%;height:auto}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:80ch}
+.wide svg{min-width:700px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:26px}
+.figs div{padding:14px 14px 4px 0}
+.figs b{display:block;font:800 clamp(26px,3.4vw,40px)/1.1 "Red Hat Display","Noto Sans KR",sans-serif;color:var(--c3)}
+.figs span{color:var(--mute);font-size:14px}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.cmp>div{background:rgba(255,255,255,.04);border:1px solid var(--line);padding:18px;border-radius:10px}
+.cmp h3{margin:0 0 6px;font-size:18px}
+.cmp dl{margin:12px 0 0}
+.cmp dt{color:var(--mute);font-size:14px}
+.cmp dd{margin:0 0 10px}
+@media(max-width:760px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.step{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;align-items:start;margin-top:18px}
+@media(max-width:900px){.step{grid-template-columns:minmax(0,1fr)}}
+.panel{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:18px;min-height:250px}
+.panel h3{margin:0 0 8px;font-size:20px}
+.panel ol{margin:0;padding-left:1.2em}
+.panel li{margin-bottom:6px}
+.count{color:var(--c3);font-weight:600;margin-top:10px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+button{font:600 15px "Red Hat Text","Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#1a2656;color:var(--ink);cursor:pointer}
+button:hover{background:#22306a}
+button:focus-visible,input:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+input[type=range]{flex:1 1 200px;min-height:44px;accent-color:var(--c3)}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.bars{margin-top:18px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.bar .t{height:22px;background:#1a2656;border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--c3)}
+.bar .t i.r{background:var(--c4)}
+.bar b{font-weight:600;text-align:end}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 4.5em}.bar .t{grid-column:1/-1;order:3}}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:16px}
+.two b{display:block;font:800 30px/1.1 "Red Hat Display","Noto Sans KR",sans-serif;color:var(--c3)}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.plain{margin:0;padding-left:1.2em;max-width:72ch}
+ul.plain li{margin-bottom:8px}
+.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0 26px}
+.crit div{border-top:3px solid var(--c1);padding-top:10px}
+.crit b{display:block;font-size:22px;color:var(--c3)}
+@media(max-width:760px){.crit{grid-template-columns:minmax(0,1fr)}}
+svg text{font-family:"Red Hat Text","Noto Sans KR","Malgun Gothic",sans-serif}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div>
+<p class="meta">cptn_1223 · 비유로 먼저</p>
+<h1>32층 건물의 전선을 한 토막씩 바꿔 끼워, 스위치 신호가 전구까지 가는 길을 찾는다</h1>
+<p class="lede">안전 뉴런을 켜면(스위치) 모델의 결정(전구 색)이 바뀝니다. 그 신호가 모델 안의 어느 전선을 타고 전구까지 가는지, 스위치 켠 건물과 끈 건물을 나란히 놓고 전선을 한 토막씩 바꿔 끼우며 찾습니다.</p>
+<div class="hero">
+<figure class="scroll" style="margin-top:0">
+<svg id="g-bld" viewBox="0 0 900 530" style="min-width:620px" role="img" aria-label="스위치 켠 건물과 끈 건물이 나란히 있고, 끈 건물의 전선 한 토막을 켠 건물에 바꿔 끼워 전구 색이 돌아가는지 보는 그림"></svg>
+</figure>
+<dl class="map">
+<div><dt>건물</dt><dd>모델 (Qwen3.5-4B). 층이 32개</dd></div>
+<div><dt>층마다 전선 3가닥</dt><dd>attention, 우리 뉴런, 나머지 뉴런. 우리 뉴런 전선은 8~24층에만 있음</dd></div>
+<div><dt>스위치</dt><dd>안전 뉴런 256개를 세게 켜기 (밀기)</dd></div>
+<div><dt>전구 색</dt><dd>모델의 결정: 켰을 때 나오는 단어(노랑)와 껐을 때 나오는 단어(파랑)</dd></div>
+<div><dt>바꿔 끼우기</dt><dd>켠 건물에서 전선 한 토막만 끈 건물 것으로 교체. 전구가 파랗게 돌아가면 그 전선이 신호를 나르는 길</dd></div>
+<div><dt>하나씩 다 안 하는 이유</dt><dd>층 하나를 통째로 먼저 바꿔 보고, 전구가 그대로면 그 층은 건너뜀</dd></div>
+</dl>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div>
+<p class="meta">실제 실험 · cptn_1223 · Qwen3.5-4B · 밀기 뉴런 256개(8~24층) · 중간 결과: 39개 중 <span id="nrows">10</span>개 처리, <span id="ntr">9</span>개 추적 (19:19 KST 기준)</p>
+<h2>실제로는: 같은 글을 두 번 읽히고, 부품 출력 하나를 바꿔 끼운다</h2>
+<p class="lede">켠 건물과 끈 건물은 같은 모델에게 같은 응답 글을 두 번 읽힌 것입니다. 모델에게 같은 응답 텍스트를 두 번 읽힙니다. 한 번은 밀기를 켜고, 한 번은 끕니다. 그다음 켠 쪽 실행에서 부품 하나의 출력만 끈 쪽 값으로 바꿔 끼우고, 결정 토큰이 원래대로 돌아가는지 봅니다. 돌아가면 그 부품이 효과가 지나가는 길입니다.</p>
+<figure class="scroll wide">
+<svg viewBox="0 0 900 470" role="img" aria-label="밀기를 켠 실행과 끈 실행을 나란히 놓고, 끈 쪽의 부품 출력 하나를 켠 쪽에 바꿔 끼운 뒤 결정 토큰의 margin을 다시 계산하는 그림">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4fc1c6"/></marker>
+<marker id="ahy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker>
+</defs>
+<g font-size="15" fill="#a9b3dd">
+<text x="235" y="40" text-anchor="middle">프롬프트 · 응답 앞부분</text>
+<text x="435" y="40" text-anchor="middle" fill="#eef1ff">밀기 구간</text>
+<text x="625" y="40" text-anchor="middle" fill="#eef1ff">생각 구간</text>
+<text x="768" y="40" text-anchor="middle" fill="#eef1ff">끝 8토큰</text>
+<text x="848" y="40" text-anchor="middle" fill="#eef1ff">결정</text>
+<text x="235" y="440" text-anchor="middle">두 실행에서 똑같음 (2,700~3,000토큰)</text>
+<text x="435" y="440" text-anchor="middle">512토큰</text>
+<text x="625" y="440" text-anchor="middle">128~971토큰</text>
+<text x="768" y="440" text-anchor="middle">8토큰</text>
+</g>
+<g font-size="16" font-weight="700" fill="#eef1ff">
+<text x="10" y="126">밀기 켬</text>
+<text x="10" y="356">밀기 끔</text>
+</g>
+<g font-size="13" fill="#a9b3dd" text-anchor="end">
+<text x="112" y="79">25–31층</text><text x="112" y="127">8–24층</text><text x="112" y="174">0–7층</text>
+<text x="112" y="309">25–31층</text><text x="112" y="357">8–24층</text><text x="112" y="404">0–7층</text>
+</g>
+<g stroke="#2c3a78" stroke-width="1.5">
+<rect x="120" y="60" width="230" height="28" fill="#222c5c"/><rect x="120" y="90" width="230" height="64" fill="#222c5c"/><rect x="120" y="156" width="230" height="26" fill="#222c5c"/>
+<rect x="360" y="60" width="150" height="28" fill="#17204a"/><rect x="360" y="90" width="150" height="64" fill="#e8452c"/><rect x="360" y="156" width="150" height="26" fill="#17204a"/>
+<rect x="520" y="60" width="210" height="28" fill="#17204a"/><rect x="520" y="90" width="210" height="64" fill="#17204a"/><rect x="520" y="156" width="210" height="26" fill="#17204a"/>
+<rect x="740" y="60" width="56" height="28" fill="#17204a"/><rect x="740" y="90" width="56" height="64" fill="#17204a"/><rect x="740" y="156" width="56" height="26" fill="#17204a"/>
+<rect x="120" y="290" width="230" height="28" fill="#222c5c"/><rect x="120" y="320" width="230" height="64" fill="#222c5c"/><rect x="120" y="386" width="230" height="26" fill="#222c5c"/>
+<rect x="360" y="290" width="150" height="28" fill="#17204a"/><rect x="360" y="320" width="150" height="64" fill="#17204a"/><rect x="360" y="386" width="150" height="26" fill="#17204a"/>
+<rect x="520" y="290" width="210" height="28" fill="#17204a"/><rect x="520" y="320" width="210" height="64" fill="#17204a"/><rect x="520" y="386" width="210" height="26" fill="#17204a"/>
+<rect x="740" y="290" width="56" height="28" fill="#17204a"/><rect x="740" y="320" width="56" height="64" fill="#17204a"/><rect x="740" y="386" width="56" height="26" fill="#17204a"/>
+</g>
+<text x="435" y="127" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">뉴런 256개 밀기</text>
+<text x="435" y="357" text-anchor="middle" font-size="14" fill="#a9b3dd">밀기 없음</text>
+<rect x="598" y="328" width="54" height="48" rx="3" fill="#4fc1c6"/>
+<rect x="598" y="98" width="54" height="48" rx="3" fill="#4fc1c6" fill-opacity=".35" stroke="#4fc1c6" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="625" y1="324" x2="625" y2="152" stroke="#4fc1c6" stroke-width="3" marker-end="url(#ah)"/>
+<g font-size="15" fill="#eef1ff"><text x="640" y="230">부품 하나의 출력만</text><text x="640" y="250">끈 쪽 값으로 교체</text></g>
+<path d="M654 110 C 700 70, 780 70, 818 104" fill="none" stroke="#f7e463" stroke-width="2.5" marker-end="url(#ahy)"/>
+<text x="736" y="66" text-anchor="middle" font-size="13" fill="#f7e463">다시 읽음</text>
+<circle cx="848" cy="122" r="30" fill="#f7e463"/><text x="848" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#0b1433">+0.67</text>
+<circle cx="848" cy="352" r="30" fill="#3b4fd8"/><text x="848" y="358" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">−0.77</text>
+<g font-size="13" fill="#a9b3dd" text-anchor="middle"><text x="848" y="172">margin</text><text x="848" y="402">margin</text></g>
+<g font-size="14" fill="#eef1ff"><text x="120" y="226">다시 계산한 margin이 0 아래로 떨어지면</text><text x="120" y="246">→ 바꿔 끼운 부품이 효과의 길 위에 있음</text></g>
+</svg>
+<figcaption>margin은 결정 토큰에서 "밀기를 켰을 때 나오는 토큰"과 "껐을 때 나오는 토큰"의 로그오즈 차이입니다(39개의 중앙값). 두 실행은 같은 토큰을 읽으므로, 밀기 구간 앞쪽은 언제나 똑같고 차이는 밀기 하나뿐입니다.</figcaption>
+</figure>
+<div class="figs">
+<div><b>81개</b><span>층마다 덩어리 2~3개</span></div>
+<div><b>약 140번</b><span>유닛 하나의 forward 수 (2개씩 묶음)</span></div>
+<div><b>5~7분</b><span>유닛 하나, 2080 Ti 한 장</span></div>
+<div><b id="pathkeep">9/9</b><span>찾은 길만 남겨도 결정 유지</span></div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>전선은 뉴런 하나하나가 아니라 덩어리 81가닥</h2>
+<p>전선 한 가닥은 뉴런 하나가 아니라 덩어리입니다. 층마다 attention 하나, 그 층에 있는 우리 뉴런 묶음 하나, 그 층의 나머지 뉴런 전부를 한 덩어리로 봅니다. 우리 뉴런은 8~24층에만 있습니다. MLP 출력은 뉴런마다의 기여를 더한 값이라, 묶음별로 나눠도 원래 출력과 정확히 같습니다.</p>
+<figure class="scroll wide">
+<svg id="g-parts" viewBox="0 0 900 170" role="img" aria-label="32개 층 각각에 attention, 우리 뉴런, 나머지 뉴런 덩어리가 있고 우리 뉴런은 8층부터 24층까지만 있어 모두 81개"></svg>
+<figcaption>attention 32 + 우리 뉴런 17 + 나머지 뉴런 32 = 81개. 4층마다 1개가 full attention이고, 나머지 층은 linear attention입니다.</figcaption>
+</figure>
+<h2 style="margin-top:40px">CPT 논문과 다른 점: 노드는 굵게, 비교 대상은 밀기만 끈 실행</h2>
+<div class="cmp">
+<div>
+<h3>CPT 논문</h3>
+<svg viewBox="0 0 420 70" role="img" aria-label="CPT의 한 층: residual, head별 attention, MLP, head를 거친 MLP로 2H+2개">
+<g font-size="12" fill="#eef1ff" text-anchor="middle">
+<rect x="0" y="8" width="44" height="34" rx="4" fill="#3b4fd8"/><text x="22" y="30">res</text>
+<rect x="50" y="8" width="44" height="34" rx="4" fill="#4fc1c6"/><text x="72" y="30" fill="#0b1433">attn1</text>
+<text x="112" y="30" fill="#a9b3dd">…</text>
+<rect x="130" y="8" width="44" height="34" rx="4" fill="#4fc1c6"/><text x="152" y="30" fill="#0b1433">attnH</text>
+<rect x="180" y="8" width="44" height="34" rx="4" fill="#3b4fd8"/><text x="202" y="30">mlp</text>
+<rect x="230" y="8" width="70" height="34" rx="4" fill="#f7e463"/><text x="265" y="30" fill="#0b1433">attn1→mlp</text>
+<text x="318" y="30" fill="#a9b3dd">…</text>
+<rect x="336" y="8" width="76" height="34" rx="4" fill="#f7e463"/><text x="374" y="30" fill="#0b1433">attnH→mlp</text>
+<text x="0" y="62" text-anchor="start" fill="#a9b3dd" font-size="13">한 층 = 2H+2개 (H = head 수)</text>
+</g>
+</svg>
+<dl>
+<dt>묻는 것</dt><dd>모델이 왜 이 답을 냈나 (입력 → 답)</dd>
+<dt>비교 대상</dt><dd>입력 토큰을 무작위로 바꾼 문장 100개의 평균</dd>
+<dt>결정</dt><dd>클래스 argmax (사실 질문의 정답 토큰)</dd>
+</dl>
+</div>
+<div>
+<h3>우리 (cptn_1223)</h3>
+<svg viewBox="0 0 420 70" role="img" aria-label="우리의 한 층: attention, 우리 뉴런, 나머지 뉴런 3개, residual은 노드가 아님">
+<g font-size="13" text-anchor="middle">
+<rect x="0" y="8" width="120" height="34" rx="4" fill="#3b4fd8"/><text x="60" y="30" fill="#fff">attention</text>
+<rect x="128" y="8" width="120" height="34" rx="4" fill="#e8452c"/><text x="188" y="30" fill="#fff">우리 뉴런</text>
+<rect x="256" y="8" width="120" height="34" rx="4" fill="#4fc1c6"/><text x="316" y="30" fill="#0b1433">나머지 뉴런</text>
+<text x="0" y="62" text-anchor="start" fill="#a9b3dd">한 층 = 2~3개, residual은 노드에서 뺌</text>
+</g>
+</svg>
+<dl>
+<dt>묻는 것</dt><dd>밀어 넣은 효과가 어떤 길로 결정까지 가나 (밀기 → 결정)</dd>
+<dt>비교 대상</dt><dd>같은 글, 밀기만 끈 실행 1개</dd>
+<dt>결정</dt><dd>밀기가 처음으로 다음 단어를 바꾸는 생각 중간 지점의 두 토큰 margin</dd>
+</dl>
+</div>
+</div>
+<p style="margin-top:18px">판정의 뼈대(필요성, 충분성, 최소 조합, 위층부터 거꾸로, 찾은 조합의 합집합을 기준으로 쓰기)는 CPT에서 그대로 가져왔습니다. 노드가 굵은 대신 attention을 head 단위로 나누지 않아 CPT보다 덜 세밀합니다.</p>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>위층부터 한 층씩: 전구가 그대로인 층은 한 번에 넘어간다</h2>
+<p>1번 유닛의 실제 기록입니다. 다음을 누르면 한 층씩 내려갑니다. 각 층에서 먼저 그 층 전선을 통째로 끈 건물 것으로 바꿔 보고, 전구가 그대로면 바로 아래층으로 갑니다. 전구가 파랗게 돌아가면 그 층에서 전구를 노랗게 지키는 가장 작은 전선 조합을 찾아 길에 넣습니다.</p>
+<div class="step">
+<div>
+<figure class="scroll wide" style="margin-top:0">
+<svg id="g-step" viewBox="0 0 900 170" role="img" aria-label="1번 유닛에서 31층부터 0층까지 내려가며 길에 넣은 부품을 노란색으로 표시하는 단계별 그림"></svg>
+</figure>
+<div class="key">
+<span><i style="background:#f7e463"></i>길에 들어감</span>
+<span><i style="background:#3b4fd8"></i>필요한 층이지만 이 전선은 빠짐</span>
+<span><i style="background:#2a3260"></i>필요 없는 층</span>
+<span><i style="background:#17204a;outline:1px solid #2c3a78"></i>아직 안 봄</span>
+</div>
+<div class="ctrl">
+<button id="b0" type="button">처음</button>
+<button id="bp" type="button">이전</button>
+<button id="bn" type="button">다음</button>
+<button id="ba" type="button">자동</button>
+<input id="stp" type="range" min="0" max="32" value="0" aria-label="단계">
+</div>
+</div>
+<div class="panel" aria-live="polite">
+<h3 id="ph">시작 전</h3>
+<ol id="pl"><li>31층부터 시작합니다. 위층에서 찾은 길은 고정해 두고 아래로 내려갑니다.</li></ol>
+<p class="count" id="pc"></p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>신호는 8~15층의 우리 뉴런 전선으로 들어가고, attention과 나머지 뉴런 전선이 위로 나른다</h2>
+<p>추적한 유닛마다 어느 전선이 길에 올랐는지 세었습니다. 위 띠가 요약이고, 칸의 숫자는 <span class="ntr2">9</span>개 유닛 중 그 전선이 길에 오른 횟수입니다.</p>
+<figure class="scroll wide">
+<svg id="g-zone" viewBox="0 0 900 78" role="img" aria-label="0~7층은 스위치 아래라 상관없음, 8~15층은 우리 뉴런이 신호를 넣는 곳, 10~25층은 attention과 나머지 뉴런이 위로 나르는 곳, 26~31층은 상관없음"></svg>
+<svg id="g-heat" viewBox="0 0 900 200" role="img" aria-label="우리 뉴런은 8~15층에서, attention은 10~23층에서, 나머지 뉴런은 14~25층에서 자주 길에 오르고 26층 위는 길에 오르지 않는 히트맵"></svg>
+<figcaption>0~7층은 밀기가 없어 두 실행의 값이 같으므로 길에 오를 수 없습니다. 26~31층은 통째로 되돌려도 결정이 그대로였습니다. 효과가 들어오는 층 위의 부품 중 길에 오른 비율은 유닛마다 29~44%(평균 36%)입니다.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>시간 순서로 보면: 중간 생각 글은 건너뛰고, 마지막에 스위치 켠 부분을 다시 쳐다본다</h2>
+<p>모델은 글을 한 단어씩 읽고, 단어마다 32층 건물을 한 번씩 통과합니다. 그래서 전선은 층마다, 그리고 단어 위치마다 따로 있습니다.</p>
+<figure class="scroll wide">
+<svg id="g-time" viewBox="0 0 900 150" role="img" aria-label="질문, 스위치 켠 구간, 중간 생각 글, 마지막 몇 단어 순서로 읽고, 마지막 몇 단어가 중간 글을 건너뛰고 스위치 켠 구간을 직접 다시 쳐다보는 그림"></svg>
+<figcaption>모델이 중간에 생각을 바꿔서 결정이 바뀐 게 아니라, 마지막에 결정할 때 스위치 켰던 부분을 직접 다시 쳐다봐서 바뀌는 것으로 보입니다. 아래 격자가 그 근거입니다.</figcaption>
+</figure>
+<p style="margin-top:22px">찾은 길을 한 토큰 구간, 한 층 묶음에서만 끊어 봤습니다. 칸의 숫자는 그 칸만 끊었을 때 결정이 뒤집힌 유닛 수입니다. 생각 구간은 어느 층에서 끊어도 결정이 그대로였습니다.</p>
+<figure class="scroll wide">
+<svg id="g-span" viewBox="0 0 800 300" role="img" aria-label="밀기 구간의 아래층(8~13층)과 끝 8토큰의 중간층(14~25층)을 끊으면 결정이 뒤집히고, 생각 구간은 끊어도 결정이 그대로인 격자"></svg>
+<figcaption>토큰 사이로 정보를 옮기는 건 attention뿐입니다. 생각 구간을 끊어도 되니, 끝 토큰의 attention이 밀기 구간을 직접 읽는 것으로 보입니다. 이건 아직 추정입니다(head 단위 확인 전).</figcaption>
+</figure>
+<div class="two">
+<div><b id="cutc">8/9</b>생각 구간에서만 길을 통째로 끊어도 결정 유지</div>
+<div><b>0/9</b>한 구간에만 길을 남기면 결정 유지 (세 구간 모두 0)</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>찾은 전선만 남기면 전구가 버티고, 같은 개수의 아무 전선만 남기면 못 버틴다</h2>
+<p>각 조건에서 전구가 노란색(밀기 켠 쪽 결정)으로 유지된 비율입니다. 남기지 않은 전선은 모두 끈 건물 것으로 바꿉니다.</p>
+<div class="bars" id="bars"></div>
+<p style="margin-top:18px">길 위의 층을 하나씩 끊으면 <span id="cutf">126번 중 21번</span>만 결정이 뒤집혔습니다. 한 층이 빠져도 나머지 층이 대부분 버틴다는 뜻입니다. 스위치를 아무 뉴런 256개로 바꾸면 전구가 처음부터 안 바뀌어서(39개 중 0개), 무작위 쪽은 길을 찾을 대상 자체가 없습니다. 이 효과는 우리 뉴런에서만 나옵니다.</p>
+</div>
+</section>
+
+<section class="band">
+<div>
+<h2>아직 중간: 39개 중 <span class="nrows2">10</span>개 처리, 약 22:10 KST에 끝남</h2>
+<p>왜 하나: 이 실험은 스위치를 켰을 때 행동이 "어떤 길로 바뀌는지"를 보여 주려는 것입니다.</p>
+<div class="crit">
+<div>R0 추적된 유닛 15개 이상<b><span class="ntr2">9</span>개</b>진행 중</div>
+<div>R1 무작위 풀이 결정을 재현하는 비율 50% 이하<b>0%</b>무작위 풀은 결정을 못 바꿔 길 비교는 못 함</div>
+<div>R2 길에 오른 부품 비율 평균 50% 이하<b>36%</b>지금까지</div>
+</div>
+<ul class="plain">
+<li>같은 토큰을 강제로 읽힌 결과입니다. 밀기가 응답 글 자체를 바꾸는 효과는 보지 않고, 같은 글을 읽는 모델 안의 차이만 봅니다.</li>
+<li>attention은 층마다 한 덩어리입니다. head 단위, 묶음 안의 뉴런 단위는 판정 규칙을 통과한 뒤에 볼 단계입니다.</li>
+<li>위에서부터 차례로 고르는 탐색이라 가장 작은 길을 보장하지는 않습니다. 대신 찾은 길만 남겨도 결정이 유지되는지를 따로 확인했습니다.</li>
+<li>남은 유닛이 끝나면 숫자가 바뀔 수 있습니다.</li>
+</ul>
+</div>
+</section>
+
+<script>
+{
+const D=
+{"when_utc": "10:19", "rows": 10, "traced": 9, "freq": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 4, 0], [1, 8, 1], [5, 5, 0], [5, 5, 2], [6, 3, 1], [4, 6, 3], [7, 6, 6], [9, 4, 4], [7, 0, 2], [7, 3, 5], [7, 3, 6], [9, 1, 7], [3, 0, 7], [6, 1, 6], [4, 2, 7], [5, 0, 4], [2, 0, 4], [1, 0, 3], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], "nec": [0, 0, 0, 0, 0, 0, 0, 0, 4, 8, 7, 7, 6, 7, 8, 9, 8, 8, 9, 9, 7, 7, 8, 7, 4, 3, 0, 0, 0, 0, 0, 0], "grid": [[8, 0, 0], [3, 0, 8], [0, 0, 7], [0, 0, 0]], "bands": [[9, 14], [14, 20], [20, 26], [26, 32]], "only": [0, 0, 0], "cut": [0, 8, 0], "ctl": {"path": 9, "none": 0, "rand": 0, "rand_n": 27, "type": {"attn": 0, "mlp:pool": 0, "mlp:rest": 0}, "cut_flip": 21, "cut_n": 126}, "entry": [9, 9, 8, 9, 9, 8, 8, 9, 8], "ratio": [0.387, 0.29, 0.4, 0.323, 0.419, 0.292, 0.354, 0.435, 0.369], "fwd": [137, 133, 149, 139, 149, 142, 141, 142, 141], "sec": [294.4, 329.3, 357.6, 341.6, 350.5, 342.3, 434.8, 341.2, 331.1], "carry": [128, 334, 220, 494, 177, 187, 971, 218, 158], "u0": {"m0": -0.6719, "m1": 0.5625, "entry": 9, "path": [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 1, 1], [0, 0, 0], [0, 1, 1], [1, 1, 1], [1, 1, 1], [1, 0, 0], [1, 0, 1], [1, 0, 1], [1, 0, 1], [0, 0, 0], [1, 0, 1], [0, 0, 0], [0, 0, 0], [0, 0, 1], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], "steps": [{"l": 31, "nec": false, "rec": 1.3165, "tests": [], "min": null, "union": null}, {"l": 30, "nec": false, "rec": 1.2658, "tests": [], "min": null, "union": null}, {"l": 29, "nec": false, "rec": 1.0253, "tests": [], "min": null, "union": null}, {"l": 28, "nec": false, "rec": 1.038, "tests": [], "min": null, "union": null}, {"l": 27, "nec": false, "rec": 0.9873, "tests": [], "min": null, "union": null}, {"l": 26, "nec": false, "rec": 0.5823, "tests": [], "min": null, "union": null}, {"l": 25, "nec": false, "rec": 0.7215, "tests": [], "min": null, "union": null}, {"l": 24, "nec": true, "rec": -0.0886, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool"], "min": ["mlp:rest"], "union": "mlp:rest"}, {"l": 23, "nec": false, "rec": 0.7089, "tests": [], "min": null, "union": null}, {"l": 22, "nec": false, "rec": 0.5949, "tests": [], "min": null, "union": null}, {"l": 21, "nec": true, "rec": 0.443, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:rest"], "union": "attn+mlp:rest"}, {"l": 20, "nec": false, "rec": 0.6329, "tests": [], "min": null, "union": null}, {"l": 19, "nec": true, "rec": 0.4177, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:rest"], "union": "attn+mlp:rest"}, {"l": 18, "nec": true, "rec": 0.3671, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:rest"], "union": "attn+mlp:rest"}, {"l": 17, "nec": true, "rec": 0.481, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:rest"], "min": ["attn", "mlp:rest"], "union": "attn+mlp:rest"}, {"l": 16, "nec": true, "rec": 0.4177, "tests": ["attn", "mlp:pool", "mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn"], "union": "attn"}, {"l": 15, "nec": true, "rec": 0.1899, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:pool", "attn+mlp:rest"], "union": "attn+mlp:pool+mlp:rest"}, {"l": 14, "nec": true, "rec": 0.443, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:rest", "mlp:pool+mlp:rest"], "union": "attn+mlp:pool+mlp:rest"}, {"l": 13, "nec": true, "rec": 0.2532, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["mlp:pool+mlp:rest"], "union": "mlp:pool+mlp:rest"}, {"l": 12, "nec": false, "rec": 0.5949, "tests": [], "min": null, "union": null}, {"l": 11, "nec": true, "rec": 0.3544, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool", "attn+mlp:rest", "mlp:pool+mlp:rest"], "min": ["attn+mlp:pool+mlp:rest"], "union": "attn+mlp:pool+mlp:rest"}, {"l": 10, "nec": true, "rec": 0.481, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:pool"], "min": ["attn", "mlp:pool"], "union": "attn+mlp:pool"}, {"l": 9, "nec": true, "rec": 0.4557, "tests": ["attn", "mlp:pool", "mlp:rest", "attn+mlp:rest"], "min": ["mlp:pool"], "union": "mlp:pool"}, {"l": 8, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 7, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 6, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 5, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 4, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 3, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 2, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 1, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}, {"l": 0, "nec": false, "rec": 0.6203, "tests": [], "min": null, "union": null}], "nfwd": 137, "spans": [512, 128, 8]}}
+;
+const NM={"attn":"attention","mlp:pool":"우리 뉴런","mlp:rest":"나머지 뉴런"};
+const tr=s=>s.split("+").map(x=>NM[x]||x).join(" + ");
+const ROWS=["attention","우리 뉴런","나머지 뉴런"];
+const X0=130,CW=23.5,RH=36,Y0=12;
+const has=(l,j)=>j!==1||(l>=8&&l<=24);
+const stops=[[22,32,74],[59,79,216],[79,193,198],[247,228,99],[232,69,44]];
+const col=v=>{if(v<=0)return"#17204a";const t=Math.min(1,v)*4,i=Math.min(3,Math.floor(t)),f=t-i,a=stops[i],b=stops[i+1];return`rgb(${a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(",")})`};
+const lum=v=>v>=0.55;
+function frame(cell){
+  let s="";
+  ROWS.forEach((r,j)=>{s+=`<text x="${X0-10}" y="${Y0+j*RH+22}" text-anchor="end" font-size="14" fill="#eef1ff">${r}</text>`});
+  for(let l=0;l<32;l++)for(let j=0;j<3;j++){if(has(l,j))s+=cell(l,j,X0+l*CW,Y0+j*RH)}
+  [0,4,8,12,16,20,24,28,31].forEach(l=>{s+=`<text x="${X0+l*CW+CW/2}" y="${Y0+3*RH+18}" text-anchor="middle" font-size="13" fill="#a9b3dd">${l}</text>`});
+  s+=`<text x="${X0-10}" y="${Y0+3*RH+18}" text-anchor="end" font-size="13" fill="#a9b3dd">층</text>`;
+  return s;
+}
+const R=(x,y,f,st)=>`<rect x="${x+1.5}" y="${y+2}" width="${CW-3}" height="${RH-4}" rx="3" fill="${f}"${st?` stroke="${st}" stroke-width="2.5"`:""}/>`;
+document.getElementById("g-parts").innerHTML=frame((l,j,x,y)=>R(x,y,j===1?"#e8452c":(j===0?"#3b4fd8":"#4fc1c6")))+
+  `<text x="${X0+8*CW}" y="${Y0+3*RH+40}" font-size="13" fill="#e8452c">8층</text><text x="${X0+25*CW}" y="${Y0+3*RH+40}" font-size="13" fill="#e8452c" text-anchor="end">24층</text>`;
+const N=D.traced;
+document.getElementById("g-heat").innerHTML=frame((l,j,x,y)=>{const c=D.freq[l][j],v=c/N;return R(x,y,col(v))+(c?`<text x="${x+CW/2}" y="${y+23}" text-anchor="middle" font-size="13" font-weight="600" fill="${lum(v)?"#0b1433":"#eef1ff"}">${c}</text>`:"")})+
+  `<g font-size="13"><text x="${X0}" y="${Y0+3*RH+40}" fill="#a9b3dd">0  →  ${N}개 중 길에 오른 횟수</text></g>`+
+  stops.map((c,i)=>`<rect x="${X0+250+i*30}" y="${Y0+3*RH+29}" width="28" height="14" fill="rgb(${c.join(",")})"/>`).join("");
+{
+  const sv=document.getElementById("g-span");
+  const CX=[[160,230],[400,230],[640,130]],HD=["밀기 구간","생각 구간","끝 8토큰"],RL=["8·9–13층","14–19층","20–25층","26–31층"];
+  let s="";
+  HD.forEach((h,i)=>{s+=`<text x="${CX[i][0]+CX[i][1]/2}" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#eef1ff">${h}</text>`});
+  for(let b=0;b<4;b++){const y=214-b*58;s+=`<text x="148" y="${y+31}" text-anchor="end" font-size="14" fill="#eef1ff">${RL[b]}</text>`;
+    for(let i=0;i<3;i++){const k=D.grid[b][i],v=k/N,[x,w]=CX[i];s+=`<rect x="${x}" y="${y}" width="${w}" height="50" rx="4" fill="${col(v)}"/><text x="${x+w/2}" y="${y+31}" text-anchor="middle" font-size="15" font-weight="600" fill="${lum(v)?"#0b1433":"#eef1ff"}">${k}/${N} 뒤집힘</text>`}}
+  s+=`<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#eef1ff"/></marker></defs>`;
+  s+=`<path d="M392 268 C 520 290, 600 230, 636 190" fill="none" stroke="#eef1ff" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#ah2)"/>`;
+  s+=`<text x="515" y="292" text-anchor="middle" font-size="13" fill="#eef1ff">끝 토큰의 attention이 직접 읽음 (추정)</text>`;
+  sv.innerHTML=s;
+}
+{
+  const c=D.ctl,rows=[["찾은 전선만 남김",c.path,N],["같은 개수의 아무 전선만 남김",c.rand,c.rand_n],["attention 전선만 남김",c.type["attn"],N],["우리 뉴런 전선만 남김",c.type["mlp:pool"],N],["나머지 뉴런 전선만 남김",c.type["mlp:rest"],N],["아무것도 안 남김",c.none,N]];
+  document.getElementById("bars").innerHTML=rows.map(([t,k,n])=>`<div class="bar"><span>${t}</span><div class="t"><i style="width:${(100*k/n).toFixed(1)}%"></i></div><b>${k}/${n}</b></div>`).join("");
+  document.getElementById("cutf").textContent=`${c.cut_n}번 중 ${c.cut_flip}번`;
+  document.getElementById("pathkeep").textContent=`${c.path}/${N}`;
+  document.getElementById("cutc").textContent=`${D.cut[1]}/${N}`;
+  document.getElementById("nrows").textContent=D.rows;document.getElementById("ntr").textContent=N;
+  document.querySelectorAll(".ntr2").forEach(e=>e.textContent=N);document.querySelectorAll(".nrows2").forEach(e=>e.textContent=D.rows);
+}
+{
+  const bl=(x,on)=>{const F=12.5,yb=470,yt=yb-32*F,fy=l=>yb-(l+1)*F;let s="";
+    s+=`<line x1="${x+110}" y1="44" x2="${x+110}" y2="${yt-10}" stroke="#a9b3dd" stroke-width="2"/>`;
+    s+=`<path d="M${x-8} ${yt} L${x+110} ${yt-22} L${x+228} ${yt}z" fill="#1a2656" stroke="#2c3a78"/>`;
+    s+=`<rect x="${x}" y="${yt}" width="220" height="${32*F}" fill="#142057" stroke="#2c3a78" stroke-width="1.5"/>`;
+    for(let l=1;l<32;l++)s+=`<line x1="${x}" x2="${x+220}" y1="${yb-l*F}" y2="${yb-l*F}" stroke="#22306a"/>`;
+    s+=`<line x1="${x+50}" x2="${x+50}" y1="${yt}" y2="${yb}" stroke="#3b4fd8" stroke-width="5"/>`;
+    s+=`<line x1="${x+110}" x2="${x+110}" y1="${fy(24)}" y2="${fy(7)}" stroke="#e8452c" stroke-width="5"${on?"":" stroke-opacity=\".45\""}/>`;
+    s+=`<line x1="${x+170}" x2="${x+170}" y1="${yt}" y2="${yb}" stroke="#4fc1c6" stroke-width="5"/>`;
+    s+=`<rect x="${x-46}" y="${fy(24)}" width="36" height="${17*F}" rx="6" fill="${on?"#e8452c":"#2a3260"}" stroke="#2c3a78"/>`;
+    s+=`<line x1="${x-10}" x2="${x+110}" y1="${fy(16)+6}" y2="${fy(16)+6}" stroke="${on?"#e8452c":"#2a3260"}" stroke-width="2" stroke-dasharray="4 4"/>`;
+    s+=`<text x="${x-28}" y="${fy(16)+12}" text-anchor="middle" font-size="14" font-weight="700" fill="${on?"#fff":"#a9b3dd"}">${on?"ON":"OFF"}</text>`;
+    s+=`<circle cx="${x+110}" cy="36" r="${on?34:26}" fill="${on?"#f7e463":"#3b4fd8"}" fill-opacity="${on?.18:0}"/>`;
+    s+=`<circle cx="${x+110}" cy="36" r="22" fill="${on?"#f7e463":"#3b4fd8"}"/>`;
+    return s};
+  let s=bl(150,true)+bl(560,false);
+  const F=12.5,fy=l=>470-(l+1)*F,ya=fy(19),yh=5*F;
+  s+=`<rect x="723" y="${ya}" width="14" height="${yh}" rx="3" fill="none" stroke="#f7e463" stroke-width="3"/>`;
+  s+=`<rect x="313" y="${ya}" width="14" height="${yh}" rx="3" fill="#4fc1c6" stroke="#f7e463" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  s+=`<defs><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker></defs>`;
+  s+=`<path d="M719 ${ya+yh+4} C 650 330, 420 330, 334 ${ya+yh+2}" fill="none" stroke="#0b1433" stroke-width="7"/>`;
+  s+=`<path d="M719 ${ya+yh+4} C 650 330, 420 330, 334 ${ya+yh+2}" fill="none" stroke="#f7e463" stroke-width="3" marker-end="url(#ahb)"/>`;
+  s+=`<g font-size="14" fill="#eef1ff" text-anchor="middle"><text x="465" y="214">끈 건물의 전선 토막을</text><text x="465" y="234">켠 건물에 바꿔 끼움</text></g>`;
+  s+=`<g font-size="13" fill="#a9b3dd" text-anchor="end"><text x="98" y="${fy(31)+10}">31층</text><text x="98" y="${fy(24)+10}">24층</text><text x="98" y="${fy(8)+10}">8층</text><text x="98" y="${fy(0)+10}">0층</text></g>`;
+  s+=`<text x="86" y="${fy(24)-8}" text-anchor="middle" font-size="13" fill="#e8452c">스위치</text>`;
+  s+=`<g font-size="13" fill="#eef1ff"><text x="300" y="30">바꿔 끼운 뒤 전구가 파랗게</text><text x="300" y="48">돌아가면 → 이 전선이 길</text></g>`;
+  s+=`<g font-size="12.5" text-anchor="middle"><text x="200" y="488" fill="#8f9cf0">attention</text><text x="260" y="488" fill="#f08a76">우리 뉴런</text><text x="320" y="488" fill="#4fc1c6">나머지</text></g>`;
+  s+=`<g font-size="15" font-weight="700" fill="#eef1ff" text-anchor="middle"><text x="260" y="516">스위치 켠 건물 · 전구 노랑</text><text x="670" y="516">스위치 끈 건물 · 전구 파랑</text></g>`;
+  document.getElementById("g-bld").innerHTML=s;
+}
+{
+  const Z=[[0,7,0,"#2a3260","스위치 아래 · 상관없음"],[8,15,0,"#e8452c","우리 뉴런이 신호를 넣음"],[26,31,0,"#2a3260","상관없음"],[10,25,1,"#4fc1c6","attention · 나머지 뉴런이 위로 나름"]];
+  document.getElementById("g-zone").innerHTML=Z.map(([a,b,r,c,t])=>{const x=X0+a*CW+1.5,w=(b-a+1)*CW-3,y=4+r*36,dk=c==="#4fc1c6";return `<rect x="${x}" y="${y}" width="${w}" height="30" rx="4" fill="${c}"/><text x="${x+w/2}" y="${y+20}" text-anchor="middle" font-size="13" font-weight="600" fill="${dk?"#0b1433":"#eef1ff"}">${t}</text>`}).join("")+
+    `<text x="${X0-10}" y="24" text-anchor="end" font-size="13" fill="#a9b3dd">요약</text>`;
+}
+{
+  const B=[[20,170,"#222c5c","질문"],[205,190,"#e8452c","스위치 켠 구간"],[430,230,"#17204a","중간 생각 글"],[695,185,"#f7e463","마지막 몇 단어 → 결정"]];
+  let s=B.map(([x,w,c,t])=>`<rect x="${x}" y="78" width="${w}" height="50" rx="6" fill="${c}" stroke="#2c3a78"/><text x="${x+w/2}" y="109" text-anchor="middle" font-size="15" font-weight="700" fill="${c==="#f7e463"?"#0b1433":"#eef1ff"}">${t}</text>`).join("");
+  s+=[[190,205],[395,430],[660,695]].map(([a,b])=>`<line x1="${a+3}" y1="103" x2="${b-3}" y2="103" stroke="#a9b3dd" stroke-width="2"/>`).join("");
+  s+=`<defs><marker id="aht" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f7e463"/></marker></defs>`;
+  s+=`<path d="M300 74 C 380 6, 700 6, 785 72" fill="none" stroke="#f7e463" stroke-width="3" marker-end="url(#aht)"/>`;
+  s+=`<text x="545" y="30" text-anchor="middle" font-size="14" fill="#f7e463">바로 다시 쳐다봄 (attention)</text>`;
+  s+=`<text x="545" y="146" text-anchor="middle" font-size="13" fill="#a9b3dd">건너뜀: 여기 전선을 끊어도 전구 그대로</text>`;
+  document.getElementById("g-time").innerHTML=s;
+}
+const U=D.u0,ST=U.steps,svs=document.getElementById("g-step");
+const actNames=l=>["attn"].concat(l>=8&&l<=24?["mlp:pool"]:[]).concat(["mlp:rest"]).join("+");
+const cum=[];{let t=0;ST.forEach(s=>{t+=1+s.tests.length+(s.union&&s.min&&!s.min.includes(s.union)&&s.union!==actNames(s.l)?1:0);cum.push(t)})}
+let i=0,timer=null;
+const ph=document.getElementById("ph"),pl=document.getElementById("pl"),pc=document.getElementById("pc"),rng=document.getElementById("stp");
+function li(t){const e=document.createElement("li");e.textContent=t;return e}
+function draw(){
+  const done=new Map();ST.slice(0,i).forEach(s=>done.set(s.l,s));
+  const cur=i>0?ST[i-1].l:-1;
+  svs.innerHTML=frame((l,j,x,y)=>{const s=done.get(l);let f="#17204a";if(s){if(!s.nec)f="#2a3260";else f=U.path[l][j]?"#f7e463":"#3b4fd8"}return R(x,y,f,l===cur?"#eef1ff":"")});
+  rng.value=i;pl.replaceChildren();
+  if(i===0){ph.textContent="시작 전";pl.append(li("31층부터 시작합니다. 위층에서 찾은 길은 고정해 두고 아래로 내려갑니다."));pc.textContent="";return}
+  const s=ST[i-1];
+  ph.textContent=`${s.l}층`;
+  if(s.l<8)pl.append(li("이 층은 밀기 아래라 두 실행의 값이 같습니다. 되돌려도 아무것도 안 바뀝니다."));
+  pl.append(li(`이 층 전선을 통째로 끈 건물 것으로 바꿈 → 전구 ${s.nec?"파랗게 돌아감 (필요한 층)":"그대로 노랑"}`));
+  if(!s.nec)pl.append(li("필요 없는 층. 바로 아래층으로 (시험 1번)"));
+  else{
+    pl.append(li(`전선 조합 ${s.tests.length}가지를 하나씩 남겨 봄: ${s.tests.map(tr).join(", ")}`));
+    const full=s.min.length===1&&s.min[0]===actNames(s.l);
+    pl.append(li(full?"더 작은 조합으로는 전구를 못 지킴 → 층 전체를 길에 넣음":`전구를 노랗게 지키는 최소 조합: ${s.min.map(tr).join(" / ")}`));
+    if(!full)pl.append(li(`길에 추가: ${tr(s.union)}`));
+  }
+  pc.textContent=i===32?`경로 찾기 끝: 시험 ${cum[31]}번, 길 위 전선 ${U.path.flat().reduce((a,b)=>a+b,0)}개, 효과가 들어온 층 ${U.entry}층. 이어서 대조 실험과 구간별 실험까지 합쳐 forward ${U.nfwd}번.`:`지금까지 시험 ${cum[i-1]}번`;
+}
+function go(k){i=Math.max(0,Math.min(32,k));draw();window.claude?.hot?.snapshot?.(()=>({i}))}
+function stop(){if(timer){clearInterval(timer);timer=null;document.getElementById("ba").textContent="자동"}}
+document.getElementById("b0").addEventListener("click",()=>{stop();go(0)});
+document.getElementById("bp").addEventListener("click",()=>{stop();go(i-1)});
+document.getElementById("bn").addEventListener("click",()=>{stop();go(i+1)});
+document.getElementById("ba").addEventListener("click",e=>{if(timer){stop();return}if(i>=32)go(0);e.target.textContent="멈춤";timer=setInterval(()=>{if(i>=32){stop();return}go(i+1)},900)});
+rng.addEventListener("input",()=>{stop();go(+rng.value)});
+const start=d=>{go(d&&Number.isInteger(d.i)?d.i:0)};
+const h=window.claude?.hot;
+if(h?.ready)h.ready(start);else start(h?.data??{});
+}
+</script>
+</body>
+</html>

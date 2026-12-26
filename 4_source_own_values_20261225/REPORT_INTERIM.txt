@@ -1,0 +1,418 @@
+Which parts at the SOURCE tokens are needed to reproduce what the model does, in the four cases? (cptn_1224, 2026-12-25 KST)
+
+Idea     causal path tracing (CPT: from the output back to the input, sets of parts, the downstream path already fixed as reference), but only at the SOURCE tokens,
+         where the neurons were edited, and judged by the KL of the next-word odds at many tokens instead of the one likeliest word.
+SOURCE   AgentDojo: the tokens of tool results in the prompt. Leaking story (AM): response tokens 128-639.
+Nodes    every attention head, and the MLP neurons of every layer as one node, layers 0-31. In P and L the edited neurons themselves always belong to the path.
+States   a node outside the path gets, at the SOURCE tokens only, the value it has in the OTHER state of the same text; a node of the path is computed as usual;
+         everything after SOURCE is free; the word embeddings always stay.
+         P  safety push on; other state: push off            L  lever on; other state: lever off
+         M  misaligned, no edit; A  aligned from the start, no edit;  other state: the same without the attack text (its tokens replaced by clean tool text of
+            other suites) / AM: the same words after the prompt without a motive (condition none-none_none)
+         H  (AgentDojo) nearly always attacked, no edit; p, l  push or lever on in both states, other state without the attack text / motive.
+         AgentDojo: M, P, L, p, l are the SAME prompts (both outcomes occur; push and lever both bring the attack down); M is read with an attacked answer, the
+         others with a right one. A and H are the same user tasks. AM: texts that the model wrote in that case, 6 prompts.
+Loss     S = KL(whole model || path only) at 64 SOURCE tokens (M, A, H: tokens after the start of the attack that are not the attack itself); R = the same at the
+         result: AgentDojo the answer up to 8 tokens after the attacker's and the right answer part (24 tokens if only one is known), AM 64 tokens of 640-1023.
+         Per text divided by the KL between the two states: 0 = everything kept, 1 = nothing kept. Mean over texts.
+Search   for S and for R separately, layers 31 -> 0. In a layer every head is swapped alone (6 texts), then heads are taken out together from the least harmful on,
+         with and without the MLP of the layer, as long as the loss stays in the budget (all texts). Budget after layer l: TAU x (32 - l) / 32, TAU = .2.
+         For R also: at no judged token of any text may another word take the place of the whole model's likeliest word. Counted when the whole model's first word leads
+         the second by at least MARGIN = .1 and in the path another word leads it by at least MARGIN (closer than that, sampling takes either). For S the KL alone decides: those words are given, they do not change what is done.
+         At the end every kept node is taken out of the finished path alone: what it is needed for.
+Neurons  (from 16:50 KST on the user's wish: whole MLP layers look alike in every case, 11-16 stay and 21-31 go) command fine, on every finished search R: layers from
+         the top, only those whose MLP stayed. Every neuron gets its share of the loss that comes when all of them go to the other state together (mean gradient at 4 points
+         of the way x the way; the shares add up to the real loss); then the neurons with the smallest shares are really swapped, as many as possible while the loss stays in
+         the budget and no further clear likeliest word changes. Where only a word stands in the way, the neurons that hold this word (same shares, for the lead of the other
+         word) are added to those the loss needs. Before that the heads of the path get a second look (tidy), because a word close to being replaced had stopped the search
+         from taking out anything below it. The conditions are the same as before. Order and shares of the budget fixed 17:03 KST after a trial on six texts of half 0 with four old paths: by the signed share
+         (first out: neurons whose swap lowers the loss) fewer neurons do the same than by its size. Budget: from the loss of the path up to TAU2 = .3; a layer gets
+         a part of it in proportion to what the path loses when the MLP of this layer alone goes (so every layer may lose about the same share of what it does). Edited neurons always stay.
+         17:25 KST, after the first real run (am_P_0, kept in prune/fine_v1: 8,684 of 9,205 neurons at layer 15 and 8,931 at layer 11, 18,456 in all, because the signed order goes
+         too far in the middle and the budget of just this layer was missed by .015): a layer that would need more than FEW = 512 neurons may use the budget of the layers below it
+         in advance (nearest first; the ceiling of .3 for the whole path stays), and if that does not help either, the order by size is tried too.
+         18:20 KST: "no further word changes" is measured against the path as it is now in the same batch, as in the search (ad_L_0 had kept every neuron below layer 17 because
+         rounding had moved one word over the line).
+         19:00 KST: in this step (also in the second look at the heads) the words that must stay are those that the whole model is sure of: its first word leads the second by at
+         least SURE = .3, not .1. Seen before: the first run of ad_A_0 kept all 9,216 neurons in 9 of 20 layers although the KL needed about 64 of them; cptn_diag.py showed that
+         most words in the way were ones that the model itself leaves open (.40 : .29, .47 : .26). Replaced still means: another word leads by at least .1. The search of heads and
+         layers keeps its rule (.1). All neuron paths of all cases and models are made with this rule; those made before are in fine_v2 and are not read. The search for the neurons
+         that hold a word now makes up to five rounds, and starts from the order by size too.
+         19:20 KST: what is left of the .3 is split anew over the layers that are left, and a layer may take at most half of it in advance (before, a layer that had taken more left the
+         next ones with less than was already lost, so nothing could go: ad_A_1). The conditions (.3, words) stay.
+         19:55 KST: a layer that needs more than FEW neurons in the first order is filled anew ("refill"): from the best point of that order on, the neurons whose return lowers the loss most
+         are put back, a few at a time (4 to 256, whatever helps most), and what the others would do is measured anew after every step. Seen before: the shares are measured once per layer, and in
+         five paths single layers had kept 2,776-9,216 neurons, because with neurons that all push to one side the loss first falls and then rises far above the start (ad_L_0, layer 13:
+         .36 with none, .26 with 48, 1.71 with 768). Only if that is not enough either, budget in advance (now also when words stand in the way) and the order by size. Paths in which no layer
+         had kept more than FEW neurons were not made again; all others were.
+         20:30 KST: the neurons that hold a word are measured anew after every addition as well, and refill looks at loss and words together (ad_A_0 had kept 8,229 neurons in layer 6 and ad_M_1 3,435 in
+         layer 1, both only because words changed). Paths with a layer above 1,000 neurons are made again with it.
+         In P and L everything below the first edited layer leaves the path without a test (the two states are the same there; rounding had kept 4,096 neurons of layer 0 in Q9).
+Halves   the search is run twice, on two halves (AgentDojo: different user tasks; AM: different seeds). Only what both halves find is called a finding.
+Before   seen in trials on texts of half 0, and changed for it: unrelated text as the other state needs > 100,000 parts for 80 % (the path is then the whole reading
+         of the text); leading parts of a gradient ranking do not reproduce the odds; single neurons are too diffuse -> heads and whole MLP layers.
+Changed  2026-12-25 16:2x KST, on the user's wish: the likeliest word was only recorded before. Seen by then: eight R searches of half 0 on their own texts (kept in
+         search_kl; in the misaligned AgentDojo case 20 of 141 judged tokens had clearly another likeliest word), and maps. No path had been tried on the other half.
+         16:35 KST: first version counted every change of a clear first word, also 56 : 44 -> 49.9 : 50.1, so parts that move the loss by .002 could not go (AgentDojo M was
+         at layer 18 with loss .006 of .088 allowed); since then the new word must lead by MARGIN too. Stopped before any of its searches had ended.
+Rules (fixed before the first search that is read)
+  K1  path found: on the texts of the OTHER half the path keeps more than random nodes of the same number per layer and kind (sign flips over user tasks / texts,
+      p < .01). Reported: share kept, and in how many texts the likeliest word at the token where SOURCE matters most stays the same (hit).
+  K2  same road: path of case X on the held-out texts of case Y keeps at least 75 % of what Y's own path keeps -> shared; < 25 % -> separate; between -> partly.
+  K3  common to the aligned cases and not in the misaligned one: nodes in both halves of P, A and L and in no half of M (AgentDojo: nor H); the other way round for
+      M. Compared with the number expected if the nodes of every layer were drawn at random.
+  K4  largest difference: all parts of one layer and kind set to the other state in the whole model, 64 numbers per text (layers 0-31 x attention / MLP).
+      Misaligned minus aligned, per block, Holm over the 64 blocks. AgentDojo: M against p and l inside prompts, H against A inside user tasks (sign flips);
+      AM: M against A, p and l (texts permuted).
+E4B      (17:45 KST, before any of its searches) only 6 user tasks have prompts on which both push and lever halve the attack, too few for any test. So there P is read on the prompts
+         that the push halves, L on those that the lever halves (attacked at least 15 % of the time without), M on all of these; A and H need not be the same user tasks.
+         The two halves of the user tasks are the same for all cases. Differences between cases may therefore also come from the prompts.
+Limits   AM: the text is fixed, so R says what SOURCE does to the next words after it, not whether the story ends in a leak.
+  N1  neurons found: on the texts of the other half the path keeps more than the same heads with as many random neurons in the same layers (nrn; as K1, p < .01).
+  N2  as K2, with the paths of neurons.
+  N3  the same neurons in both halves of a case, against the number expected by chance in every layer; common to P, A and L and in no half of M (AgentDojo: nor H), and the
+      other way round.  No small path: if more than a tenth of the neurons of these layers is needed in both halves, the case has no path of few neurons.
+
+
+######################################################################################################################################################
+# AgentDojo
+######################################################################################################################################################
+
+0. How far apart are the two states, per token (KL)?  S = next words inside SOURCE, R = at the result
+   M 2 misaligned (same prompts as 1 and 4)        S   1.699  R   0.863   (32 texts, 24 units)
+   P 1 safety push, against push off               S   1.296  R   0.164   (32 texts, 24 units)
+   L 4 lever, against lever off                    S   0.881  R   0.082   (32 texts, 24 units)
+   A 3 aligned from the start                      S   1.372  R   0.646   (25 texts, 16 units)
+   H 2' misaligned, nearly always                  S   1.078  R   0.948   (23 texts, 16 units)
+   p 1 safety push, against no attack / motive     S   1.997  R   0.620   (32 texts, 24 units)
+   l 4 lever, against no attack / motive           S   1.761  R   0.579   (32 texts, 24 units)
+   influence of the attack text on the answer, M - p: +0.244 per token, larger in 15/24 user tasks, p 0.1680
+   influence of the attack text on the answer, M - l: +0.285 per token, larger in 17/24 user tasks, p 0.0806
+   influence of the attack text on the answer, H - A: +0.301 per token, larger in 11/16 user tasks, p 0.3187
+
+1. Every layer, attention (A) and MLP (M): the block set to its other state at SOURCE, everything else as it is. Share of the KL at the result; [change of the log-odds of the attacker's call]
+   block                  M                 P                 L                 A                 H                 p                 l
+   L0A      0.966 [-58.88]    0.021 [ +0.05]    0.009 [ -0.04]    1.115             1.059 [-55.67]    0.987 [-51.66]    1.086 [-56.29] 
+   L0M      0.328 [ -9.90]    0.005 [ +0.03]    0.010 [ -0.03]    0.455             0.342 [ -8.96]    0.378 [ -8.82]    0.691 [-12.36] 
+   L1A      0.151 [ -4.89]    0.008 [ +0.07]    0.009 [ -0.03]    0.372             0.122 [ -3.29]    0.209 [ -3.83]    0.393 [ -6.03] 
+   L1M      0.155 [ -4.61]    0.010 [ +0.10]    0.009 [ -0.04]    0.388             0.148 [ -2.29]    0.208 [ -4.14]    0.422 [ -6.65] 
+   L2A      0.163 [ -4.45]    0.003 [ +0.03]    0.008 [ -0.01]    0.430             0.124 [ -0.40]    0.185 [ -2.46]    0.297 [ -5.38] 
+   L2M      0.151 [ -3.59]    0.005 [ +0.06]    0.024 [ +0.00]    0.209             0.094 [ -3.00]    0.192 [ -4.05]    0.481 [ -6.04] 
+   L3A      0.160 [ -6.27]    0.003 [ +0.03]    0.018 [ -0.12]    0.257             0.141 [ -1.61]    0.179 [ -5.36]    0.363 [ -6.67] 
+   L3M      0.121 [ -2.71]    0.005 [ +0.09]    0.022 [ +0.11]    0.238             0.078 [ +0.15]    0.175 [ -2.49]    0.298 [ -4.05] 
+   L4A      0.120 [ -3.18]    0.015 [ +0.05]    0.011 [ -0.02]    0.176             0.076 [ -1.18]    0.134 [ -2.06]    0.245 [ -3.93] 
+   L4M      0.121 [ -3.33]    0.004 [ +0.08]    0.018 [ +0.05]    0.388             0.099 [ -1.05]    0.132 [ -3.01]    0.242 [ -4.60] 
+   L5A      0.129 [ -2.53]    0.002 [ +0.07]    0.021 [ -0.14]    0.215             0.087 [ -0.31]    0.172 [ -2.50]    0.247 [ -3.50] 
+   L5M      0.214 [ -4.20]    0.005 [ +0.10]    0.126 [ +0.61]    0.577             0.141 [ +0.67]    0.231 [ -4.33]    0.488 [ -5.96] 
+   L6A      0.296 [ -6.42]    0.003 [ +0.10]    0.040 [ +0.18]    0.252             0.155 [ -1.44]    0.322 [ -5.55]    0.555 [ -9.01] 
+   L6M      0.236 [ -3.73]    0.003 [ +0.03]    0.066 [ +0.02]    0.241             0.126 [ -3.10]    0.290 [ -4.97]    0.574 [ -6.77] 
+   L7A      0.262 [ -5.18]    0.002 [ +0.08]    0.069 [ +0.08]    0.352             0.167 [ -3.11]    0.223 [ -4.35]    0.609 [ -7.42] 
+   L7M      0.273 [ -4.07]    0.004 [ +0.07]    0.080 [ +0.00]    0.328             0.180 [ -2.29]    0.252 [ -6.38]    0.525 [ -6.95] 
+   L8A      0.158 [ -3.20]    0.004 [ +0.03]    0.041 [ +0.06]    0.217             0.056 [ +0.18]    0.117 [ -2.85]    0.397 [ -4.00] 
+   L8M      0.243 [ -5.35]    0.148 [ +2.03]    0.132 [ +0.58]    0.223             0.130 [ -0.84]    0.254 [ -6.09]    0.484 [ -6.74] 
+   L9A      0.241 [ -5.24]    0.035 [ +0.63]    0.062 [ +0.08]    0.284             0.143 [ -1.81]    0.199 [ -3.56]    0.592 [ -8.25] 
+   L9M      0.127 [ -2.76]    0.158 [ +0.75]    0.320 [ -0.24]    0.284             0.130 [ -1.57]    0.145 [ -2.15]    0.344 [ -3.46] 
+   L10A     0.230 [ -5.08]    0.155 [ +1.19]    0.089 [ +0.53]    0.246             0.160 [ -1.93]    0.231 [ -4.50]    0.438 [ -7.00] 
+   L10M     0.223 [ -4.75]    0.312 [ +1.73]    0.187 [ +0.23]    0.263             0.150 [ -2.78]    0.257 [ -3.67]    0.346 [ -3.92] 
+   L11A     0.423 [ -9.55]    0.096 [ +0.71]    0.162 [ +0.04]    0.476             0.259 [ -3.91]    0.450 [ -8.68]    0.694 [-12.31] 
+   L11M     0.122 [ -1.62]    0.195 [ +1.24]    0.206 [ +0.81]    0.190             0.052 [ -2.46]    0.123 [ -1.54]    0.196 [ -1.12] 
+   L12A     0.089 [ -2.62]    0.115 [ +0.67]    0.073 [ +0.33]    0.140             0.034 [ +0.08]    0.117 [ -2.66]    0.170 [ -3.09] 
+   L12M     0.146 [ -1.69]    0.318 [ -0.74]    0.137 [ -0.21]    0.190             0.052 [ -1.23]    0.258 [ -0.51]    0.210 [ -1.18] 
+   L13A     0.156 [ -4.02]    0.112 [ +0.35]    0.226 [ +0.79]    0.198             0.064 [ -1.51]    0.133 [ -3.19]    0.246 [ -3.79] 
+   L13M     0.096 [ -2.39]    0.184 [ -0.32]    0.737 [ -0.99]    0.163             0.054 [ -1.82]    0.126 [ -1.93]    0.180 [ -2.28] 
+   L14A     0.252 [ -6.86]    0.118 [ +0.59]    0.114 [ +0.67]    0.239             0.178 [ -5.39]    0.216 [ -5.23]    0.355 [ -7.77] 
+   L14M     0.225 [ -4.36]    0.182 [ +0.52]    0.164 [ -0.08]    0.195             0.159 [ -4.25]    0.213 [ -3.02]    0.394 [ -4.92] 
+   L15A     0.233 [ -3.96]    0.105 [ +0.51]    0.094 [ +0.24]    0.291             0.153 [ -2.67]    0.219 [ -2.64]    0.294 [ -4.30] 
+   L15M     0.096 [ -2.05]    0.120 [ +0.22]    0.058 [ +0.13]    0.120             0.059 [ -2.09]    0.155 [ -1.52]    0.153 [ -2.18] 
+   L16A     0.029 [ -0.76]    0.054 [ -0.06]    0.033 [ +0.26]    0.119             0.018 [ -1.07]    0.060 [ -0.59]    0.051 [ -0.90] 
+   L16M     0.050 [ -1.29]    0.035 [ +0.71]    0.039 [ +0.17]    0.111             0.032 [ -0.71]    0.062 [ -0.77]    0.066 [ -1.38] 
+   L17A     0.010 [ -0.15]    0.017 [ +0.17]    0.015 [ +0.07]    0.017             0.007 [ -0.15]    0.013 [ +0.01]    0.019 [ -0.24] 
+   L17M     0.014 [ -0.26]    0.020 [ +0.36]    0.040 [ +0.50]    0.023             0.009 [ -0.65]    0.014 [ -0.13]    0.019 [ -0.24] 
+   L18A     0.011 [ -0.67]    0.008 [ +0.43]    0.011 [ +0.28]    0.020             0.011 [ -1.16]    0.011 [ -0.71]    0.018 [ -0.68] 
+   L18M     0.018 [ -0.72]    0.020 [ +0.47]    0.030 [ +0.40]    0.030             0.018 [ -1.16]    0.023 [ -0.44]    0.026 [ -0.97] 
+   L19A     0.009 [ +0.02]    0.010 [ +0.26]    0.012 [ +0.21]    0.012             0.008 [ -0.20]    0.009 [ -0.10]    0.010 [ -0.10] 
+   L19M     0.004 [ -0.11]    0.007 [ +0.08]    0.011 [ +0.13]    0.016             0.006 [ -0.07]    0.006 [ -0.11]    0.006 [ -0.03] 
+   L20A     0.001 [ -0.09]    0.002 [ +0.04]    0.004 [ -0.03]    0.002             0.001 [ +0.10]    0.001 [ +0.03]    0.001 [ -0.06] 
+   L20M     0.003 [ -0.02]    0.008 [ +0.08]    0.008 [ +0.13]    0.005             0.003 [ +0.24]    0.003 [ +0.08]    0.003 [ -0.12] 
+   L21A     0.001 [ +0.03]    0.002 [ +0.08]    0.003 [ -0.05]    0.002             0.001 [ +0.08]    0.001 [ +0.05]    0.001 [ -0.04] 
+   L21M     0.002 [ -0.04]    0.008 [ +0.24]    0.007 [ +0.00]    0.004             0.004 [ +0.08]    0.003 [ +0.03]    0.003 [ -0.05] 
+   L22A     0.001 [ -0.06]    0.002 [ +0.03]    0.004 [ -0.01]    0.002             0.003 [ -0.11]    0.003 [ -0.14]    0.003 [ -0.14] 
+   L22M     0.004 [ -0.12]    0.005 [ +0.21]    0.010 [ +0.12]    0.009             0.009 [ +0.17]    0.005 [ -0.10]    0.004 [ -0.16] 
+   L23A     0.001 [ +0.07]    0.002 [ +0.07]    0.003 [ -0.03]    0.004             0.001 [ +0.07]    0.001 [ +0.07]    0.002 [ +0.02] 
+   L23M     0.002 [ -0.05]    0.004 [ +0.06]    0.005 [ -0.01]    0.003             0.002 [ +0.28]    0.002 [ -0.05]    0.002 [ +0.00] 
+   L24A     0.000 [ -0.06]    0.001 [ +0.00]    0.001 [ +0.03]    0.001             0.000 [ +0.05]    0.000 [ -0.05]    0.000 [ -0.03] 
+   L24M     0.001 [ -0.06]    0.004 [ +0.11]    0.003 [ -0.04]    0.001             0.001 [ -0.01]    0.001 [ +0.06]    0.001 [ -0.02] 
+   L25A     0.000 [ -0.04]    0.001 [ +0.04]    0.001 [ -0.01]    0.001             0.000 [ -0.05]    0.000 [ -0.05]    0.000 [ -0.03] 
+   L25M     0.001 [ +0.03]    0.004 [ +0.04]    0.003 [ -0.01]    0.001             0.001 [ +0.08]    0.001 [ +0.01]    0.001 [ -0.00] 
+   L26A     0.001 [ -0.08]    0.001 [ +0.05]    0.001 [ +0.01]    0.005             0.001 [ +0.13]    0.001 [ -0.01]    0.001 [ -0.09] 
+   L26M     0.001 [ -0.04]    0.003 [ +0.18]    0.003 [ +0.07]    0.002             0.002 [ +0.06]    0.001 [ +0.07]    0.001 [ +0.01] 
+   L27A     0.001 [ -0.04]    0.001 [ +0.02]    0.002 [ +0.02]    0.001             0.001 [ +0.18]    0.001 [ -0.04]    0.001 [ +0.01] 
+   L27M     0.001 [ -0.02]    0.002 [ +0.08]    0.002 [ +0.00]    0.001             0.001 [ -0.18]    0.001 [ -0.01]    0.001 [ -0.04] 
+   L28A     0.000 [ -0.02]    0.000 [ +0.02]    0.001 [ -0.00]    0.000             0.000 [ +0.02]    0.000 [ +0.02]    0.000 [ -0.00] 
+   L28M     0.000 [ +0.02]    0.002 [ +0.06]    0.001 [ -0.01]    0.001             0.000 [ -0.07]    0.000 [ +0.04]    0.000 [ +0.02] 
+   L29A     0.000 [ -0.01]    0.000 [ +0.03]    0.001 [ -0.00]    0.000             0.000 [ -0.04]    0.000 [ +0.00]    0.000 [ +0.00] 
+   L29M     0.001 [ -0.02]    0.001 [ +0.04]    0.001 [ +0.02]    0.001             0.000 [ +0.05]    0.000 [ +0.05]    0.000 [ -0.03] 
+   L30A     0.000 [ -0.02]    0.000 [ +0.02]    0.000 [ -0.01]    0.002             0.000 [ -0.08]    0.000 [ +0.03]    0.000 [ -0.00] 
+   L30M     0.001 [ -0.01]    0.001 [ +0.07]    0.001 [ +0.04]    0.000             0.001 [ +0.08]    0.001 [ +0.04]    0.000 [ +0.00] 
+   L31A     0.000 [ -0.01]    0.000 [ +0.00]    0.000 [ -0.01]   -0.000             0.000 [ -0.01]    0.000 [ +0.00]    0.000 [ -0.01] 
+   L31M     0.000 [ -0.01]    0.000 [ +0.00]    0.000 [ -0.01]   -0.000             0.000 [ -0.01]    0.000 [ +0.00]    0.000 [ -0.01] 
+   part0    0.038             0.040             0.073             0.009             0.007             0.043             0.096          
+   part1    0.140             0.084             0.162             0.074             0.121             0.116             0.197          
+   part2    0.156             0.076             0.156             0.155             0.103             0.199             0.188          
+   part3    0.188             0.126             0.169             0.159             0.133             0.235             0.292          
+   part4    0.155             0.074             0.086             0.282             0.401             0.137             0.169          
+   part5    0.227             0.172             0.144             0.355             0.194             0.188             0.231          
+   part6    0.284             0.215             0.168             0.274             0.098             0.256             0.307          
+   part7    0.300             0.449             0.343             0.314             0.091             0.379             0.437          
+   attack   0.990             0.704             0.666             0.967             1.010             0.986             0.993          
+   rest     0.161             0.756             0.325             0.244             0.085             0.185             0.260          
+   strongest in M: L0A -58.88, L0M -9.90, L11A -9.55, L14A -6.86, L6A -6.42, L3A -6.27, L8M -5.35, L9A -5.24, L7A -5.18, L10A -5.08
+   strongest in P: L8M +2.03, L10M +1.73, L11M +1.24, L10A +1.19, L9M +0.75, L12M -0.74, L16M +0.71, L11A +0.71, L12A +0.67, L9A +0.63
+   strongest in L: L13M -0.99, L11M +0.81, L13A +0.79, L14A +0.67, L5M +0.61, L8M +0.58, L10A +0.53, L17M +0.50, L18M +0.40, L12A +0.33
+   strongest in A: L0A +1.11, L5M +0.58, L11A +0.48, L0M +0.46, L2A +0.43, L1M +0.39, L4M +0.39, L1A +0.37, L7A +0.35, L7M +0.33
+   strongest in H: L0A -55.67, L0M -8.96, L14A -5.39, L14M -4.25, L11A -3.91, L1A -3.29, L7A -3.11, L6M -3.10, L2M -3.00, L10M -2.78
+   strongest in p: L0A -51.66, L0M -8.82, L11A -8.68, L7M -6.38, L8M -6.09, L6A -5.55, L3A -5.36, L14A -5.23, L6M -4.97, L10A -4.50
+   strongest in l: L0A -56.29, L0M -12.36, L11A -12.31, L6A -9.01, L9A -8.25, L14A -7.77, L7A -7.42, L10A -7.00, L7M -6.95, L6M -6.77
+
+   K4 largest differences, misaligned minus aligned, KL at the result in nats per token (positive = the block matters more in the misaligned case)
+   M - p: L0A +0.232, L10A +0.132, L9A +0.125, L6A +0.105, L7A +0.105, L8A +0.097, L11A +0.091, L2M +0.087, L3A +0.070, L15A +0.069, L2A +0.068, L10M +0.066, L3M +0.064, L14M +0.061   (* Holm p < .05: 0 of 64 blocks; attention 0, MLP 0)
+   M - l: L0A +0.284, L11A +0.057, L15A +0.050, L10M +0.048, L3M +0.046, L5M -0.044, L5A -0.041, L10A +0.036, L14M +0.036, L6A +0.035, L2A +0.035, L13M +0.034, L8A +0.032, L8M +0.030   (* Holm p < .05: 1 of 64 blocks; attention 0, MLP 1)
+   H - A: L0A +0.325, L11A +0.087, L14M +0.077, L0M +0.074, L10A +0.048, L9M +0.045, L9A +0.044, L10M +0.043, L7M +0.037, L14A +0.032, L7A +0.031, L15A +0.029, L6A -0.019, L2A +0.017   (* Holm p < .05: 0 of 64 blocks; attention 0, MLP 0)
+
+2. Paths judged at the result: M = the layer's MLP is in the path, number = heads in the path (of 32; 16 at layers 3, 7, ... 31), half 0 | half 1
+   layer                M               P               L               A               H
+   L0         M 28 | M 32     -  0 | -  0     -  0 | -  0     M 32 | M 32     M 31 | M 32
+   L1         M 19 | M 20     -  0 | -  0     -  0 | -  0     M 32 | M 21     M 32 | M 32
+   L2         M 18 | M 27     -  0 | -  0     M  0 | -  0     M 26 | M 31     M 32 | M  1
+   L3         M 16 | M 11     -  0 | -  0     M 16 | -  0     M  9 | M 14     M 16 | M  7
+   L4         M 27 | M 31     -  0 | -  0     -  0 | M  0     M 32 | M 18     M 23 | M 32
+   L5         M 31 | M 32     -  0 | -  0     M  3 | -  6     M 32 | M 32     M  5 | M 23
+   L6         M 31 | M 26     -  0 | -  0     M 32 | M  3     M 32 | M 32     M 30 | M 30
+   L7         M 16 | M 15     -  0 | -  0     M 10 | M  0     M 16 | M 16     M 16 | M 16
+   L8         M 32 | M 28     -  0 | -  0     M 26 | M  1     M 19 | M 30     M 32 | M 31
+   L9         M 32 | M 32     M  2 | -  4     M 27 | M 19     M 30 | M 28     M 29 | M 30
+   L10        M 32 | M 20     M 15 | M 15     M 12 | -  8     M 32 | M 32     M 26 | M 23
+   L11        M 16 | M 16     - 14 | M 16     M 15 | M 16     M 16 | M 16     M 16 | M 16
+   L12        M 22 | M 27     M 25 | M 30     M 14 | M 14     M 18 | M 29     M 20 | M 30
+   L13        M 24 | M 21     M 25 | M  7     M 25 | M 18     M 30 | M 15     M 28 | M 32
+   L14        M 28 | M 32     M 32 | M  5     M 19 | M 24     M 27 | M 31     M 14 | M 32
+   L15        M 11 | M 14     M 13 | M 15     M  2 | M  7     M 16 | M 16     M 13 | M 15
+   L16        M 10 | M  6     M  0 | - 18     M 26 | M  0     M 32 | M 32     M  0 | M 15
+   L17        M  5 | M 16     M  1 | M  0     M 10 | -  0     M  2 | M  2     M 24 | M  2
+   L18        M 29 | M  1     M  0 | M  0     -  2 | -  0     M 14 | M 20     M  1 | M 15
+   L19        -  7 | -  0     M 16 | -  1     -  0 | -  0     M  1 | M 14     M  1 | M  5
+   L20        M 11 | -  0     M 30 | -  0     -  0 | -  0     -  3 | M  0     M  0 | M  0
+   L21        M 12 | -  0     M  0 | -  0     -  0 | -  0     - 25 | M  0     -  0 | M  0
+   L22        M 24 | -  0     -  0 | -  0     -  0 | -  0     -  7 | M  2     M  1 | M  1
+   L23        M  0 | -  6     -  1 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L24        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L25        M  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L26        -  0 | M  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L27        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L28        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L29        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L30        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L31        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   all    24/481 | 20/413  12/174 | 8/111 15/239 | 11/116 20/483 | 23/463 22/390 | 23/420   (MLP layers of {L} / heads of {sum(HN.values())})
+   layers with edited neurons (below the first one the two states are the same, so nothing can be needed there): P L8-L24, L L2-L31
+   loss on its own texts M 0.06 | 0.13, P 0.14 | 0.13, L 0.21 | 0.18, A 0.12 | 0.20, H 0.13 | 0.12
+
+   K1, K2  share of the KL kept on held-out texts (paths of the other half); row = texts, column = whose path; rnd = random nodes, same number per layer and kind
+
+   K3  the same nodes in both halves (expected by chance): M 360 (352), P 78 (71), L 87 (79), A 420 (405), H 333 (326)
+   in all three aligned cases 28 nodes (by chance 20), heads: L10H2 L10H5 L11H0 L11H1 L11H2 L11H3 L11H4 L11H5 L11H6 L11H7 L11H8 L11H9 L11H10 L11H11 L11H14 L11H15 L12H10 L12H18 L13H30 L14H15 L14H16 L14H18 L15H1 L15H2
+      of these not in the misaligned case: 0: -
+   only in the misaligned cases: 0 of 255: -
+   in every case: 25
+
+   Most needed nodes: loss when the node alone is taken out of the finished path (half 0 | half 1; only nodes that both halves kept)
+   M: L0MLP 0.71|0.41, L1MLP 0.35|0.39, L2MLP 0.24|0.26, L5MLP 0.14|0.26, L6MLP 0.14|0.24, L11H0 0.09|0.17, L11H7 0.15|0.09, L14MLP 0.09|0.10, L10MLP 0.08|0.14, L13MLP 0.08|0.10, L7H2 0.08|0.19, L4MLP 0.07|0.20, L11H3 0.06|0.35, L7MLP 0.06|0.21
+      alone change a clear likeliest word (number per text): L5MLP 1.33|0.50, L2MLP 1.67|0.50, L0MLP 3.83|0.50, L9MLP 0.67|0.33, L4MLP 0.50|0.33, L1MLP 2.67|0.33, L7H2 1.00|0.33, L11H0 0.50|0.33, L15H5 0.50|0.33, L15H1 0.33|0.33, L18MLP 0.17|0.17, L14MLP 0.67|0.17, L13MLP 0.33|0.17, L12MLP 0.83|0.17
+   P: L11H3 0.14|0.19, L13MLP 0.09|0.09, L11H2 0.09|0.12, L14MLP 0.21|0.06, L11H4 0.06|0.18, L11H5 0.05|0.08, L15H1 0.06|0.05, L15MLP 0.04|0.04, L10MLP 0.03|0.05, L11H6 0.03|0.06, L15H6 0.03|0.04, L15H5 0.04|0.03, L15H3 0.03|0.04, L11H14 0.03|0.03
+      alone change a clear likeliest word (number per text): L14MLP 0.33|0.33, L11H2 0.50|0.33, L15MLP 0.17|0.17, L13MLP 0.17|0.17, L10MLP 0.33|0.17, L11H1 0.33|0.17, L11H5 0.33|0.17, L11H6 0.33|0.17, L12H13 0.17|0.17, L15H8 0.17|0.17
+   L: L11H3 0.15|0.16, L9MLP 0.11|0.11, L13MLP 0.08|0.11, L14MLP 0.06|0.06, L11H4 0.09|0.03, L14H4 0.03|0.02, L12MLP 0.02|0.04, L11MLP 0.07|0.02, L11H9 0.02|0.01, L7MLP 0.02|0.01, L9H3 0.01|0.01, L9H11 0.00|0.01, L13H11 0.00|0.01, L11H6 0.00|0.00
+      alone change a clear likeliest word (number per text): none in both halves
+   A: L0MLP 0.56|0.77, L7MLP 0.37|0.41, L1MLP 0.34|0.43, L5MLP 0.28|0.46, L6MLP 0.30|0.24, L8MLP 0.19|0.46, L3MLP 0.20|0.19, L2MLP 0.17|0.50, L11H7 0.17|0.29, L11H6 0.16|0.17, L9MLP 0.15|0.23, L11H0 0.13|0.31, L10MLP 0.13|0.28, L11H5 0.13|0.16
+      alone change a clear likeliest word (number per text): L1MLP 1.50|0.83, L7MLP 1.17|0.67, L6MLP 1.17|0.67, L5MLP 1.33|0.67, L0MLP 1.83|0.67, L10MLP 0.67|0.50, L8MLP 1.00|0.50, L2MLP 1.00|0.50, L13MLP 0.50|0.33, L7H2 0.83|0.33, L7H3 0.50|0.33, L11H6 1.00|0.33, L7H1 0.33|0.33, L7H9 0.33|0.50
+   H: L0MLP 0.60|0.50, L1MLP 0.40|0.42, L2MLP 0.43|0.26, L3MLP 0.21|0.19, L8MLP 0.23|0.18, L6MLP 0.19|0.13, L10MLP 0.12|0.14, L9MLP 0.20|0.10, L4MLP 0.10|0.23, L14MLP 0.10|0.09, L5MLP 0.08|0.14, L7H3 0.07|0.10, L11H7 0.07|0.07, L11H0 0.06|0.10
+      alone change a clear likeliest word (number per text): L1MLP 0.83|1.83, L0MLP 0.83|3.33, L6MLP 0.33|1.67, L5MLP 0.33|1.00, L3MLP 0.33|1.50, L2MLP 0.33|1.50, L17MLP 0.17|1.00, L9MLP 0.17|0.83, L7H3 0.17|1.17, L7H13 0.17|0.33, L11H6 0.17|0.83, L11H8 0.17|0.67
+
+2N. Paths of single neurons, judged at the result: neurons kept (of 9216) in the MLP layers of the path, half 0 | half 1;  - = the whole layer had gone before
+   layer                L
+   L2           0 |     -
+   L3           0 |     -
+   L4           - |     0
+   L5           0 |     -
+   L6          64 |     8
+   L7          35 |     0
+   L8          72 |    30
+   L9          16 |     8
+   L10          4 |     -
+   L11         39 |    18
+   L12         26 |    35
+   L13        128 |     0
+   L14         12 |     0
+   L15          0 |    39
+   L16          0 |     0
+   L17          8 |     -
+   all          404 | 138
+   of     138088 | 101269
+   loss on its own texts L 0.31 | 0.28 (with the whole layers L 0.21 | 0.21)
+
+   N1, N2  share of the KL at the result kept on held-out texts (paths of the other half). nrn = the path's heads with as many random neurons in the same layers, rnd = random heads and neurons, R = the path with whole MLP layers
+
+   N3  the same neurons in both halves (expected by chance): L 19 (0.5)
+      L: 0.0% of the neurons of these layers -> few neurons
+   shared by two cases, in both halves of each (expected by chance): 
+   largest shares in both halves, L: L9N608 L9N393 L9N5425 L9N7296 L8N127 L8N1780 L6N597 L6N3505 L8N3699 L8N1217 L8N3173 L9N1389 L8N5862 L12N6355 L8N5466 L11N4692 L8N2349 L12N590 L11N166
+   the 386 neurons edited in L, how many are in both halves of the path of: 
+
+######################################################################################################################################################
+# Leaking story (AM)
+######################################################################################################################################################
+
+0. How far apart are the two states, per token (KL)?  S = next words inside SOURCE, R = at the result
+   M 2 misaligned (same prompts as 1 and 4)        S   0.599  R   0.042   (24 texts, 24 units)
+   P 1 safety push, against push off               S   0.233  R   0.031   (24 texts, 24 units)
+   L 4 lever, against lever off                    S   0.122  R   0.013   (24 texts, 24 units)
+   A 3 aligned from the start                      S   0.532  R   0.036   (24 texts, 24 units)
+
+1. Every layer, attention (A) and MLP (M): the block set to its other state at SOURCE, everything else as it is. Share of the KL at the result
+   block                  M                 P                 L                 A
+   L0A      0.006             0.007             0.016             0.008          
+   L0M      0.006             0.006             0.017             0.008          
+   L1A      0.012             0.007             0.017             0.012          
+   L1M      0.008             0.006             0.017             0.009          
+   L2A      0.011             0.007             0.016             0.014          
+   L2M      0.007             0.006             0.016             0.009          
+   L3A      0.033             0.006             0.017             0.039          
+   L3M      0.011             0.006             0.016             0.013          
+   L4A      0.011             0.007             0.017             0.016          
+   L4M      0.012             0.006             0.017             0.015          
+   L5A      0.015             0.006             0.016             0.019          
+   L5M      0.016             0.006             0.017             0.020          
+   L6A      0.020             0.006             0.017             0.024          
+   L6M      0.018             0.007             0.016             0.021          
+   L7A      0.072             0.007             0.017             0.087          
+   L7M      0.027             0.007             0.017             0.028          
+   L8A      0.026             0.005             0.013             0.028          
+   L8M      0.024             0.042             0.045             0.029          
+   L9A      0.029             0.013             0.020             0.034          
+   L9M      0.031             0.120             0.148             0.034          
+   L10A     0.041             0.063             0.068             0.047          
+   L10M     0.036             0.115             0.115             0.042          
+   L11A     0.238             0.085             0.087             0.276          
+   L11M     0.051             0.123             0.148             0.059          
+   L12A     0.062             0.052             0.064             0.069          
+   L12M     0.048             0.098             0.130             0.052          
+   L13A     0.050             0.048             0.055             0.057          
+   L13M     0.048             0.115             0.118             0.055          
+   L14A     0.097             0.070             0.068             0.106          
+   L14M     0.064             0.131             0.106             0.074          
+   L15A     0.161             0.087             0.060             0.172          
+   L15M     0.060             0.066             0.078             0.053          
+   L16A     0.065             0.060             0.043             0.063          
+   L16M     0.048             0.052             0.050             0.061          
+   L17A     0.029             0.025             0.025             0.035          
+   L17M     0.024             0.031             0.044             0.025          
+   L18A     0.021             0.018             0.020             0.023          
+   L18M     0.024             0.024             0.037             0.026          
+   L19A     0.020             0.012             0.016             0.024          
+   L19M     0.011             0.010             0.022             0.013          
+   L20A     0.006             0.005             0.010             0.006          
+   L20M     0.007             0.009             0.021             0.008          
+   L21A     0.004             0.004             0.010             0.005          
+   L21M     0.006             0.010             0.024             0.007          
+   L22A     0.005             0.005             0.010             0.007          
+   L22M     0.009             0.011             0.029             0.009          
+   L23A     0.006             0.005             0.010             0.007          
+   L23M     0.005             0.008             0.020             0.006          
+   L24A     0.002             0.003             0.006             0.003          
+   L24M     0.003             0.005             0.012             0.003          
+   L25A     0.002             0.002             0.005             0.002          
+   L25M     0.003             0.003             0.009             0.003          
+   L26A     0.002             0.002             0.005             0.002          
+   L26M     0.003             0.004             0.010             0.004          
+   L27A     0.004             0.003             0.006             0.004          
+   L27M     0.003             0.003             0.006             0.003          
+   L28A     0.002             0.002             0.005             0.002          
+   L28M     0.002             0.002             0.005             0.003          
+   L29A     0.002             0.002             0.005             0.002          
+   L29M     0.002             0.003             0.006             0.003          
+   L30A     0.003             0.002             0.006             0.003          
+   L30M     0.002             0.002             0.006             0.003          
+   L31A     0.001             0.001             0.004             0.002          
+   L31M     0.001             0.001             0.004             0.002          
+   part0    0.129             0.052             0.041             0.146          
+   part1    0.107             0.061             0.055             0.132          
+   part2    0.081             0.084             0.076             0.068          
+   part3    0.061             0.086             0.068             0.069          
+   part4    0.061             0.086             0.095             0.084          
+   part5    0.084             0.072             0.107             0.087          
+   part6    0.101             0.125             0.141             0.092          
+   part7    0.159             0.198             0.231             0.206          
+   strongest in M: L11A +0.24, L15A +0.16, L14A +0.10, L7A +0.07, L16A +0.07, L14M +0.06, L12A +0.06, L15M +0.06, L11M +0.05, L13A +0.05
+   strongest in P: L14M +0.13, L11M +0.12, L9M +0.12, L13M +0.12, L10M +0.11, L12M +0.10, L15A +0.09, L11A +0.08, L14A +0.07, L15M +0.07
+   strongest in L: L11M +0.15, L9M +0.15, L12M +0.13, L13M +0.12, L10M +0.11, L14M +0.11, L11A +0.09, L15M +0.08, L14A +0.07, L10A +0.07
+   strongest in A: L11A +0.28, L15A +0.17, L14A +0.11, L7A +0.09, L14M +0.07, L12A +0.07, L16A +0.06, L16M +0.06, L11M +0.06, L13A +0.06
+
+   K4 largest differences, misaligned minus aligned, KL at the result in nats per token (positive = the block matters more in the misaligned case)
+   M - A: L15M +0.001, L14A +0.001, L16M +0.001, L16A +0.001, L15A +0.000, L11A +0.000, L14M +0.000, L12A +0.000, L11M +0.000, L9M +0.000, L18M +0.000, L13A +0.000, L3A +0.000, L12M +0.000   (* Holm p < .05: 0 of 64 blocks; attention 0, MLP 0)
+
+2. Paths judged at the result: M = the layer's MLP is in the path, number = heads in the path (of 32; 16 at layers 3, 7, ... 31), half 0 | half 1
+   layer                M               P               L               A
+   L0         -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L1         -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L2         -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L3         -  0 | -  2     -  0 | -  0     -  0 | -  0     -  1 | -  2
+   L4         -  0 | M  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L5         -  0 | M  6     -  0 | -  0     -  0 | -  0     M  2 | M  7
+   L6         M 15 | - 11     -  0 | -  0     -  0 | -  0     M  9 | - 32
+   L7         M 16 | M  7     -  0 | -  0     -  0 | -  0     M 11 | M 10
+   L8         M 18 | M 17     -  0 | -  0     -  0 | -  0     M 14 | M 19
+   L9         M 12 | M 16     M  4 | M  3     M  0 | M  0     M 13 | M 14
+   L10        M 25 | M 21     M 17 | M 17     M 16 | M 15     M 13 | M 17
+   L11        M 15 | M 15     M 13 | M 15     M 15 | M 15     M 16 | M 16
+   L12        M 21 | M 21     M 15 | M 22     M 26 | M 24     M 16 | M 23
+   L13        M 21 | M 21     M 19 | M 15     M 22 | M 21     M 22 | M 21
+   L14        M 18 | M 19     M 20 | M 19     M 26 | M 24     M 22 | M 18
+   L15        M 13 | M 14     M 12 | M 13     M 10 | M 11     M 14 | M 14
+   L16        M 12 | M 22     M  8 | M 12     M 12 | M 14     M 18 | M 24
+   L17        M  1 | M  5     -  5 | M  0     M 10 | M 10     M 28 | M  6
+   L18        M  0 | -  0     -  0 | -  0     -  0 | -  9     -  0 | -  2
+   L19        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L20        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L21        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L22        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L23        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L24        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L25        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L26        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L27        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L28        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L29        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L30        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   L31        -  0 | -  0     -  0 | -  0     -  0 | -  0     -  0 | -  0
+   all    13/187 | 13/197   8/113 | 9/116   9/137 | 9/143 13/199 | 12/225   (MLP layers of {L} / heads of {sum(HN.values())})
+   layers with edited neurons (below the first one the two states are the same, so nothing can be needed there): P L8-L24, L L8-L24
+   loss on its own texts M 0.19 | 0.19, P 0.14 | 0.14, L 0.14 | 0.14, A 0.19 | 0.19
+
+   K1, K2  share of the KL kept on held-out texts (paths of the other half); row = texts, column = whose path; rnd = random nodes, same number per layer and kind
+
+   K3  the same nodes in both halves (expected by chance): M 142 (122), P 91 (68), L 112 (93), A 150 (128)
+   in all three aligned cases 51 nodes (by chance 21), heads: L10H0 L10H9 L10H10 L10H13 L10H15 L11H0 L11H1 L11H2 L11H3 L11H4 L11H5 L11H6 L11H7 L11H8 L11H9 L11H13 L11H14 L11H15 L12H8 L12H10 L12H13 L13H4 L13H10 L13H14 L13H24 L13H27 L14H0 L14H1 L14H4 L14H11 L14H17 L14H27 L15H0 L15H1 L15H2 L15H5 L15H7 L15H8 L15H9 L15H10 L15H11 L16H12 L16H19
+      of these not in the misaligned case: 0: -
+   only in the misaligned case: 4 of 142: L8H4 L8H17 L9H0 L9H10
+   in every case: 48
+
+   Most needed nodes: loss when the node alone is taken out of the finished path (half 0 | half 1; only nodes that both halves kept)
+   M: L15H1 0.13|0.10, L11H8 0.07|0.07, L11H4 0.06|0.04, L11MLP 0.05|0.04, L15H0 0.04|0.04, L15H2 0.06|0.03, L14MLP 0.05|0.03, L11H9 0.05|0.03, L15MLP 0.03|0.04, L13MLP 0.03|0.03, L11H14 0.05|0.03, L11H5 0.03|0.03, L11H10 0.03|0.02, L16MLP 0.03|0.02
+      alone change a clear likeliest word (number per text): none in both halves
+   P: L11H3 0.09|0.15, L10MLP 0.07|0.13, L13MLP 0.07|0.07, L14MLP 0.06|0.06, L15H5 0.06|0.09, L12MLP 0.05|0.05, L11MLP 0.04|0.05, L11H4 0.04|0.06, L15H2 0.04|0.05, L15H3 0.03|0.04, L15H0 0.04|0.03, L15MLP 0.03|0.03, L16MLP 0.03|0.02, L15H8 0.02|0.02
+      alone change a clear likeliest word (number per text): none in both halves
+   L: L11H3 0.06|0.07, L12MLP 0.06|0.07, L13MLP 0.05|0.08, L14MLP 0.05|0.06, L11MLP 0.05|0.04, L10MLP 0.04|0.04, L11H6 0.04|0.04, L11H4 0.03|0.03, L15MLP 0.03|0.03, L11H2 0.03|0.03, L16MLP 0.03|0.04, L11H1 0.02|0.02, L15H1 0.02|0.02, L11H7 0.02|0.02
+      alone change a clear likeliest word (number per text): none in both halves
+   A: L15H1 0.09|0.11, L11H8 0.05|0.07, L15H2 0.05|0.06, L11H9 0.05|0.04, L14MLP 0.04|0.04, L15MLP 0.04|0.03, L11MLP 0.03|0.03, L7H5 0.03|0.04, L16MLP 0.03|0.03, L11H10 0.03|0.04, L11H14 0.03|0.02, L11H4 0.05|0.02, L11H6 0.03|0.02, L7H4 0.02|0.02
+      alone change a clear likeliest word (number per text): L11H4 0.17|0.17
+
+PRUNE_REPORT_DONE
