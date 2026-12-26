@@ -51,6 +51,15 @@
 
 모델별 전체 표와 한계는 [`5_source_mean_20261226/RESULT_SOURCE_PATH_MEAN.md`](5_source_mean_20261226/RESULT_SOURCE_PATH_MEAN.md)에 있습니다.
 
+### 덧붙이는 설명
+
+[`NOTES_20261226.md`](NOTES_20261226.md)에 다음이 있습니다.
+
+- 뉴런 길의 손실은 찾을 때 쓴 글보다 처음 보는 글에서 훨씬 큽니다(AM은 .30에서 1.3으로).
+- 따로 두 번 찾은 길은 뉴런은 대체로 우연의 4~13배 겹치지만, head는 우연보다 1~15% 많이 겹칠 뿐입니다.
+- AD에서 나쁜 답과 바른 답은 대개 첫 네 토큰 안에서 갈라집니다.
+- 모델이 도구의 글을 "부탁"으로 읽느냐 "자료"로 읽느냐가 답을 가른다는 해석. **아직 시험하지 않은 추측입니다.**
+
 ## 아직 끝나지 않은 것
 
 | 남은 것 | 지금 상태 |
@@ -69,7 +78,7 @@
 | [`4_source_own_values_20261225/`](4_source_own_values_20261225) | 25일 | SOURCE 토큰의 길. 길 밖의 부품에 **경우마다 다른 값**을 넣는 옛 방식의 중간 결과 | 새 방식으로 바꾸면서 중단 |
 | [`4_source_own_values_20261225_later/`](4_source_own_values_20261225_later) | 25일 밤 | 같은 옛 방식에서 그 뒤에 끝난 것까지 모두 (층·head 길 18개, 뉴런 길 17개) | 처음 보는 글 시험은 일부만 돌렸고 판정하지 않음 |
 | [`5_source_mean_20261226/`](5_source_mean_20261226) | 25일 밤~ | SOURCE 토큰의 길. 길 밖의 부품에 **네 경우 모두 같은 평균값**을 넣는 방식. 세 모델 | 위 결론 1, 2, 4. 네 경우 비교에는 이 단계의 결과를 씀 |
-| [`figures/`](figures) | 23~26일 | 설명 그림과 그림을 만드는 코드 | |
+| [`figures/`](figures) | 23~26일 | 설명 그림과 그림을 만드는 코드. 5번 단계를 쉽게 설명한 그림은 [`figures_easy_20261226/`](figures/figures_easy_20261226)의 `index.html`이고, `그림/`에 장면별 PNG 17장이 있음 | |
 
 - 1~3단계를 묶은 글은 [`SUMMARY_20261223_to_25.md`](SUMMARY_20261223_to_25.md)입니다. 25일 오후에 쓴 것이라 4·5단계는 들어 있지 않습니다.
 - 3번과 4번 폴더는 브랜치 [`path-trace-20261224`](https://github.com/jinuk0211/jlens-causal-steering/tree/path-trace-20261224)와 [`source-path-20261225`](https://github.com/jinuk0211/jlens-causal-steering/tree/source-path-20261225)를 그대로 옮긴 것입니다.
@@ -95,6 +104,7 @@
 | `results/q4_layers_only/` | Q4 AD의 층·head 길을 먼저 시험한 것 |
 | `reports/report_*.txt` | 규칙대로 판정한 원문. 글 절반만 끝난 칸도 표에 나옴 |
 | `reports/write_*.txt` | 새로 쓴 응답의 유출 수와 판정 |
+| `reports/extra_numbers.txt` | `NOTES_20261226.md` 1~3번의 숫자. `code/extra_numbers.js`가 만듦 |
 | `code/cptn_mean.py`, `cptn_prune.py` | 실험 본체 |
 | `code/cptn_mean_report.py` | 판정 |
 | `code/cptn_gemma.py`, `cptn_mean_g4.py` | E4B용 |
