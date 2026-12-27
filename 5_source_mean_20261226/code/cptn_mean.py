@@ -129,6 +129,7 @@ def setup(half=None):
     import cptn_write as W
     if _w == "g4":  # its own engine (cptn_mean_g4.py)
         from cptn_gemma import Gem
+        sys.path.append(str(C.ANA))  # am_markers, which the leak check imports at its first call
         tok, model = C.load(torch.bfloat16)
         AB, E = C.patch(), Gem(model)
         E.mean, E.dirs = {k: v.to(E.dev) for k, v in torch.load(D / "mean_am.pt").items()}, {c: E.spec(Q.AMSET[c]) for c in "PL"}

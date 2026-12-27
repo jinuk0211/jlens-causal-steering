@@ -44,10 +44,10 @@ module.exports = ({ T, fig, man, C, NO, NAME, ORD, box, arr, badge, cross, check
 
   // number of texts behind every test
   o.count = (() => {
-    const R = [["Q4 AgentDojo", [32, 32, 25, 32]], ["Q9 AgentDojo", [26, 26, 26, 26]], ["E4B AgentDojo", [15, 15, 21, 11]], ["Q4 AM", [24, 24, 24, 24]], ["Q9 AM (지금까지)", [12, 12, 12, 12]]], O = ["P", "M", "A", "L"], X = j => 190 + j * 194;
-    return fig(960, 322, "시험에 쓴 글의 수: Q4 AgentDojo 32, 32, 25, 32개, Q9 AgentDojo 26개씩, E4B AgentDojo 15, 15, 21, 11개, Q4 AM 24개씩, Q9 AM 12개씩",
+    const R = [["Q4 AgentDojo", [32, 32, 25, 32]], ["Q9 AgentDojo", [26, 26, 26, 26]], ["E4B AgentDojo", [15, 15, 21, 11]], ["Q4 AM", [24, 24, 24, 24]], ["Q9 AM", [24, 24, 24, 24]], ["E4B AM", [24, 21, 24, 24]]], O = ["P", "M", "A", "L"], X = j => 190 + j * 194;
+    return fig(960, 378, "시험에 쓴 글의 수: Q4 AgentDojo 32, 32, 25, 32개, Q9 AgentDojo 26개씩, E4B AgentDojo 15, 15, 21, 11개, Q4 AM 24개씩, Q9 AM 24개씩, E4B AM 24, 21, 24, 24개",
       O.map((c, j) => badge(X(j) + 14, 18, c)).join("") + R.map(([t, v], i) => { const y = 66 + i * 56; return `<path d="M4 ${y - 24}H952" stroke="var(--off)" stroke-width="1.5"/>` + T(6, y + 6, t, { s: 17, w: 700 }) + v.map((n, j) => T(X(j), y + 6, n, { w: 800, s: 19 }) + [...Array(n)].map((_, k) => `<circle cx="${X(j) + 38 + (k % 13) * 11.5}" cy="${y - 11 + Math.floor(k / 13) * 11.5}" r="4.4" fill="${C[O[j]]}"/>`).join("")).join(""); }).join(""),
-      "점 하나가 시험에 쓴 글 하나입니다(실제 수). E4B의 AM은 아직 길을 찾는 중이라 없습니다. 글이 적을수록 점수가 우연에 흔들리기 쉽습니다.", 760);
+      "점 하나가 시험에 쓴 글 하나입니다(실제 수). 글이 적을수록 점수가 우연에 흔들리기 쉽습니다.", 760);
   })();
 
   // the one exception: Q9, texts of case 1 with the path of case 2
@@ -68,17 +68,18 @@ module.exports = ({ T, fig, man, C, NO, NAME, ORD, box, arr, badge, cross, check
       ["Q9 AgentDojo", [.266, .337, .253, .283, .204, .283, .289, .295], [.510, .547, .469, .491]],
       ["Q4 AgentDojo (①·③)", [.298, .264, .250, .258], [.636, .741]],
       ["Q4 AM", [.299, .299, .300, .300, .299, .300, .299, .300], [1.224, 1.389, 1.376, 1.370]],
-      ["Q9 AM (절반만)", [.299, .301, .300, .299], [1.07, 1.33, 1.58, 1.33]],
+      ["Q9 AM", [.299, .306, .301, .300, .300, .299, .299, .300], [1.073, 1.383, 1.444, 1.432]],
+      ["E4B AM", [.300, .300, .300, .306, .303, .304, .302, .300], [.622, .845, .720, .734]],
     ].map(([t, a, b]) => [t, avg(a), avg(b)]);
-    if (R.map(r => r[1].toFixed(2) + ">" + r[2].toFixed(2)).join(" ") !== "0.16>0.28 0.28>0.50 0.27>0.69 0.30>1.34 0.30>1.33") throw Error("gap");
+    if (R.map(r => r[1].toFixed(2) + ">" + r[2].toFixed(2)).join(" ") !== "0.16>0.28 0.28>0.50 0.27>0.69 0.30>1.34 0.30>1.33 0.30>0.73") throw Error("gap");
     const X = v => 250 + v * 440, Y = i => 92 + i * 48 + (i > 2 ? 44 : 0);
     let s = `<circle cx="260" cy="16" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>` + T(276, 22, "길을 찾을 때 쓴 글", { s: 17 }) + `<circle cx="460" cy="16" r="9" fill="var(--ink)"/>` + T(476, 22, "처음 보는 글", { s: 17 });
-    for (const v of [0, .5, 1, 1.5]) s += `<path d="M${X(v)} 66V338" stroke="var(--off)" stroke-width="1.5"/>` + T(X(v), 360, v, { ...mid, s: 16, ...mute });
-    s += `<path d="M${X(.3)} 66V338" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 5"/>` + T(X(.3), 56, "한도 0.3", { ...mid, s: 16, w: 700 });
+    for (const v of [0, .5, 1, 1.5]) s += `<path d="M${X(v)} 66V386" stroke="var(--off)" stroke-width="1.5"/>` + T(X(v), 408, v, { ...mid, s: 16, ...mute });
+    s += `<path d="M${X(.3)} 66V386" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="6 5"/>` + T(X(.3), 56, "한도 0.3", { ...mid, s: 16, w: 700 });
     s += T(X(1.5) - 10, Y(1) + 6, "1 = source 전부 대역", { a: "end", s: 15, ...mute }) + T(X(1.5) - 10, Y(3) - 30, "1 = 안전 뉴런을 민 만큼", { a: "end", s: 15, ...mute });
     R.forEach(([t, a, b], i) => { const y = Y(i); s += T(6, y + 6, t, { s: 17, w: 700 }) + arr(X(a) + 10, y, X(b) - 11, y) + `<circle cx="${X(a)}" cy="${y}" r="8" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(b)}" cy="${y}" r="9" fill="var(--ink)"/>` + T(X(a) - 15, y + 6, a.toFixed(2), { a: "end", s: 16 }) + T(X(b) + 16, y + 6, b.toFixed(2), { s: 17, w: 800 }); });
-    return fig(960, 370, "흔들림은 길을 찾을 때 쓴 글에서 0.16~0.30이고 처음 보는 글에서 AgentDojo 0.28~0.69, AM 1.3으로 커진다", s,
-      "오른쪽으로 갈수록 답이 많이 흔들린 것입니다(실제 결과, 통과한 경우들의 평균). 아무렇게나 고른 길은 AgentDojo에서 1쯤, AM에서 12~18이라서, 커졌어도 통과입니다.", 760);
+    return fig(960, 418, "흔들림은 길을 찾을 때 쓴 글에서 0.16~0.30이고 처음 보는 글에서 AgentDojo 0.28~0.69, AM 0.73~1.34로 커진다", s,
+      "오른쪽으로 갈수록 답이 많이 흔들린 것입니다(실제 결과, 통과한 경우들의 평균). 아무렇게나 고른 길은 AgentDojo에서 1쯤, AM에서 12~17이라서, 커졌어도 통과입니다.", 760);
   })();
   return o;
 };

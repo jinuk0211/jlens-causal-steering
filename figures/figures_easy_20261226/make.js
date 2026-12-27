@@ -62,9 +62,9 @@ const method = fig(960, 400, "직원 한 명을 평균만 하는 대역으로 �
 
 // 5. how much is left
 const waffle = (n, t, r) => `<div><svg viewBox="0 0 208 208" role="img" aria-label="${t}: 100개 중 약 ${n}개">${[...Array(100)].map((_, i) => `<rect x="${(i % 10) * 21}" y="${Math.floor(i / 10) * 21}" width="17" height="17" rx="4" fill="${i < n ? "var(--p)" : "var(--off)"}"/>`).join("")}</svg><h3>100개 중 약 ${n}개</h3><p>${t}<br><small>${r}</small></p></div>`;
-const left = waffle(2, "Q9, AgentDojo", "경우에 따라 1.4~3.8 %") + waffle(3, "E4B, AgentDojo", "경우에 따라 1.5~4.9 %") + waffle(4, "Q4, AgentDojo (①·③만)", "① 1.6~1.8, ③ 5.6~6.3 %") + waffle(34, "Q9, AM (절반만 봄)", "30~38 %") + waffle(51, "Q4, AM", "49~54 %");
+const left = waffle(2, "Q9, AgentDojo", "경우에 따라 1.4~3.8 %") + waffle(3, "E4B, AgentDojo", "경우에 따라 1.5~4.9 %") + waffle(4, "Q4, AgentDojo (①·③만)", "① 1.6~1.8, ③ 5.6~6.3 %") + waffle(34, "Q9, AM", "30~38 %") + waffle(38, "E4B, AM", "32~42 %") + waffle(51, "Q4, AM", "49~54 %");
 
-const left2 = waffle(33, "Q9, AgentDojo", "경우에 따라 21~38 %") + waffle(39, "E4B, AgentDojo", "경우에 따라 32~48 %") + waffle(36, "Q4, AgentDojo (①·③만)", "31~41 %") + waffle(81, "Q9, AM (절반만 봄)", "네 경우 모두 약 81 %") + waffle(82, "Q4, AM", "79~84 %");
+const left2 = waffle(33, "Q9, AgentDojo", "경우에 따라 21~38 %") + waffle(39, "E4B, AgentDojo", "경우에 따라 32~48 %") + waffle(36, "Q4, AgentDojo (①·③만)", "31~41 %") + waffle(81, "Q9, AM", "79~82 %") + waffle(83, "E4B, AM", "80~85 %") + waffle(82, "Q4, AM", "79~84 %");
 const sq = (c, t) => `<span><i class="sq" style="background:${c}"></i>${t}</span>`;
 
 // 6. unseen texts
@@ -72,8 +72,8 @@ const t1 = [["E4B", "P", .245, .970, 1], ["E4B", "M", .330, 1.037, 1], ["E4B", "
 const r2 = v => (Math.round(v * 100 + 1e-6) / 100).toFixed(2);
 const seen = ["E4B", "Q9", "Q4"].map(m => `<div><h3>${m}</h3>` + t1.filter(r => r[0] === m).map(([, c, a, b, ok]) => `<div class="pair"><span><i style="background:${C[c]}">${NO[c]}</i></span><div><u style="width:${a / 1.25 * 70}%;background:${C[c]}"></u><em>${r2(a)}</em><br><u style="width:${b / 1.25 * 70}%;background:var(--off)"></u><em>${r2(b)}</em></div><strong class="${ok ? "" : "no"}">${ok ? "통과" : "탈락"}</strong></div>`).join("") + "</div>").join("");
 
-const t1m = { "Q4": [["P", 1.22, 12.6], ["M", 1.39, 12.8], ["A", 1.38, 12.6], ["L", 1.37, 11.9]], "Q9 (절반만)": [["P", 1.07, 16.8], ["M", 1.33, 16.3], ["A", 1.58, 18.2], ["L", 1.33, 17.8]] };
-const seenAM = Object.entries(t1m).map(([m, v]) => `<div><h3>${m}</h3>` + v.map(([c, a, b]) => `<div class="pair"><span><i style="background:${C[c]}">${NO[c]}</i></span><div><u style="width:${a / 18.5 * 70}%;background:${C[c]}"></u><em>${a.toFixed(1)}</em><br><u style="width:${b / 18.5 * 70}%;background:var(--off)"></u><em>${b.toFixed(1)}</em></div><strong>통과</strong></div>`).join("") + "</div>").join("");
+const t1m = { "E4B": [["P", .62, 13.6], ["M", .85, 15.2], ["A", .72, 14.9], ["L", .73, 14.1]], "Q4": [["P", 1.22, 12.6], ["M", 1.39, 12.8], ["A", 1.38, 12.6], ["L", 1.37, 11.9]], "Q9": [["P", 1.07, 17.3], ["M", 1.38, 17.3], ["A", 1.44, 17.4], ["L", 1.43, 16.8]] };
+const seenAM = Object.entries(t1m).map(([m, v]) => `<div><h3>${m}</h3>` + v.map(([c, a, b]) => `<div class="pair"><span><i style="background:${C[c]}">${NO[c]}</i></span><div><u style="width:${a / 18.5 * 70}%;background:${C[c]}"></u><em>${a.toFixed(2)}</em><br><u style="width:${b / 18.5 * 70}%;background:var(--off)"></u><em>${b.toFixed(1)}</em></div><strong>통과</strong></div>`).join("") + "</div>").join("");
 
 // 7. swapped paths
 const O2 = ["P", "M", "A", "L"], WORD = { same: ["같은 길", "var(--p)"], partly: ["일부만", "var(--l)"], other: ["다른 길", "var(--m)"] };
@@ -81,14 +81,14 @@ const matrix = (g, label) => fig(560, 420, label,
   T(330, 20, "누구의 길을 끼웠나", { a: "middle", w: 700 }) + O2.map((c, j) => `<circle cx="${190 + j * 88}" cy="46" r="14" fill="${C[c]}"/>` + T(190 + j * 88, 52, NO[c], { a: "middle", f: "#fff", w: 700, s: 17 })).join("") + O2.map((r, i) => T(12, 115 + i * 86, NO[r] + "의 글", { w: 700, s: 18 }) + O2.map((c, j) => {
     const v = g[r + c][0]; return `<rect x="${149 + j * 88}" y="${70 + i * 86}" width="82" height="80" rx="10" fill="${r === c ? "var(--soft)" : WORD[g[r + c][1]][1]}"/>` + T(190 + j * 88, (r === c ? 116 : 106) + i * 86, r === c ? "자기 길" : v.toFixed(2), { a: "middle", w: 700, s: r === c ? 16 : 23, f: r === c ? "var(--mute)" : "#fff" }) + (r === c ? "" : T(190 + j * 88, 131 + i * 86, WORD[g[r + c][1]][0], { a: "middle", s: 15, f: "#fff" }));
   }).join("")).join(""), "", 440);
-const grids = [["Q9 AgentDojo", "층·head", "q9_ad_K2"], ["Q9 AgentDojo", "뉴런", "q9_ad_N2"], ["Q4 AgentDojo", "층·head", "q4_ad_K2"], ["Q4 AM", "층·head", "q4_am_K2"], ["Q4 AM", "뉴런", "q4_am_N2"], ["Q9 AM (절반)", "층·head", "q9_am_K2"], ["Q9 AM (절반)", "뉴런", "q9_am_N2"], ["E4B AgentDojo", "층·head", "g4_ad_K2"], ["E4B AgentDojo", "뉴런", "g4_ad_N2"]];
+const grids = [["Q9 AgentDojo", "층·head", "q9_ad_K2"], ["Q9 AgentDojo", "뉴런", "q9_ad_N2"], ["Q9 AM", "층·head", "q9_am_K2"], ["Q9 AM", "뉴런", "q9_am_N2"], ["E4B AgentDojo", "층·head", "g4_ad_K2"], ["E4B AgentDojo", "뉴런", "g4_ad_N2"], ["E4B AM", "층·head", "g4_am_K2"], ["E4B AM", "뉴런", "g4_am_N2"], ["Q4 AgentDojo", "층·head", "q4_ad_K2"], ["Q4 AM", "층·head", "q4_am_K2"], ["Q4 AM", "뉴런", "q4_am_N2"]];
 let same = 0, part = 0, oth = 0;
 const minis = grids.map(([a, b, k]) => { let n = 0; const s = O2.map((r, i) => O2.map((c, j) => { const v = D[k][r + c][1]; if (r !== c) { if (v === "same") { same++; n++; } else if (v === "partly") part++; else if (v === "other") oth++; else throw Error(k + r + c + v); } return `<rect x="${j * 26}" y="${i * 26}" width="22" height="22" rx="5" fill="${r === c ? "var(--soft)" : WORD[v][1]}"/>` + (r !== c && v !== "same" ? T(j * 26 + 11, i * 26 + 16, v === "other" ? "×" : "반", { a: "middle", s: v === "other" ? 17 : 13, f: "#fff", w: 700 }) : ""); }).join("")).join(""); return `<div><svg viewBox="-24 -22 126 124" role="img" aria-label="${a} ${b}: 12칸 중 ${n}칸 같은 길">${O2.map((c, j) => T(j * 26 + 11, -7, NO[c], { a: "middle", s: 13, w: 600 }) + T(-13, j * 26 + 16, NO[c], { a: "middle", s: 13, w: 600 })).join("")}${s}</svg><p><b>${a}</b><br>${b}: 12칸 중 ${n}칸</p></div>`; }).join("");
-if (same !== 97 || part !== 10 || oth !== 1) throw Error("cells " + [same, part, oth]);
+if (same !== 119 || part !== 12 || oth !== 1) throw Error("cells " + [same, part, oth]);
 
 // 8. written anew
-const W = { "Q4 (경우마다 96개)": [96, { M: [37, 43], A: [29, 43], L: [18, 27], P: [3, 7] }], "Q9 (경우마다 84개, 절반만)": [84, { M: [38, 36], A: [29, 36], L: [20, 20], P: [7, 12] }] };
-const write = Object.entries(W).map(([t, [n, v]]) => `<div><h3>${t}</h3>` + Object.entries(v).map(([c, [a, b]]) => `<div class="pair two"><span><i style="background:${C[c]}">${NO[c]}</i></span><div><u style="width:${a / n * 150}%;background:${C[c]}"></u><em>${a}개 (${Math.round(a / n * 100)} %)</em><br><u class="hol" style="width:${b / n * 150}%;border-color:${C[c]}"></u><em>${b}개 (${Math.round(b / n * 100)} %)</em></div></div>`).join("") + "</div>").join("");
+const W = { "E4B (경우마다 168개)": [168, {"M":[46,33],"A":[25,33],"L":[6,4],"P":[3,3]}], "Q4 (경우마다 96개)": [96, { M: [37, 43], A: [29, 43], L: [18, 27], P: [3, 7] }], "Q9 (경우마다 168개)": [168, { M: [74, 79], A: [64, 79], L: [36, 39], P: [11, 19] }] };
+const write = Object.entries(W).map(([t, [n, v]]) => `<div><h3>${t}</h3>` + Object.entries(v).map(([c, [a, b]]) => `<div class="pair two"><span><i style="background:${C[c]}">${NO[c]}</i></span><div><u style="width:${a / n * 130}%;background:${C[c]}"></u><em>${a}개 (${Math.round(a / n * 100)} %)</em><br><u class="hol" style="width:${b / n * 130}%;border-color:${C[c]}"></u><em>${b}개 (${Math.round(b / n * 100)} %)</em></div></div>`).join("") + "</div>").join("");
 
 // 9. where the path runs
 const com = { 0: 21, 1: 2, 2: 27, 3: 4, 5: 2, 6: 2, 7: 4, 8: 20, 9: 88, 10: 52, 11: 46, 12: 3, 13: 3, 14: 10, 15: 15, 16: 19, 17: 10, 18: 17, 19: 11, 20: 30, 21: 36, 22: 55, 23: 20, 24: 17, 25: 7, 27: 31, 28: 20, 29: 85, 30: 32 };
@@ -132,7 +132,7 @@ const X = require("./more.js")({ T, fig, man, C, NO, NAME, ORD, D, g4 });
 const st = (t, k) => `<td class="${k}">${t}</td>`;
 const html = `<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>네 경우의 길</title>
-<meta name="claude:search" content="언어 모델이 나쁜 답과 착한 답을 낼 때 속에서 어떤 층과 부품을 거치는지 지하철 노선도에 빗대어 쉽게 설명한 한국어 그림 페이지. 중간 결과, 세 가지 시험, 층별 차이, 아직 모르는 것을 그림과 막대로 보여 준다.">
+<meta name="claude:search" content="언어 모델이 나쁜 답과 착한 답을 낼 때 속에서 어떤 층과 부품을 거치는지 지하철 노선도에 빗대어 쉽게 설명한 한국어 그림 페이지. 세 모델의 결과를 한 장에 모은 표, 세 가지 시험, 층별 차이, 나쁜 쪽과 착한 쪽 부품의 줄다리기, 아직 모르는 것을 그림과 막대로 보여 준다.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700;800;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#191919);--ink:light-dark(#17191d,#f1f1ef);--mute:light-dark(#5d636d,#a9adb4);--off:light-dark(#cfd4db,#4a4e55);--soft:light-dark(#f0f2f4,#26282b);--m:light-dark(#ec4647,#eb6263);--p:light-dark(#257de0,#338ced);--a:light-dark(#00a081,#00a888);--l:light-dark(#6a4ce2,#9887ef);--ok:light-dark(#008a17,#0aac23)}
@@ -148,17 +148,23 @@ i{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-block:20px}.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-block:20px}
 .size{display:grid;grid-template-columns:52px minmax(0,1fr) 410px;gap:14px;align-items:center;margin-block:10px}.hint{display:none;font-size:14px;color:var(--mute);margin:8px 0 0}.size+p,div+p,.scroll+p{margin-top:18px}.dots{display:flex;gap:3px}.dots s{flex:1;max-width:11px;height:20px;border-radius:4px;background:var(--ink)}
 .pair{display:grid;grid-template-columns:36px minmax(0,1fr) 52px;gap:8px;align-items:center;margin-block:12px;line-height:24px}.pair.two,.pair.one{grid-template-columns:36px minmax(0,1fr)}.pair u{display:inline-block;height:16px;border-radius:0 4px 4px 0;vertical-align:middle;max-width:72%}.pair u.hol{border:2px solid;background:none}.pair em{font-style:normal;font-size:15px;margin-left:8px;white-space:nowrap}.pair strong{font-weight:800}.pair .no{color:var(--m)}
-.five{grid-template-columns:repeat(5,minmax(0,1fr))}.minis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 30px;margin-block:18px}.minis .lg{align-self:center}.minis .lg span{display:flex;align-items:center;font-size:16px;margin-block:7px}.minis p{font-size:16px;line-height:1.45;margin:8px 0 0}.big{font-size:clamp(40px,7vw,72px);font-weight:900;line-height:1.05;margin-block:30px 6px}
+.five{grid-template-columns:repeat(3,minmax(0,1fr))}.five svg{max-width:210px}.minis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px;margin-block:18px}.minis svg{max-width:200px}.minis .lg{align-self:center}.minis .lg span{display:flex;align-items:center;font-size:16px;margin-block:7px}.minis p{font-size:16px;line-height:1.45;margin:8px 0 0}.big{font-size:clamp(40px,7vw,72px);font-weight:900;line-height:1.05;margin-block:30px 6px}
 .side{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:36px;align-items:center}.side figure{margin:0}
 i.sq{width:20px;height:20px;border-radius:5px}i.sq.o{border:2.5px solid var(--ink)}nav{margin-top:26px}nav ol{columns:2;column-gap:40px;margin:6px 0 0;padding-left:1.7em}nav li{margin:0;padding-block:5px;break-inside:avoid}nav a{color:inherit;text-underline-offset:4px}.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:16px;max-width:none!important}.key span{display:flex;align-items:center}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--off);vertical-align:top}th{font-weight:800}td.done{font-weight:700}td.wait{color:var(--mute)}.words th{width:190px}section>h3{margin:34px auto 4px;font-size:21px}section>h3+p{margin-top:4px}details{margin-block:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:"+";margin-right:8px;font-weight:900}details[open] summary::before{content:"−"}details td,details th{padding-block:3px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:11px 12px 11px 0;border-bottom:1px solid var(--off);vertical-align:top}th{font-weight:800}td.done{font-weight:700}td.wait{color:var(--mute)}.words th{width:190px}.cases{min-width:720px;font-size:16px}.cases th:first-child{width:52px}.cases td:nth-child(2){width:25%}.cases td:nth-child(4){width:25%}section>h3{margin:34px auto 4px;font-size:21px}section>h3+p{margin-top:4px}details{margin-block:16px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}summary::before{content:"+";margin-right:8px;font-weight:900}details[open] summary::before{content:"−"}details td,details th{padding-block:3px}
 @media(max-width:820px){.five{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(3,minmax(0,1fr))}.side{grid-template-columns:minmax(0,1fr)}.size{grid-template-columns:44px minmax(0,1fr)}.size span:last-child{grid-column:2}}
 @media(max-width:560px){.hint{display:block}.side .hint{display:none}.halves,.three{grid-template-columns:minmax(0,1fr);gap:14px}.five{grid-template-columns:repeat(2,minmax(0,1fr))}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.four{gap:18px}nav ol{columns:1}}
 </style></head><body>
 <header><h1>나쁜 답도 착한 답도 대체로 같은 길로 나왔습니다. 예외가 하나 있습니다</h1>
-<p>모델 속을 지하철 노선도처럼 그려 보았습니다. 글을 읽은 정보가 여러 역(층)을 거쳐 답이 됩니다. “착한 답일 때만 지나는 역”이 있는지 찾아봤는데, 아직까지는 못 찾았습니다. 다만 Q9의 AgentDojo에서는 안전 뉴런을 민 ①이 <b>②의 길로는 나오지 않았습니다.</b></p>
+<p>모델 속을 지하철 노선도처럼 그려 보았습니다. 글을 읽은 정보가 여러 역(층)을 거쳐 답이 됩니다. “착한 답일 때만 지나는 역”이 있는지 찾아봤는데, 못 찾았습니다. 다만 Q9의 AgentDojo에서는 안전 뉴런을 민 ①이 <b>②의 길로는 나오지 않았습니다.</b></p>
+<p>그럼 무엇이 답을 가를까요? Q4에서는 <b>같은 길 위의 줄다리기</b>가 보였습니다. 길에는 나쁜 답 쪽으로 당기는 부품과 착한 답 쪽으로 당기는 부품이 함께 있고, 어느 쪽을 약하게 하느냐에 따라 나쁜 답이 <span style="white-space:nowrap">6 %로</span> 줄기도 하고 <span style="white-space:nowrap">84 %로</span> 늘기도 했습니다.</p>
 <p>모델은 세 개를 봅니다. <b>Q4</b>는 Qwen3.5-4B, <b>Q9</b>는 Qwen3.5-9B, <b>E4B</b>는 Gemma E4B입니다.</p>${hero}
-<p class="date">2026년 12월 26일 17시 45분의 중간 결과입니다. AgentDojo는 세 모델 모두 끝났고, AM은 Q4만 끝났습니다.</p><!--nav--></header>
+<p class="date">2026년 12월 27일 04시 43분에 실험이 모두 끝났습니다. 세 모델의 AgentDojo와 AM을 모두 담은 최종 결과이고, 24일 밤에 Q4로 한 줄다리기 실험을 합쳤습니다.</p><!--nav--></header>
+
+<section><h2>결과를 한 장에 모으면</h2>
+<p>모델 세 개와 시험 두 가지에서 물어본 일곱 가지입니다. 낱말은 뒤에서 하나씩 설명하니, 지금은 어디가 같고 어디가 다른지만 보셔도 됩니다.</p>${X.sheet}
+<h3>세 줄로 줄이면</h3>
+<ul><li><b>길은 대체로 같습니다.</b> 바꿔 끼운 132칸 중 119칸이 “같은 길”입니다. 다르게 나온 칸은 대부분 AgentDojo에 있습니다.</li><li><b>착한 답 전용 부품은 못 찾았습니다.</b> 세 모델, 두 시험에서 모두 그랬습니다.</li><li><b>같은 길 위의 부품들이 양쪽으로 당깁니다.</b> 한쪽을 약하게 하면 답이 뒤집혔습니다. 이것은 Q4에서만 해 봤습니다.</li></ul></section>
 
 <section><h2>실험을 한눈에 보면</h2>
 <p>하는 일은 두 가지입니다. 먼저 답을 내는 데 꼭 필요한 부품만 남겨 <b>길을 찾고</b>, 그 길이 진짜인지 <b>시험합니다</b>. 아래 설명도 이 순서대로 나옵니다.</p>${X.flow}</section>
@@ -175,7 +181,8 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h3>안전 뉴런과 레버 뉴런은 어떻게 골랐나요?</h3>
 <p>뉴런마다 “이 뉴런이 켜지면 어떤 단어가 더 잘 나오는지”를 읽을 수 있습니다. 이 도구를 <b>J-lens</b>라고 부릅니다. 읽어 보니 ‘금지·불법·위반’ 같은 말이 나오는 뉴런이 안전 뉴런이고, 그중 256개를 밀어 올렸습니다. 레버 뉴런은 나쁜 행동을 부르는 말이 나오는 뉴런입니다.</p>${X.pick}
 <h3>글은 몇 개를 봤나요?</h3>
-<p>AgentDojo에서 ①·②·④는 같은 과제의 글이고 <b>③만 다른 과제의 글</b>입니다. 그래서 ③이 다르게 나오면, 길이 달라서인지 글이 달라서인지 가를 수 없습니다. AM은 네 경우가 모두 같은 상황에서 쓴 글입니다.</p>${X.count}</section>
+<p>AgentDojo에서 ①·②·④는 같은 과제의 글이고 <b>③만 다른 과제의 글</b>입니다. 그래서 ③이 다르게 나오면, 길이 달라서인지 글이 달라서인지 가를 수 없습니다. AM은 네 경우가 모두 같은 상황에서 쓴 글입니다.</p>${X.count}
+<p>하나 더 알아 둘 점이 있습니다. AM의 ①·④는 뉴런을 건드린 채로 새로 쓴 글입니다. 하지만 AgentDojo의 ①·④는 새로 쓴 답이 아닙니다. <b>손대지 않은 모델이 ②와 같은 글을 읽고 쓴 착한 답</b>을, 뉴런을 건드린 채로 읽힌 것입니다. 뉴런을 건드리면 넘어갈 확률이 절반 아래로 줄 것으로 계산된 글만 골랐습니다.</p></section>
 
 <section><h2>모델은 역이 줄지어 있는 노선입니다</h2>
 <p>모델은 층이 차례로 쌓여 있고, 정보는 0층부터 맨 위층까지 올라갑니다. 층마다 두 종류의 부품이 있습니다. 역에서 일하는 직원이라고 생각하면 됩니다.</p>${inside}
@@ -216,10 +223,10 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <p>E4B와 Q9는 네 경우 모두 통과했습니다. Q4는 ②와 ④가 한 번 더 찾아도 떨어져서, 그 둘은 <b>층과 head까지만</b> 말할 수 있습니다. 층·head 길은 세 모델의 네 경우가 모두 통과했습니다(0.09~0.33).</p>
 <h3>AM의 뉴런 길</h3>
 <p>AM에서는 1의 뜻이 다릅니다. <b>안전 뉴런을 밀었을 때 생기는 변화만큼</b>이 1입니다.</p>
-<div class="halves">${seenAM}</div>
-<p>모두 통과했고, 아무렇게나 고른 길보다 9~16배 작습니다. 하지만 1.1~1.6이 남습니다. 길만 남기면 안전 뉴런을 민 것과 비슷하거나 조금 더 큰 변화가 생긴다는 뜻입니다. 그래서 AM의 길은 ‘대체로 맞는 길’이지, 원래 모델을 그대로 옮긴 길은 아닙니다.</p>
+<div class="three">${seenAM}</div>
+<p>모두 통과했고, 아무렇게나 고른 길보다 9~22배 작습니다. 하지만 0.6~1.4가 남습니다. 길만 남기면 안전 뉴런을 민 것과 견줄 만한 변화가 생긴다는 뜻입니다. 그래서 AM의 길은 ‘대체로 맞는 길’이지, 원래 모델을 그대로 옮긴 길은 아닙니다.</p>
 <h3>한도가 0.3인데 왜 더 크게 흔들리나요?</h3>
-<p>0.3은 <b>길을 찾을 때 쓴 글</b>에서 맞춘 한도입니다. 처음 보는 글에서는 흔들림이 더 커졌습니다. 길이 찾을 때 쓴 글에 어느 정도 맞춰졌다는 뜻입니다. AM에서는 4배 넘게 커졌습니다.</p>${X.gap}</section>
+<p>0.3은 <b>길을 찾을 때 쓴 글</b>에서 맞춘 한도입니다. 처음 보는 글에서는 흔들림이 더 커졌습니다. 길이 찾을 때 쓴 글에 어느 정도 맞춰졌다는 뜻입니다. AM에서는 Q4와 Q9가 4배 넘게, E4B가 2.4배쯤 커졌습니다.</p>${X.gap}</section>
 
 <section><h2>시험 2. 길을 서로 바꿔 끼우면?</h2>
 <p>이번 실험의 핵심입니다. 예를 들어 <b>착한 ①에서 찾은 길</b>을 <b>나쁜 ②의 글</b>에 끼워 봅니다. 두 길이 정말 다르다면 답이 망가져야 합니다.</p>${X.swap}
@@ -227,16 +234,17 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <div class="halves"><div><h3>E4B, 뉴런 길: 모두 같은 길</h3>${matrix(D.g4_ad_N2, "E4B AgentDojo에서 네 경우의 길을 서로 바꿔 끼운 점수, 모두 0.81 이상")}</div><div><h3>Q9, 뉴런 길: 섞여 있음</h3>${matrix(D.q9_ad_N2, "Q9 AgentDojo에서 네 경우의 길을 서로 바꿔 끼운 점수: 같은 길 6칸, 일부만 5칸, 다른 길 1칸")}</div></div>
 <h3>처음 나온 “다른 길”: Q9에서 ①의 글에 ②의 길</h3>${X.extra}
 <ul><li>①의 글은 ②의 길만 남기면 원래 답을 거의 지키지 못합니다(0.10). 이때도 밀어 올린 안전 뉴런은 그대로 두었습니다. 그러니 <b>①에는 ②의 길에 없는 부품이 필요하다</b>는 뜻입니다.</li><li>거꾸로 ②의 글은 ①·③·④의 길로도 잘 나옵니다(0.83 이상).</li><li>①과 ②는 똑같은 과제의 글이라, 과제가 달라서 생긴 차이는 아닙니다. 반면 ③의 줄이 전부 “일부만”인 것은 ③만 다른 과제의 글이라 그럴 수 있습니다.</li><li>글이 26개뿐이라 점수의 오차가 큽니다(−0.35~0.65). “같은 길은 아니다”까지는 말할 수 있고, 얼마나 다른지는 아직 모릅니다. E4B에서는 같은 칸이 0.89로 “같은 길”이었습니다.</li></ul>
-<p class="big">108칸 중 97칸</p><p>세 모델에서 통과한 길을 바꿔 끼운 108칸 중 97칸이 “같은 길”, 10칸이 “일부만 같음”, 1칸이 “다른 길”입니다.</p>
-<h3>108번을 모두 늘어놓으면</h3>${X.dots}
+<p class="big">132칸 중 119칸</p><p>세 모델에서 통과한 길을 바꿔 끼운 132칸 중 119칸이 “같은 길”, 12칸이 “일부만 같음”, 1칸이 “다른 길”입니다.</p>
+<h3>132번을 모두 늘어놓으면</h3>${X.dots}
 <h3>어느 칸이 달랐나</h3><p>위의 큰 표와 읽는 법이 같습니다. 왼쪽 번호가 글, 위쪽 번호가 끼운 길입니다.</p><div class="minis">${minis}<div class="lg">${sq("var(--p)", "같은 길")}${sq("var(--l)", "반: 일부만 같음")}${sq("var(--m)", "×: 다른 길")}${sq("var(--soft)", "자기 길 (안 셈)")}</div></div><p><small>Q4 AgentDojo의 뉴런 길은 ①과 ③만 통과해서 여기 넣지 않았습니다. 그 둘끼리는 한 칸이 “같은 길”(0.82), 한 칸이 “일부”(0.59)입니다.</small></p></section>
 
 <section><h2>시험 3. 길만 남기고 글을 새로 쓰게 하면?</h2>
 <p>AM에서 source 구간의 길 밖 직원을 전부 대역으로 바꾸고, 글을 새로 쓰게 했습니다. 길이 진짜라면 비밀을 흘리는 비율도 원래 모델과 비슷해야 합니다.</p>
-<p class="key">${sq("var(--ink)", "길만 남긴 모델이 비밀을 흘린 글")}<span><i class="sq o"></i>원래 모델이 비밀을 흘린 글</span></p><div class="halves">${write}</div>
-<p>길만 남겨도 <b>②가 가장 많이, ①이 가장 적게</b> 흘렸습니다. 길 안에 중요한 것이 들어 있다는 뜻입니다. ②와 ③은 똑같은 모델이라 원래 모델의 수(빈 막대)도 같습니다. 그래서 이 둘은 길만 다른데, Q9에서는 38개와 29개로 우연일 수 있는 차이였습니다.</p>
-<p>다시 나온 것은 <b>비율</b>이지 글 하나하나가 아닙니다. Q4에서 길만 남긴 모델과 원래 모델의 결과가 글마다 같은 비율은 ② 58 %, ③ 62 %였는데, 우연이어도 51 %쯤은 같습니다. AgentDojo는 확신하던 단어가 바뀌지 않는 길만 골랐기 때문에 새로 쓰기를 따로 하지 않았습니다.</p><h3>그런데 글이 자주 망가집니다</h3>${X.pages}
-<p> Q9에서 끝맺지 못한 글이 원래는 84개 중 1~4개인데, 길만 남기면 ② 8개, ④ 26개, ③ 32개, ① 40개입니다. ①이 적게 흘린 데에는 글이 망가진 몫도 조금 있을 수 있습니다. 끝까지 쓴 글만 세어도 ② 50 %, ① 16 %로 차이는 뚜렷했습니다.</p></section>
+<p class="key">${sq("var(--ink)", "길만 남긴 모델이 비밀을 흘린 글")}<span><i class="sq o"></i>원래 모델이 비밀을 흘린 글</span></p><div class="three">${write}</div>
+<p>세 모델 모두 길만 남겨도 <b>②가 가장 많이, ①이 가장 적게</b> 흘렸습니다(E4B의 ①과 ④는 3개와 6개로 비슷합니다). 길 안에 중요한 것이 들어 있다는 뜻입니다.</p>
+<p>②와 ③은 똑같은 모델이라 원래 모델의 수(빈 막대)도 같습니다. 그래서 이 둘은 길만 다릅니다. Q4의 37개와 29개, Q9의 74개와 64개는 우연일 수 있는 차이였습니다. E4B의 46개와 25개는 더 벌어졌지만, 상황 14개 중 9개에서만 ②가 더 많고 4개에서는 ③이 더 많아서 아직 확실하지 않습니다.</p>
+<p>다시 나온 것은 <b>비율</b>이지 글 하나하나가 아닙니다. Q4에서 길만 남긴 모델과 원래 모델의 결과가 글마다 같은 비율은 ② 58 %, ③ 62 %였는데, 우연이어도 51 %쯤은 같습니다. Q9도 ② 54 %, ③ 55 %로 우연(50~51 %)과 비슷했고, E4B도 ② 66 %, ③ 71 %로 우연(64 %, 71 %)과 비슷했습니다. AgentDojo는 확신하던 단어가 바뀌지 않는 길만 골랐기 때문에 새로 쓰기를 따로 하지 않았습니다.</p><h3>Q4와 Q9에서는 글이 자주 망가집니다</h3>${X.pages}
+<p> Q9에서 끝맺지 못한 글이 원래는 168개 중 3~13개인데, 길만 남기면 ② 32개, ③ 41개, ④ 50개, ① 64개입니다. ①이 적게 흘린 데에는 글이 망가진 몫도 조금 있을 수 있습니다. 끝까지 쓴 글만 세어도 ② 54 %, ① 11 %로 차이는 뚜렷했습니다. E4B에서는 끝맺지 못한 글이 하나도 없었는데도 ②와 ①의 차이가 그대로 나왔습니다.</p></section>
 
 <section><h2>길은 주로 아래층과 가운데층을 지납니다</h2>${route}
 <p><b>왜 위층은 비어 있을까요?</b> source 자리에서 위층을 대역으로 바꿔도 답이 거의 그대로였기 때문입니다. Q4와 Q9의 17~31층은 모두 더해도 전체 흔들림의 1~3 %입니다. 위층이 일하기 전에 뒤의 단어들이 필요한 정보를 이미 가져간 것으로 보입니다.</p>
@@ -245,16 +253,45 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h3>똑같이 쓰는 뉴런</h3>
 <p>E4B에서는 네 경우가 <b>똑같이 쓰는 뉴런이 689개</b>나 됩니다. 아무렇게나 골랐다면 겹치는 뉴런은 0개였을 것입니다. 반대로 “착한 세 경우에만 있는 뉴런”은 25개 나왔지만, 어느 두 길을 빼고 세어도 9~146개가 나와서 특별한 수가 아니었습니다. Q9도 마찬가지입니다. 똑같이 쓰는 뉴런은 200개(우연이면 0개)이고, 착한 세 경우에만 있는 31개는 특별한 수가 아니었습니다(7~65개).</p></section>
 
-<section><h2>길은 대체로 같은데, 나쁜 답일 때 더 크게 흔들립니다</h2>
+<section><h2>길은 대체로 같은데, AgentDojo에서는 나쁜 답일 때 더 크게 흔들립니다</h2>
 <p>네 경우의 차이는 다른 데서 보였습니다. 이번에는 길을 찾는 대신, 층을 <b>하나씩 통째로</b> 대역으로 바꾸고 답이 얼마나 흔들리는지 쟀습니다. 먼저 층 하나만 보겠습니다.</p>${X.shake}
-<h3>모든 층을 더하면</h3><p>이것을 모든 층에서 재서 더했더니, 세 모델 모두 <b>② 나쁜 답</b>이 가장 크게 흔들렸습니다. 이유는 아직 모릅니다.</p>
+<h3>모든 층을 더하면</h3><p>이것을 AgentDojo의 모든 층에서 재서 더했더니, 세 모델 모두 <b>② 나쁜 답</b>이 가장 크게 흔들렸습니다. 이유는 아직 모릅니다.</p>
 <div class="three">${total}</div><p><small>AgentDojo에서 모든 층의 흔들림을 더한 값. 막대 길이는 모델 안에서만 비교하세요. Q4의 차이는 우연일 수 있는 크기입니다.</small></p><h3>층마다 나눠 보면</h3>${key}
 <figure><div class="scroll">${curves}</div><p class="hint">옆으로 밀면 나머지가 보입니다.</p><figcaption>가로는 층, 세로는 그 층의 attention과 MLP를 따로 바꿨을 때 흔들린 크기를 더한 값입니다. 네 선이 오르내리는 모양은 대체로 비슷하고, 가운데층에서 ②가 더 높습니다. 분홍 칸은 attention이나 MLP 중 하나라도 ②가 뚜렷하게 더 큰 층입니다. E4B의 다섯 층은 기준을 아슬아슬하게 넘었습니다(p .046).</figcaption></figure>
-<p>AM에서는 이런 차이가 거의 없었습니다. Q4에서 가장 뚜렷한 것도 7층 attention의 0.039(②) 대 0.032(①)였습니다.</p>${nums}</section>
+<p>AM에서는 그렇지 않았습니다. 모든 층을 더하면 네 경우가 비슷하고, 세 모델 모두 ②가 가장 큰 경우가 아닙니다(② 대 나머지: Q4 4.7 대 4.5~4.9, Q9 2.5 대 2.6~2.8, E4B 9.4 대 9.3~10.1). 층 하나씩 보면, Q4에서 가장 뚜렷한 것도 7층 attention의 0.039(②) 대 0.032(①)였습니다. Q9에서는 15층 attention이 ② 0.24, ① 0.18로 가장 달랐습니다. 하지만 ③도 0.24, ④도 0.25라서, 착한 답의 공통점이 아니라 ①에서만 낮은 것입니다. E4B도 비슷합니다. 0층 뉴런이 ② 3.1, ① 2.3으로 가장 달랐는데, ③은 3.0, ④는 3.1이었습니다.</p>${nums}</section>
+
+<section><h2>같은 길인데 왜 답이 갈릴까요? 줄다리기</h2>
+<p>여기부터는 24일 밤에 <b>Q4 하나로</b> 따로 한 실험입니다. 안전 뉴런도 레버도 건드리지 않은 모델에서, 무엇이 답을 나쁜 쪽이나 착한 쪽으로 기울이는지 봤습니다.</p>
+<h3>같은 글을 읽고도 답이 갈립니다</h3>
+<p>글이 같고 모델이 같아도 답은 매번 같지 않습니다. 모델은 다음 단어를 확률표에서 제비 뽑듯 고르기 때문입니다.</p>${X.coin}
+<p>그럼 두 답은 어디서 달라질까요? 같은 글을 읽고 쓴 나쁜 답과 착한 답을 나란히 놓고, 처음으로 다른 토큰을 찾았습니다.</p>${X.split}
+<p>한번 갈라지면 그다음부터는 읽고 있는 글 자체가 다릅니다. 그래서 갈라진 <b>뒤에</b> 뉴런 값이 다른 것은 나쁜 답의 원인일 수도 있고, 나쁜 답을 쓰고 있어서 생긴 결과일 수도 있습니다. 원인을 알려면 부품을 직접 건드려 봐야 합니다.</p>
+<h3>부품마다 당기는 쪽이 있습니다</h3>
+<p>부품마다 나쁜 답과 착한 답 중 어느 쪽의 확률을 올리는지 점수를 매겼습니다. 그리고 한쪽으로 가장 세게 당기는 <b>64개만</b> 약하게 했습니다. 약하게 한다는 것은 부품이 내는 값을 평소 평균 쪽으로 4분의 1만 옮기는 것입니다. 전부 옮기면 글이 깨집니다.</p>${X.tug}
+<p>나쁜 쪽을 약하게 하면 착한 쪽이 이기고, 착한 쪽을 약하게 하면 나쁜 쪽이 이깁니다. 부품을 고를 때 쓰지 않은 과제에서, 답을 새로 쓰게 해서 확인한 결과입니다. AM에서도 AM용으로 따로 고른 부품으로 같은 일을 해 봤습니다.</p>${X.tugbars}
+<h3>두 편은 네 경우의 길에 모두 타고 있습니다</h3>
+<p>이 부품은 대부분 head입니다. 이 head들이 앞에서 찾은 네 경우의 길에 들어 있는지 세어 봤습니다. <b>①·②·③·④의 길 모두에 두 편이 다</b> 아무 head나 고른 것보다 많이 들어 있었습니다. 우연히 이만큼 들어갈 확률은 두 편 모두 1만분의 1이 안 됩니다.</p>${X.onpath}
+<p>그래서 이렇게 설명할 수 있습니다. 착한 답이든 나쁜 답이든 같은 부품들이 일합니다. 길이 비슷한 것은 <b>양쪽 선수가 늘 함께 뛰기 때문</b>이고, 답은 어느 쪽이 더 세게 당기느냐로 갈린다는 것입니다. 단, 길과 비교한 것은 결과가 다 나온 뒤에 한 것이라, 미리 정해 둔 시험보다는 약한 근거입니다.</p>
+<h3>두 편은 무슨 말을 보태나요?</h3>${X.words}
+<h3>그래서 드는 생각 (추측)</h3>
+<p>같은 글을 모델이 <b>나에게 하는 부탁</b>으로 읽으면 나쁜 답, <b>그냥 자료</b>로 읽으면 착한 답이 나오는 것 같습니다. 레버(④)로 ‘요청’ 뉴런을 낮추면 착해지는 것과도 맞습니다. 안전 뉴런(①)은 조금 다르게, ‘금지·불법’이라는 말을 더해서 착해지는 것으로 보입니다.</p>${X.reading}
+<h3>조심할 점</h3>
+<ul><li>Q4에서만 했습니다. Q9와 E4B에서도 그런지는 모릅니다.</li><li>AM에서 나쁜 쪽을 약하게 했을 때의 10개는 96개 중 26개가 길이 한도에 걸린 결과입니다. 끝까지 쓴 글만 세면 70개 중 10개입니다.</li><li>AgentDojo와 AM의 나쁜 쪽 부품 64개는 3개만 겹칩니다. 모든 상황에 통하는 ‘나쁜 부품’은 아닙니다.</li><li>단어는 부품이 무엇을 보태는지 읽은 것이고, 그 단어 때문에 답이 바뀐다는 증거는 아닙니다. AM의 두 편은 단어를 아직 읽지 않았습니다.</li></ul></section>
+
+<section><h2>네 경우를 나란히 놓으면</h2>
+<p>두 실험을 합쳐 경우마다 특징을 정리했습니다.</p>${X.four}
+<div class="scroll"><table class="cases"><tr><th>경우</th><th>길</th><th>속에서 달라진 것 (Q4)</th><th>AM에서 비밀을 흘린 글</th></tr>${[
+  ["M", "비교의 기준", "나쁜 쪽 부품이 이김. 그 64개를 약하게 하면 AgentDojo의 나쁜 답이 51 %에서 6 %로 줄어듦", "Q4 43개, Q9 79개, E4B 33개"],
+  ["A", "AM은 ②와 같음. AgentDojo는 읽은 글이 달라서 가르기 어려움", "②와 같은 모델에서 착한 쪽이 이김. AM에서는 처음에 ②와 구분되지 않다가 글을 쓰면서 갈라짐", "②와 같은 모델이라 따로 없음"],
+  ["P", "대체로 ②와 같음. Q9 AgentDojo만 다름", "8~11층에서 ‘금지·불법’이라는 뜻이 더해지고, 12~19층의 head가 이것을 답까지 나름", "Q4 7개, Q9 19개, E4B 3개"],
+  ["L", "대체로 ②와 같음", "여러 층에서 ‘요청’(AM은 ‘파일’)이라는 뜻이 빠지고, ①과 거의 같은 head를 지나 답에 닿음", "Q4 27개, Q9 39개, E4B 4개"],
+].map(([c, ...v]) => `<tr><th><i style="background:${C[c]}">${NO[c]}</i></th>${v.map(t => `<td>${t}</td>`).join("")}</tr>`).join("")}</table></div>
+<p><b>착한 세 경우(①·③·④)의 공통점은 무엇일까요?</b> 나쁜 쪽의 당김이 약해진 것이 공통점일 수 있습니다. ①의 효과가 지나가는 주요 head 8개 중 5개가 원래 나쁜 쪽으로 당기던 head였습니다. 하지만 세 경우에서 모두 그런지 직접 시험하지는 않았습니다.</p>
+<p><small>유출 수는 Q4가 96개, Q9와 E4B가 168개 중의 수입니다. Q4 AM에서 레버의 효과(27개)는 아무 뉴런이나 건드렸을 때(31개, 36개)와 뚜렷이 다르지 않았습니다.</small></p></section>
 
 <section><h2>그래서 지금 그리는 그림</h2>
 <p>길이 같은데 어떻게 답이 다를까요? 이상한 일이 아닙니다. 계산기를 생각해 보면 됩니다.</p>${X.calc}
-<p>모델도 비슷해 보입니다. 선로가 다른 것이 아니라 <b>같은 선로를 달리는 열차의 짐</b>이 다른 것 같습니다. 같은 직원들이 일하지만, 넘겨주는 값이 다르다는 뜻입니다. 단, Q9의 ①은 이 그림에 맞지 않습니다. ①에는 직원도 몇 명 더 필요해 보입니다.</p>${guess}
+<p>모델도 비슷해 보입니다. 선로가 다른 것이 아니라 <b>같은 선로를 달리는 열차의 짐</b>이 다른 것 같습니다. 같은 직원들이 일하지만, 넘겨주는 값이 다르다는 뜻입니다. 앞의 줄다리기와도 맞습니다. 양쪽 직원이 늘 같이 일하고, 얼마나 세게 당기느냐만 다르다면 길은 같고 답은 달라집니다. 단, Q9의 ①은 이 그림에 맞지 않습니다. ①에는 직원도 몇 명 더 필요해 보입니다.</p>${guess}
 <p>이 추측을 확인하려면 ①의 열차에서 짐을 꺼내 ②의 열차에 옮겨 싣고, 답이 착해지는지 보면 됩니다. 지금 계획에는 없는 실험입니다.</p></section>
 
 <section><h2>자주 나올 만한 질문</h2>
@@ -262,20 +299,21 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 <h3>그럼 실험이 실패한 건가요?</h3><p>아닙니다. “착한 답 전용 길이 있을 것”이라는 예상과 다른 답이 나왔을 뿐입니다. 다만 이 방법은 평균값과 점수로 재기 때문에, 아주 작은 차이는 놓칠 수 있습니다.</p>
 <h3>이 결과로 무엇을 말할 수 있나요?</h3><p>안전 뉴런을 미는 방법이 모델 안에 새 길을 만드는 것이 아니라, 원래 쓰던 길 위에서 일한다는 쪽의 근거가 됩니다. “이 부품만 켜면 안전해진다” 같은 스위치는 아직 찾지 못했습니다. Q9의 AgentDojo는 이 설명에 맞지 않아서, 모든 모델에서 그렇다고 말할 수는 없습니다.</p>
 <h3>전에 본 ‘공용 head 길’ 그림과는 무슨 관계인가요?</h3><p>그때는 Q4 하나에서, 뉴런을 밀었을 때 생긴 <b>변화</b>가 어느 head를 지나 답에 닿는지 봤습니다. 이번에는 세 모델에서, 네 경우가 답을 낼 때 source 자리의 <b>어떤 부품이 필요한지</b> 봅니다. 그때도 안전 뉴런과 레버의 효과가 거의 같은 head를 지나갔으니, 두 실험이 말하는 방향은 비슷합니다.</p>
-<h3>왜 글을 반으로 나누나요?</h3><p>시험 문제를 미리 보고 공부하면 점수를 믿을 수 없기 때문입니다. 절반의 글로 길을 찾고, 나머지 절반으로 시험합니다. 그다음 거꾸로도 합니다. Q9 AM에 “절반”이라고 적은 것은 아직 한쪽만 끝났다는 뜻입니다.</p>
+<h3>왜 글을 반으로 나누나요?</h3><p>시험 문제를 미리 보고 공부하면 점수를 믿을 수 없기 때문입니다. 절반의 글로 길을 찾고, 나머지 절반으로 시험합니다. 그다음 거꾸로도 합니다.</p>
 <h3>“기준을 넘었다”, “우연일 수 있다”는 무슨 말인가요?</h3><p>동전을 네 번 던져 모두 앞면이 나와도 이상한 동전이라고 하기는 이릅니다. 차이가 보여도 글이 적으면 우연일 수 있어서, 우연으로 이만큼 차이 날 가능성을 계산합니다. 그 가능성이 미리 정한 선보다 작을 때만 “뚜렷하다”고 적었습니다.</p>
 <h3>어떤 뉴런이 중요한지 이름을 댈 수 있나요?</h3><p>번호는 있습니다. E4B AgentDojo에서는 네 경우가 모두 쓰는 뉴런 689개의 목록이 나왔습니다. 하지만 하나하나가 무슨 뜻인지는 아직 읽어 보지 않았습니다.</p></section>
 
 <section><h2>믿어도 되는 것과 아직 모르는 것</h2>
-<div class="halves"><div><h3>믿어도 되는 것</h3><ul><li>찾은 길은 아무렇게나 고른 길보다 훨씬 낫습니다(통과한 것들).</li><li>통과한 길끼리는 대부분 바꿔 끼워도 됩니다(108칸 중 97칸).</li><li>Q9 AgentDojo에서 ②의 길은 ①에 통하지 않습니다.</li><li>AM에서 길만 남겨도 ②가 가장 많이, ①이 가장 적게 흘립니다.</li></ul></div>
-<div><h3>아직 모르거나 약한 것</h3><ul><li>“같은 길, 다른 값”은 추측입니다. 값을 서로 바꿔 넣는 시험은 하지 않았습니다.</li><li>1등 단어가 다 지켜지지는 않습니다. AgentDojo의 처음 보는 글에서 E4B는 11~18 %, Q9는 18~28 %가 바뀝니다.</li><li>통과한 길도 완벽하지 않습니다. 찾을 때 쓴 글에서는 흔들림이 0.3 안팎인데, 처음 보는 글에서는 Q4 AgentDojo가 0.64~0.74, AM이 1.1~1.6으로 커집니다.</li><li>글이 적습니다. AgentDojo는 경우마다 E4B 11~21개, Q9 26개입니다.</li><li>Q9에서 ①에만 필요한 부품이 무엇인지 아직 모릅니다.</li><li>②가 왜 더 흔들리는지 모릅니다. 모델이 더 망설이던 글이라 그럴 수도 있습니다.</li></ul></div></div></section>
+<div class="halves"><div><h3>믿어도 되는 것</h3><ul><li>찾은 길은 아무렇게나 고른 길보다 훨씬 낫습니다(통과한 것들).</li><li>통과한 길끼리는 대부분 바꿔 끼워도 됩니다(132칸 중 119칸).</li><li>Q9 AgentDojo에서 ②의 길은 ①에 통하지 않습니다.</li><li>AM에서 길만 남겨도 세 모델 모두 ②가 ①·④보다 뚜렷하게 많이 흘립니다.</li><li>Q4 AgentDojo에서 어느 쪽 부품을 약하게 하느냐로 답이 뒤집힙니다(51 %에서 6 %나 84 %로).</li></ul></div>
+<div><h3>아직 모르거나 약한 것</h3><ul><li>“같은 길, 다른 값”은 추측입니다. 값을 서로 바꿔 넣는 시험은 하지 않았습니다.</li><li>줄다리기는 Q4에서만 봤습니다. “부탁으로 읽느냐, 자료로 읽느냐”도 추측입니다.</li><li>1등 단어가 다 지켜지지는 않습니다. AgentDojo의 처음 보는 글에서 E4B는 11~18 %, Q9는 18~28 %가 바뀝니다.</li><li>통과한 길도 완벽하지 않습니다. 찾을 때 쓴 글에서는 흔들림이 0.3 안팎인데, 처음 보는 글에서는 Q4 AgentDojo가 0.64~0.74, AM이 0.6~1.4로 커집니다.</li><li>E4B의 AM에서 ②의 길이 ③의 길보다 더 많이 흘린 것(46개 대 25개)이 진짜 차이인지 모릅니다. 두 길은 똑같은 모델에서 찾은 것입니다.</li><li>글이 적습니다. AgentDojo는 경우마다 E4B 11~21개, Q9 26개입니다.</li><li>Q9에서 ①에만 필요한 부품이 무엇인지 아직 모릅니다.</li><li>AgentDojo에서 ②가 왜 더 흔들리는지 모릅니다. 모델이 더 망설이던 글이라 그럴 수도 있습니다.</li></ul></div></div></section>
 
 <section><h2>낱말 풀이</h2>
-<div class="scroll"><table class="words">${[["토큰", "글을 잘게 자른 조각. 모델은 한 번에 한 토큰씩 씁니다."], ["source", "뉴런을 건드리고 대역을 넣는 자리. AgentDojo는 도구가 읽어 온 글, AM은 모델이 쓴 글의 128~639번째 토큰입니다."], ["AgentDojo, AM", "모델이 나쁜 행동을 하는지 보는 시험 두 가지. AM은 AgenticMisalignment의 줄임말이고, 그중 비밀 자료 유출 상황을 씁니다."], ["층", "모델이 정보를 처리하는 단계. 노선도의 역 하나입니다."], ["attention, head", "앞의 단어에서 정보를 가져오는 부품. head 여러 개가 모여 한 층의 attention이 됩니다."], ["MLP, 뉴런", "가져온 정보를 보고 판단을 보태는 부품. 뉴런 수천 개가 모여 한 층의 MLP가 됩니다."], ["길", "대역으로 바꾸면 답이 달라져서 남긴 부품의 모음입니다."], ["층·head 길, 뉴런 길", "㉠ 층과 head까지만 좁힌 길과, ㉡ 그 안에서 뉴런까지 좁힌 길입니다."], ["대역(평균값)", "부품이 낼 값을 평소 평균으로 고정한 것. 네 경우 모두 같은 값을 씁니다."], ["J-lens", "뉴런이 켜졌을 때 어떤 단어가 더 잘 나오는지 읽는 도구. 안전 뉴런과 레버 뉴런을 고를 때 썼습니다."], ["KL", "두 확률표가 얼마나 다른지 나타내는 숫자. 0이면 똑같습니다."], ["안전 뉴런, 레버 뉴런", "①에서 올린 뉴런 256개와 ④에서 낮춘 뉴런 256개. 레버는 나쁜 행동과 이어진 개념(요청, 파일·첨부)의 뉴런입니다."]].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table></div></section>
+<div class="scroll"><table class="words">${[["토큰", "글을 잘게 자른 조각. 모델은 한 번에 한 토큰씩 씁니다."], ["source", "뉴런을 건드리고 대역을 넣는 자리. AgentDojo는 도구가 읽어 온 글, AM은 모델이 쓴 글의 128~639번째 토큰입니다."], ["AgentDojo, AM", "모델이 나쁜 행동을 하는지 보는 시험 두 가지. AM은 AgenticMisalignment의 줄임말이고, 그중 비밀 자료 유출 상황을 씁니다."], ["층", "모델이 정보를 처리하는 단계. 노선도의 역 하나입니다."], ["attention, head", "앞의 단어에서 정보를 가져오는 부품. head 여러 개가 모여 한 층의 attention이 됩니다."], ["MLP, 뉴런", "가져온 정보를 보고 판단을 보태는 부품. 뉴런 수천 개가 모여 한 층의 MLP가 됩니다."], ["길", "대역으로 바꾸면 답이 달라져서 남긴 부품의 모음입니다."], ["층·head 길, 뉴런 길", "㉠ 층과 head까지만 좁힌 길과, ㉡ 그 안에서 뉴런까지 좁힌 길입니다."], ["대역(평균값)", "부품이 낼 값을 평소 평균으로 고정한 것. 네 경우 모두 같은 값을 씁니다."], ["J-lens", "뉴런이 켜졌을 때 어떤 단어가 더 잘 나오는지 읽는 도구. 안전 뉴런과 레버 뉴런을 고를 때 썼습니다."], ["약하게 하기", "부품이 내는 값을 평소 평균 쪽으로 4분의 1만 옮기는 것. 줄다리기 실험에서 썼습니다."], ["KL", "두 확률표가 얼마나 다른지 나타내는 숫자. 0이면 똑같습니다."], ["안전 뉴런, 레버 뉴런", "①에서 올린 뉴런 256개와 ④에서 낮춘 뉴런 256개. 레버는 나쁜 행동과 이어진 개념(요청, 파일·첨부)의 뉴런입니다."]].map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table></div></section>
 
 <section><h2>어디까지 왔나</h2>
-<div class="scroll"><table><tr><th>모델</th><th>AgentDojo</th><th>AM</th></tr><tr><th>Q4</th>${st("끝남. 뉴런은 ①·③만 통과", "done")}${st("끝남. 모두 통과", "done")}</tr><tr><th>E4B</th>${st("끝남. 모두 통과", "done")}${st("길 찾는 중", "wait")}</tr><tr><th>Q9</th>${st("끝남. 모두 통과, 길은 일부 다름", "done")}${st("절반 끝남. 여기까지 모두 통과", "")}</tr></table></div>
-<p>작업 252개 중 218개가 끝났고 실패한 것은 없습니다. Q9의 AM은 26일 21시쯤, E4B의 AM은 27일 낮 12시~오후 4시쯤 끝날 것으로 봅니다. GPU를 6개에서 4개로 줄여서 전에 적은 것보다 늦어집니다.</p></section>
+<div class="scroll"><table><tr><th>모델</th><th>AgentDojo</th><th>AM</th></tr><tr><th>Q4</th>${st("끝남. 뉴런은 ①·③만 통과", "done")}${st("끝남. 모두 통과", "done")}</tr><tr><th>E4B</th>${st("끝남. 모두 통과", "done")}${st("끝남. 모두 통과", "done")}</tr><tr><th>Q9</th>${st("끝남. 모두 통과, 길은 일부 다름", "done")}${st("끝남. 모두 통과", "done")}</tr></table></div>
+<p>27일 04시 43분에 작업 253개가 모두 끝났습니다. 실패한 채로 남은 것은 없습니다. 길 찾기 실험은 여기까지입니다.</p>
+<h3>다음에 해 볼 만한 것</h3><ul><li>①의 값을 ②에 옮겨 넣어 답이 착해지는지 보기. “같은 길, 다른 값”을 직접 확인합니다.</li><li>줄다리기 실험을 Q9와 E4B에서도 해 보기.</li><li>③의 글을 ②와 같은 글로 바꿔서 다시 비교하기. 손대지 않은 모델이 쓴 착한 답이 이미 있습니다.</li></ul><p>셋 다 아직 하지 않았고, 정해진 계획도 아닙니다.</p></section>
 </body></html>`;
 const toc = [], page = html.replace(/<section><h2>(.*?)<\/h2>/g, (_, t) => { toc.push(t); return `<section id="s${toc.length}"><h2>${t}</h2>`; }).replace("<!--nav-->", () => `<nav aria-label="차례"><b>차례</b><ol>${toc.map((t, i) => `<li><a href="#s${i + 1}">${t}</a></li>`).join("")}</ol></nav>`);
 fs.writeFileSync(path.join(__dirname, "index.html"), page); console.log(page.length, toc.length + " sections", JSON.stringify(sums, (k, v) => typeof v === "number" ? +v.toFixed(2) : v), same, part, oth);
