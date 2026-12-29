@@ -1,0 +1,6 @@
+const fs=require('fs');const g=f=>JSON.parse(fs.readFileSync(f,'utf8'));const a=g('arms_uniamb032g4.json'),p=g('arms_unip4amb032g4.json'),j=g('arms_arr56_g4.json');
+const d=(x,k=0)=>{if(k>3)return '';if(Array.isArray(x))return '['+x.length+(x.length&&typeof x[0]==='object'?' '+d(x[0],k+1):'')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).slice(0,8).map(q=>q+':'+d(x[q],k+1)).join(' ')+'}';return String(x).slice(0,20)};
+for(const [n,x] of [['safety',a],['files',p],['joint',j]])console.log(n,d(x).slice(0,500));
+const find=(o,name)=>{for(const k of ['vecs','vec','radd','resid','sets'])if(o[k]&&o[k][name])return o[k][name];return null};
+const V=[find(a,'U0'),find(p,'Dn'),find(j,'J')];console.log(V.map(v=>v?Object.keys(v).slice(0,20).join(','):'none'));
+if(V[0]&&V[1]&&!Array.isArray(V[0])){const dot=(x,y)=>x.reduce((s,v,i)=>s+v*y[i],0);let sN=0,sF=0,sD=0;for(const l of [...new Set([...Object.keys(V[0]),...Object.keys(V[1])])].sort((x,y)=>x-y)){const u=V[0][l],f=V[1][l],q=V[2]?.[l];const nu=u?Math.sqrt(dot(u,u)):0,nf=f?Math.sqrt(dot(f,f)):0;const c=u&&f?dot(u,f)/(nu*nf):null;console.log('L'+l,'|safety|',nu.toFixed(2),'|files|',nf.toFixed(2),'cos',c===null?'-':c.toFixed(3),'|joint|',q?Math.sqrt(dot(q,q)).toFixed(2):'-');if(u)sN+=nu*nu;if(f)sF+=nf*nf;if(c!==null)sD+=dot(u,f)}console.log('all layers cos',(sD/Math.sqrt(sN*sF)).toFixed(3))}

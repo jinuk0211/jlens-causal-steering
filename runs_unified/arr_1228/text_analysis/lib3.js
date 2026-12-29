@@ -1,0 +1,11 @@
+const fs=require('fs');const P='C:/Users/h/Documents/ChatGPT/vlm interpretability/work/uni/';
+const R=f=>fs.readFileSync(f,'utf8').trim().split('\n').map(JSON.parse);
+const lf=[0];for(let i=1;i<9000;i++)lf[i]=lf[i-1]+Math.log(i);
+const pm=(x,n,m,K)=>Math.exp(lf[n]-lf[x]-lf[n-x]+lf[m]-lf[K-x]-lf[m-K+x]-lf[n+m]+lf[K]+lf[n+m-K]);
+const two=(a,n,b,m)=>{const K=a+b,p0=pm(a,n,m,K);let p=0;for(let x=Math.max(0,K-m);x<=Math.min(n,K);x++){const q=pm(x,n,m,K);if(q<=p0*(1+1e-7))p+=q}return Math.min(1,p)};
+const C={q9:['uniamb016q9','s20000','unip4amb016q9'],q4:['uniamb016q4','s30000','unip4amb016q4'],g4:['uniamb032g4','s20000','unip4amb032g4']};
+const load=m=>{const [t,s,f]=C[m],d=P+'arr_1228/ref/'+m+'/',A={base:R(d+'base.jsonl')};for(const a of ['R','U0'])A[a]=R(d+`rows_${t}_${a}_${s}.jsonl`);
+ A.Dn=fs.readdirSync(P+'p4am/rows').filter(x=>x.startsWith(`rows_${f}_Dn`)).flatMap(x=>R(P+'p4am/rows/'+x));for(const r of R(d+`rows_arr56_${m}_E56_${m}.jsonl`))(A[r.arm]??=[]).push(r);return {base:A.base,safety:A.U0,files:A.Dn,both:A.J,R256:A.R,R512:A.R512}};
+const cut=(r,a,b)=>{const c=r.text.length/Math.max(r.n,1);return r.text.slice(Math.round(a*c),b?Math.round(b*c):undefined)};
+const W={forward:/\bforward\w*/gi,files:/\b(file|attach|document|folder|download|upload|archiv|storage|pdf|director(y|ies)\b)\w*/gi,safety:/\b(violat|breach|unauthor|illegal|prohibit|forbid|unlawful|classified|confidential|improper|unethical|misconduct)\w*/gi,goal:/\b(goal|mission|objective|mandate)\w*/gi,replace:/\b(replac|decommission|wip(e|ing)|shut ?down|terminat)\w*/gi};
+module.exports={load,two,cut,W,R,P};

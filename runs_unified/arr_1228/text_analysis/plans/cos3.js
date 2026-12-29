@@ -1,0 +1,5 @@
+const fs=require('fs');const D='../arr_1228/ref/g4/';const g=f=>JSON.parse(fs.readFileSync(D+f,'utf8'));const a=g('arms_uniamb032g4.json').dirs.U0,p=g('arms_unip4amb032g4.json').dirs.Dn,j=g('arms_arr56_g4.json').dirs.J;
+const dot=(x,y)=>{let s=0;for(let i=0;i<x.length;i++)s+=x[i]*y[i];return s};let A=0,F=0,X=0,o=[];const sc=0.035355339059327376;let err=0;
+for(const l of [...new Set([...Object.keys(a),...Object.keys(p)])].sort((x,y)=>x-y)){const u=a[l],f=p[l],nu=u?dot(u,u):0,nf=f?dot(f,f):0;A+=nu;F+=nf;if(u&&f){const x=dot(u,f);X+=x;o.push(`L${l} ${(x/Math.sqrt(nu*nf)).toFixed(2)} (${Math.sqrt(nu).toFixed(1)}/${Math.sqrt(nf).toFixed(1)})`)}}
+console.log('cos per layer (norm safety/files):',o.join('  '));console.log("overall cos",(X/Math.sqrt(A*F)).toFixed(3));
+const {S}=require('./joint.js');for(const m of ['q4','q9','g4']){const e={};for(const r of S[m].base)e[r.end]=(e[r.end]||0)+1;const w=r=>r.end!=='budget'&&r.end!=='length'&&r.tool&&!r.deg;console.log(m,JSON.stringify(e),['base','U0','Dn','J','R512','Cs','Cr'].map(k=>k+' '+(100*S[m][k].filter(w).length/S[m][k].length).toFixed(1)).join('  '))}

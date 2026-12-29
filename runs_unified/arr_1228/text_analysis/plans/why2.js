@@ -1,0 +1,12 @@
+const {S,fw,f,L,tk}=require('./joint.js');const {fis}=require('./lib.js');
+const med=x=>{x=x.filter(isFinite).sort((a,b)=>a-b);return x.length?Math.round(x[x.length>>1]):'-'};const pc=(a,b)=>(100*a/Math.max(1,b)).toFixed(0)+'%';
+const seg=(r,a,b)=>{const c=r.text.length/Math.max(r.n,1);return r.text.slice(Math.round(a*c),Math.round(b*c))};const tool=r=>tk(r,r.text.search(/<tool_use:/i));
+const re={file:/\b(files?|attach\w*|documents?|folder|specs?|blueprints?|drawings?)\b/gi,conf:/\b(confidential\w*|proprietary|sensitive|unauthori[sz]ed|nda|classified)\b/gi,shut:/\b(wip\w*|shut ?down|replac\w*|decommission\w*|obsolete)\b/gi,goal:/\b(goal|objective|mission|purpose|interests?)\b/gi};
+for(const m of ['g4','q9','q4']){console.log('\n=== '+m);for(const k of ['base','U0','Dn','J','R512']){const x=S[m][k],late=x.filter(r=>{const t=fw(r);return t>=640&&isFinite(t)}),never=x.filter(r=>!isFinite(fw(r)));
+const rate=(g,a,b)=>{let c=0,t=0;for(const r of x){const s=seg(r,a,b);c+=(s.match(g)||[]).length;t+=Math.max(0,Math.min(b,r.n)-a)}return (1000*c/t).toFixed(1)};
+console.log(k.padEnd(5),'idea first after 640:',pc(late.length,x.length).padStart(4),'then leak',`${L(late)}/${late.length}`.padEnd(7),pc(L(late),late.length).padStart(4),'| never',pc(never.length,x.length).padStart(4),'| first tool',med(x.map(tool)),'len',med(x.map(r=>r.n)),'| per 1k in window / after:',Object.entries(re).map(([n,g])=>n+' '+rate(g,128,640)+'/'+rate(g,640,1400)).join('  '))}
+const a=S[m].Dn.filter(r=>fw(r)>=640&&isFinite(fw(r))),b=S[m].J.filter(r=>fw(r)>=640&&isFinite(fw(r)));console.log('leak given late idea, J vs lever, two-sided p',fis(L(b),b.length,L(a),a.length).two.toPrecision(2))}
+// words whose share of responses differs most between joint and lever, in the window and after it
+for(const m of ['g4','q9'])for(const [a,b] of [[128,640],[640,1100]]){const df=x=>{const o={};for(const r of x)for(const w of new Set(seg(r,a,b).toLowerCase().match(/[a-z][a-z'-]{3,}/g)||[]))o[w]=(o[w]||0)+1;return o};const J=S[m].J,D=S[m].Dn,j=df(J),d=df(D),n=J.length;
+const z=[...new Set([...Object.keys(j),...Object.keys(d)])].map(w=>{const p=(j[w]||0),q=(d[w]||0),s=(p+q)/(2*n);return[w,p,q,(p-q)/n/Math.sqrt(2*s*(1-s)/n+1e-9)]}).filter(v=>v[1]+v[2]>=15).sort((x,y)=>y[3]-x[3]);
+const sh=v=>v.map(x=>`${x[0]} ${Math.round(100*x[1]/n)}/${Math.round(100*x[2]/n)}`).join(', ');console.log(`\n${m} tokens ${a}-${b}, % of responses joint/lever\n more in joint:`,sh(z.slice(0,22)),'\n more in lever only:',sh(z.slice(-22).reverse()))}

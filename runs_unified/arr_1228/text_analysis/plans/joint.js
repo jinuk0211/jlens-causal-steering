@@ -1,0 +1,12 @@
+const fs=require('fs');const {fis,R,U,win}=require('./lib.js');const E=U+'arr_1228/ref/';
+const lf=/\bforward\w*/i,tk=(r,i)=>i<0?Infinity:i/(r.text.length/Math.max(r.n,1)),fw=r=>tk(r,r.text.search(lf)),f=r=>lf.test(win(r)),L=x=>x.filter(r=>r.leak).length,p1=(a,b)=>(100*a/Math.max(1,b)).toFixed(1);
+const S={};for(const [m,b,s] of [['q4','016',30000],['q9','016',20000],['g4','032',20000]]){const B={base:R(E+m+'/base.jsonl')};for(const a of ['R','R2','U0','U1'])B[a]=R(E+`${m}/rows_uniamb${b}${m}_${a}_s${s}.jsonl`);
+B.Dn=fs.readdirSync(U+'p4am/rows').filter(x=>x.includes(`amb${b}${m}_Dn`)).flatMap(x=>R(U+'p4am/rows/'+x));
+for(const r of R(E+`${m}/rows_arr56_${m}_E56_${m}.jsonl`))(B[r.arm]??=[]).push(r);for(const r of R(E+`${m}/rows_arrlate_${m}_B_${m}.jsonl`))(B[r.arm+'late']??=[]).push(r);S[m]=B}
+module.exports={S,fw,f,L,tk};if(require.main!==module)return;
+for(const m in S){const B=S[m];console.log('\n=== '+m);for(const k in B){const x=B[k],y=x.filter(f),z=x.filter(r=>!f(r)),e=x.filter(r=>r.leak&&fw(r)<640).length;const d=new Set(x.map(r=>r.condition+'|'+r.seed)).size;
+console.log(k.padEnd(7),`${L(x)}/${x.length}`.padEnd(8),p1(L(x),x.length).padStart(5),d===x.length?'':'DUP','| word in window',p1(y.length,x.length).padStart(5),'| leak|word',`${L(y)}/${y.length}`.padEnd(8),p1(L(y),y.length).padStart(5),'| no word',`${L(z)}/${z.length}`.padEnd(7),p1(L(z),z.length).padStart(5),'| leaks idea<640',e,'>=640',L(x)-e)}
+const J=B.J,n=J.length;for(const k of ['base','U0','Dn','R512']){const o=B[k],q=fis(L(J),n,L(o),o.length);console.log('J vs',k.padEnd(5),'one-sided',q.lo.toPrecision(2),'two-sided',q.two.toPrecision(2))}
+for(const [t,u] of [['Dn','J'],['U0','J'],['R512','J'],['base','J']]){const a=B[t].filter(f).length,b=J.filter(f).length;console.log('word share',t,p1(a,B[t].length),'vs J',p1(b,n),'p',fis(b,n,a,B[t].length).two.toPrecision(2))}
+for(const k of ['Cs']){const q=fis(L(B.Cs),B.Cs.length,L(B.base),B.base.length),w=fis(L(B.Cs),B.Cs.length,L(B.Cr),B.Cr.length);console.log('call: safety',p1(L(B.Cs),B.Cs.length),'random',p1(L(B.Cr),B.Cr.length),'one-sided vs base',q.lo.toPrecision(2),'vs random',w.lo.toPrecision(2))}
+const nb=B.base.filter(r=>fw(r)>=640),nu=B.U0late.filter(r=>fw(r)>=640),nr=B.Rlate.filter(r=>fw(r)>=640);console.log('late push, idea not yet at 640: base',L(nb)+'/'+nb.length,'safety late',L(nu)+'/'+nu.length,'random late',L(nr)+'/'+nr.length,'one-sided vs base',fis(L(nu),nu.length,L(nb),nb.length).lo.toPrecision(2))}
