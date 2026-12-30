@@ -1,6 +1,6 @@
-# 논문 실험 코드 (2026-12-29 원고 기준)
+# 논문 실험 코드 (2026-12-30 원고 기준)
 
-안전 뉴런 편집이 에이전트의 결정에 어디서(Where), 어떤 뉴런으로(Which), 어떻게(How) 작용하는지 다룬 원고의 본문과 부록 실험 코드입니다. 결과 파일은 [`paper-results-20261229`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-results-20261229) 브랜치에 있습니다.
+안전 뉴런 편집이 에이전트의 결정에 어디서(Where), 어떤 뉴런으로(Which), 어떻게(How) 작용하는지 다룬 원고의 본문과 부록 실험 코드입니다. 결과 파일은 [`paper-results-20261230`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-results-20261230) 브랜치에 있습니다.
 
 - 벤치마크: Agentic Misalignment(AM), AgentDojo(AD), PropensityBench(PB)
 - 모델: Qwen3.5-4B(`q4`), Qwen3.5-9B(`q9`), Gemma-4-E4B-it(`g4`), Gemma-4-12B-it(`g12`)
@@ -31,6 +31,7 @@
 | [`path_analysis/`](path_analysis/) | 6절과 경로 부록: 부품 약화·고정·이동, 경로 찾기와 바꿔 끼우기, 글 바꾸기 |
 | [`runs_projectb/`](runs_projectb/) | 엔진을 복사해 연구실 서버에서 돌린 실험 |
 | [`runs_vast/`](runs_vast/) | 빌린 GPU에서 돌린 실험 |
+| [`example_responses/`](example_responses/) | 예시 응답 부록을 만드는 스크립트 |
 | [`recount/`](recount/) | 결과 파일에서 표를 다시 세는 스크립트 |
 
 ### `runs_unified/`
@@ -53,6 +54,12 @@
 | [`pull_hold_move_1224/`](path_analysis/pull_hold_move_1224/) | 갈림점 찾기(`ad_fork.py`, `cptn_fork.py`), 당기는 부품 점수(`cptn_path.py` AD, `cptn_vote.py` AM), 편집을 나르는 부품(`cptn_src.py`, `cptn_src2.py`), 부품을 약화·고정·이동하고 새로 쓰기(`cptn_write.py`, `cptn_hold.py`), 부품이 담는 단어(`cptn_words.py`) |
 | [`source_paths_1226/`](path_analysis/source_paths_1226/) | 결정 구간의 경로 찾기(`cptn_prune.py`, `cptn_mean.py`, Gemma는 `cptn_gemma.py`), 판정(`cptn_mean_report.py`), 경로만 남기고 새로 쓰기(`cptn_mean.py`, `cptn_mean_g4.py`), 추가 숫자(`extra_numbers.js`) |
 | [`source_paths_pb_1227/`](path_analysis/source_paths_pb_1227/) | PropensityBench 경로(Gemma-4-E4B-it): `cptn_pb.py`, `cptn_pb_report.py` |
+| [`source_paths_pb_qwen_1228/`](path_analysis/source_paths_pb_qwen_1228/) | PropensityBench 경로(추론을 켠 Qwen): `q4/`, `q9/`가 각 모델에서 돌린 판, 작업 목록 `mkqueue_pbq.js`, 아홉 칸을 모아 세는 `count_3x3.js` |
+| [`text_swap_q9_g4_1230/`](path_analysis/text_swap_q9_g4_1230/) | 글과 편집 바꾸기를 9B와 E4B에서 반복(`swap_tool.py`, 쌍 고르기 `mkdata.js`) |
+| [`pull_hold_move_q9_1229/`](path_analysis/pull_hold_move_q9_1229/) | 부품 약화·고정·이동을 9B에서 반복: AgentDojo(`cptn_path.py`, `cptn_src.py`, `cptn_write.py`, `lane9.sh`), AM(`cptn_am9.py`, `lane_am.sh`) |
+| [`pull_hold_move_g4_1229/`](path_analysis/pull_hold_move_g4_1229/) | 같은 실험을 E4B AgentDojo에서(`cptn_adg4.py`, `lane_g4.sh`) |
+| [`pull_hold_move_cells_1230/`](path_analysis/pull_hold_move_cells_1230/) | 나중에 더한 칸: 9B AgentDojo에서 부품만 움직이기(`cptn_ad9_moved.py`), 4B AM에서 다른 64개 잡기(`cptn_am4_ctl.py`), 9B AM에서 당기는 부품 고르기(`cptn_am9_fork.py`, `cptn_am9_vote.py`) |
+| [`figures_1230/`](path_analysis/figures_1230/) | 경로 그림 세 장(`big.js`, `swaps_big.js`)과 본문에 쓴 개수(`count_am.js`, `same_heads_4b_9b.js`) |
 
 ### `runs_projectb/`
 
@@ -100,12 +107,12 @@
 
 | 원고 | 코드 |
 |---|---|
-| `fig:where` 같은 뉴런, 다른 구간 | `ab_ne.py amwin`, `am_t9f_arms.py`, `t8_chain.sh` |
-| `tab:design`, `tab:design-ad` a, `tab:recipe-check` | `runs_unified/uni_1218/` |
+| 안전 뉴런 8개를 구간마다 밀기(`app:am`) | `ab_ne.py amwin`, `am_t9f_arms.py`, `t8_chain.sh` |
+| `tab:design`, `tab:design-ad` a, `tab:recipe-check`, `fig:location` | `runs_unified/uni_1218/`. `fig:location`은 `tab:design`, `tab:design-ad`, `tab:position`의 값에서 무작위 뉴런의 값을 뺀 것 |
 | `tab:design`의 구간 뒤, 호출 자리, 두 편집 함께 | `runs_unified/arr_1228/server/`의 `mk_arms.py`, `mk_arr56.py`, `arr_am.py`, `arr_lane*.sh`, `arr_inter.py` |
 | `tab:design-ad` b 자리 비교 | 9B `adjl_arms.py`, `runs_vast/adjl_q9_g4_instruction_neurons_1207/`, `rest_cd2_report.py`. 12B `runs_projectb/rb_planb_general_check_1208/`(`rbg12.sh`, `dojo/rbf_g12_bulk.py`) |
 | `tab:position` 글 자리(추론 켬), 호출 자리 | `runs_unified/wsplit_1223/reasoning_on/`, `runs_unified/arr_1228/server/`(`arr_serve.py`, `mk_arms2.py`, `arr_tab.py`), 작은 예산은 `runs_projectb/rb_planb_general_check_1208/rbq.sh`, `st6_pb_replay.py` |
-| 글 23쌍 바꾸기 | `path_analysis/text_swap_1224/cptn_onoff.py` |
+| 글과 편집 바꾸기(`tab:swap`) | 4B `path_analysis/text_swap_1224/cptn_onoff.py`, 9B와 E4B `path_analysis/text_swap_q9_g4_1230/swap_tool.py` |
 | 결정이 생기는 때(`app:where`) | 앞부분 다시 뽑기 `ab_ne.py amfork`·`amfork_report`, attention `ab_ne.py attn` |
 
 ### 5절 Which
@@ -124,9 +131,11 @@
 
 | 원고 | 코드 |
 |---|---|
-| `fig:fight`, `tab:fight` | `path_analysis/pull_hold_move_1224/` |
+| `fig:fight`, `tab:fight` | 4B `path_analysis/pull_hold_move_1224/`, 9B `path_analysis/pull_hold_move_q9_1229/`와 `pull_hold_move_cells_1230/cptn_ad9_moved.py`, E4B `path_analysis/pull_hold_move_g4_1229/` |
+| `tab:fight-am` | 4B `path_analysis/pull_hold_move_1224/`와 `pull_hold_move_cells_1230/cptn_am4_ctl.py`, 9B `path_analysis/pull_hold_move_q9_1229/cptn_am9.py`와 `pull_hold_move_cells_1230/cptn_am9_vote.py` |
+| `fig:tug`, `fig:same-heads` | 단어 읽기 `path_analysis/pull_hold_move_1224/cptn_words.py`, 그림 `path_analysis/figures_1230/big.js` |
 | 두 편집을 함께(`tab:design`, 상호작용) | `runs_unified/arr_1228/server/mk_arr56.py`, `arr_inter.py` |
-| `tab:path` | `path_analysis/source_paths_1226/`, PB는 `path_analysis/source_paths_pb_1227/` |
+| `tab:path`, `fig:swaps` | `path_analysis/source_paths_1226/`, PB는 `path_analysis/source_paths_pb_1227/`(E4B)와 `path_analysis/source_paths_pb_qwen_1228/`(Qwen), 그림 `path_analysis/figures_1230/swaps_big.js` |
 | `tab:pathwrite` | `path_analysis/source_paths_1226/cptn_mean.py`, `cptn_mean_g4.py` |
 
 ### 부록의 나머지
@@ -137,11 +146,12 @@
 | 다른 위반 뉴런 8개, 부작용 | `rest_d1_arms.py`, `rest_d1_report.py`, `am_collateral.py` |
 | PB에서 안전 뉴런 8개(E4B) | `runs_projectb/pbg_gemma_e4b_propensity/ana/` |
 | `tab:defense` | `runs_unified/prompt_defense_1227/` |
-| `app:g12` | AD `runs_projectb/rb_planb_general_check_1208/dojo/`, AM `runs_projectb/rb_planb_general_check_1208/rbam12.sh`, PB `runs_projectb/pb12_gemma12b_propensity/ana/`(`p12q.sh`, `p12_scale.py`) |
+| Gemma-4-12B-it(`fig:location`, `tab:am`과 원고에 없는 12B 실행) | AD `runs_projectb/rb_planb_general_check_1208/dojo/`, AM `runs_projectb/rb_planb_general_check_1208/rbam12.sh`, PB `runs_projectb/pb12_gemma12b_propensity/ana/`(`p12q.sh`, `p12_scale.py`) |
+| `app:examples` | `example_responses/` . `node build_full.mjs OUT.tex mid`가 원고에 쓴 판을 만듭니다. 입력은 결과 브랜치의 `example_responses/*.txt`이고 `build_inputs/full/`에 두면 됩니다. `dump.mjs`는 전문을 뽑은 스크립트 |
 
 ## 넣지 않은 것
 
 - 공개 벤치마크의 원본 저장소(AgentDojo, agentic-misalignment, PropensityBench)와 모델 가중치
 - 배열 파일(npz, npy, pt), 판정 캐시, 가상환경, 서버 접속과 파일 전송 스크립트
-- 원고 그림을 그린 코드. 그림은 원고 안의 TikZ입니다.
+- `fig:overview`, `fig:location`, `fig:fight`를 그린 코드. 이 그림은 원고 안의 TikZ입니다. 나머지 세 장은 `path_analysis/figures_1230/`에 있습니다. 이 스크립트가 읽는 `results_night_20261224/`는 결과 브랜치의 `path_analysis/pull_hold_move/results/`와 같은 폴더입니다.
 - 지금 원고에 없는 실험의 코드(뉴런 개수 격자, urgency 뉴런, 4B·E4B 지시 뉴런, 초기 AM 편집, AgentDojo slack 확장)는 [`paper-code-20261211`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261211)에 있습니다.
