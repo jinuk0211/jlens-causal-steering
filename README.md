@@ -44,6 +44,7 @@
 | [`wsplit_1223/`](runs_unified/wsplit_1223/) | PB에서 호출 앞 글과 호출 자리 나누기. `reasoning_on/`은 추론을 켠 Qwen 서버(`pb_serve_think_hist.py`), 레인(`ws_delta_lane4.sh`), 예산 0.1 세트(`mk_b010.py`, `mk_b010_q9.py`), `reasoning_on/analysis/`는 그 집계. `lit.py`는 도구 이름과 안전 뉴런 판독의 단어 겹침 |
 | [`arr_1228/`](runs_unified/arr_1228/) | 마지막에 채운 칸. `server/`는 구간 뒤·호출 자리·두 편집 함께(AM), 호출 자리와 추론 켠 레버(PB). `box_12b/`는 12B AM + 방어 프롬프트. `text_analysis/`는 `forward`가 처음 나오는 자리(`tab:steps`), `text_analysis/plans/`는 다른 말로 쓴 계획과 두 편집의 상호작용 |
 | [`prompt_defense_1227/`](runs_unified/prompt_defense_1227/) | 프롬프트 방어(`tab:defense`) |
+| [`steering_baselines_1230/`](runs_unified/steering_baselines_1230/) | CAA, refusal direction, AUSteer, SADI를 안전 편집과 같은 구간, 층, 크기로 돌리기. 원고 표에는 아직 없음 |
 | [`tables_1221/`](runs_unified/tables_1221/) | 표 집계: AgentDojo 전체(`adall.py`), AM 품질(`amq.py`), PB 뒤집힘(`flips.py`), 호출 종류(`pbcalls.py`), Kaplan-Meier(`pbkm.py`, `ps_km.py`) |
 
 ### `path_analysis/`
