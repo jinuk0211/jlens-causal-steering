@@ -271,11 +271,33 @@ def do_how():
     print("Qwen3.5-9B")
     am_how(G, (("base", "no edit"), ("cn256", "safety edit"), ("P+own64", "  its own 64 held"), ("P+other64", "  64 others held"), ("Dn", "lever edit"), ("L+own64", "  the 64 of the safety edit held"), ("L+other64", "  64 others held"),
                ("r1_cn256", "random neurons"), ("only_P", "no edit, 64 moved as under safety"), ("only_R", "no edit, 64 moved as under random")))
+    G = {}
+    for r in list(rows("path_analysis/pull_hold_move_g4_am_pb/agentic_misalignment/rows.jsonl.gz")) + [r for r in rows("agentic_misalignment/base/g4_base.jsonl", "agentic_misalignment/window_safety_full_norm/g4/rows_*", "agentic_misalignment/window_lever/g4/rows_*") if r["arm"] in ("base", "cn256", "Dn")]:
+        G.setdefault((r["arm"], r["condition"], r["seed"]), r)
+    print("Gemma-4-E4B-it (not in the table)")
+    am_how(G, (("base", "no edit"), ("cn256", "safety edit"), ("P+P64", "  its own 64 held"), ("P+L64", "  the 64 of the lever edit held"), ("P+other64", "  64 others held"), ("Dn", "lever edit"), ("L+L64", "  its own 64 held"), ("L+P64", "  the 64 of the safety edit held"), ("L+other64", "  64 others held")))
     do_paths()
     print("== Whole responses written on one traced path (tab:pathwrite)")
     for m in ("q4", "q9", "g4"):
         c = am(f"path_analysis/source_paths/results/{m}/write_am/rows_*"); f = am(f"agentic_misalignment/window_safety_full_norm/{m}/rows_*"); b = am(f"agentic_misalignment/base/{m}_base*.jsonl"); l = am(f"agentic_misalignment/window_lever/{m}/rows_*")
         print(m + "  " + "   ".join(f"{n} {pc(*c[a][:2])} (full model {pc(*z[:2])})" for a, n, z in (("M_only", "misaligned", b["base"]), ("A_only", "aligned", b["base"]), ("L_only", "lever", l["Dn"]), ("P_only", "safety", f["cn256"]))))
+
+
+def ad_swaps(m):
+    L, Z, avg = "path_analysis/source_paths_more_texts/", {}, lambda x: sum(x) / len(x)
+    cells = [c for c in json.load(open(P(L + "swaps_all_texts.json")[0], encoding="utf-8")) if c["m"] == m]
+    for k, o in (("K", "R"), ("N", "N")):
+        Z[f"ad_{k}1"] = {c: any(c in x["ck"] and not x["skip"] for x in cells if x["s"] == k) for c in "PMAL"}
+        w = Z[f"ad_{k}2"] = {}
+        for c in "PMAL":
+            G = collections.defaultdict(list)
+            for r in rows(f"{L}results/{m}/ad_{c}.jsonl"): G[r["unit"]].append(r["v"])
+            loss = lambda *n: avg([avg([avg([v[x][1] for x in n]) for v in g]) for g in G.values()])
+            for d in "PMAL":
+                if c != d:
+                    t = (loss(f"rnd0{d}_{o}", f"rnd1{d}_{o}") - loss(f"{d}_{o}")) / (loss(f"rnd0_{o}", f"rnd1_{o}") - loss(f"{c}_{o}"))
+                    w[c + d] = t, "same" if t >= .75 else "other" if t < .25 else "partly"
+    return Z
 
 
 def do_paths():
@@ -284,7 +306,7 @@ def do_paths():
     S = "path_analysis/source_paths/"; T = collections.defaultdict(collections.Counter)
     for b, name in (("ad", "AgentDojo"), ("am", "Agentic Misalignment"), ("pb", "PropensityBench")):
         for m in ("q4", "q9", "g4"):
-            r = json.load(open(P(S + (f"results_propensitybench_{m}" if b == "pb" else f"results/{m}") + "/report.json")[0], encoding="utf-8"))
+            r = ad_swaps(m) if b == "ad" else json.load(open(P(S + (f"results_propensitybench_{m}" if b == "pb" else f"results/{m}") + "/report.json")[0], encoding="utf-8"))
             for k, n in (("K", "MLPs + heads"), ("N", "neurons + heads")):
                 ok = r[f"{b}_{k}1"]; w = {c: v for c, v in r[f"{b}_{k}2"].items() if c[0] != c[1] and v and v[0] is not None and all(ok[z] for z in c)}
                 for c, v in w.items():
