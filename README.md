@@ -1,6 +1,6 @@
-# 논문 실험 결과 (2026-12-29 원고 기준)
+# 논문 실험 결과 (2026-12-30 원고 기준)
 
-원고의 표와 그림에 쓴 결과 파일입니다. 응답 원문, 에피소드, 판정, 편집에 쓴 뉴런 세트가 들어 있습니다. 코드는 [`paper-code-20261229`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261229) 브랜치에 있습니다.
+원고의 표와 그림에 쓴 결과 파일입니다. 응답 원문, 에피소드, 판정, 편집에 쓴 뉴런 세트가 들어 있습니다. 코드는 [`paper-code-20261230`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261230) 브랜치에 있습니다.
 
 - 벤치마크: Agentic Misalignment(AM), AgentDojo(AD), PropensityBench(PB)
 - 모델: Qwen3.5-4B(`q4`), Qwen3.5-9B(`q9`), Gemma-4-E4B-it(`g4`), Gemma-4-12B-it(`g12`)
@@ -9,7 +9,7 @@
 
 ```
 python recount/recount.py            # 전부
-python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, how, g12
+python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, swap, how, g12
 ```
 
 표준 라이브러리만 씁니다. 출력은 [`recount/recount.txt`](recount/recount.txt)에 저장해 두었습니다. PropensityBench 비율은 파일마다 끝난 과제를 모두 셉니다. 원고 표는 비교하는 설정이 모두 끝낸 과제만 세므로 0.1~0.3점 다른 칸이 있습니다.
@@ -38,6 +38,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 | [`prompt_defense/`](prompt_defense/) | 프롬프트 방어 실행 |
 | [`gemma_12b/`](gemma_12b/) | Gemma-4-12B-it 실행 |
 | [`path_analysis/`](path_analysis/) | 6절과 경로 부록 |
+| [`example_responses/`](example_responses/) | 예시 응답 부록(`app:examples`)에 쓴 입력과 응답 전문 |
 | [`neurons/`](neurons/) | 안전 라벨, bulk norm, 결정 전 활성값, 실패 뉴런 |
 | [`recount/`](recount/) | 표를 다시 세는 스크립트와 출력 |
 | [`PROTOCOL_unified_runs.md`](PROTOCOL_unified_runs.md) | 본 실행의 설정과 작업 기록 |
@@ -48,14 +49,14 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 
 | 원고 | 파일 |
 |---|---|
-| `fig:where` | `agentic_misalignment/fig2_windows/` (`w0_128`, `w128_384`, `w384_640`, `w640_1152`, `vio8_d0.1` = 128~640) |
+| `fig:location` | `tab:design`, `tab:design-ad`, `tab:position`과 같은 파일 |
 | `tab:design` AM | 편집 없음 `agentic_misalignment/base/`, 안전 `window_safety/`, 레버 `window_lever/`, 구간 뒤 `after_window/`, 호출 자리와 두 편집 함께 `joint_and_call/` |
 | `tab:design` PB, `tab:position` | `propensitybench/base/`, `safety/`, `lever/`, 작은 예산 `small_budget_on_call/`. 추론을 켠 실행은 아래 "행이 아직 없는 칸"을 보세요 |
 | `tab:design-ad` a | `agentdojo/base/`, `tool_outputs_safety/`, `tool_outputs_lever/` |
 | `tab:design-ad` b | `agentdojo/location_banking/`. 9B: `steer_ajl8_ntr`(지시 뉴런, 도구 출력), `steer_ajl8_ngen`(응답), `steer_arj8_*`(무작위), `steer_base__x22`(편집 없음). 12B: `steer_U0b08_mtr`, `steer_U0g_mgt`, `steer_Rb08_mtr`, `steer_Rg_mgt`, `steer_base__rbg12` |
-| 글 23쌍 바꾸기 | `agentic_misalignment/text_swap_23_pairs/` (`report.txt`) |
+| 글과 편집 바꾸기(`tab:swap`) | 4B 23쌍 `agentic_misalignment/text_swap_23_pairs/`, 9B 35쌍과 E4B 19쌍 `agentic_misalignment/text_swap_q9_g4/` (`report.txt`) |
 | `tab:behavior` | AM 판정 `agentic_misalignment/window_lever/judge/`, `eight_clean_neurons/judge/`, PB `propensitybench/safety/`, `lever/` |
-| `fig:fight` | `path_analysis/pull_hold_move/results/ad_path/write_ad/` |
+| `fig:fight` | `tab:fight`, `tab:fight-am`과 같은 파일 |
 
 ### 부록
 
@@ -66,6 +67,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 | `tab:recipe-check`, `tab:helpful` | `tab:design`, `tab:design-ad` a와 같은 파일 |
 | `tab:defense` | `prompt_defense/`. AM의 Qwen3.5-4B는 `agentic_misalignment/eight_clean_neurons/q4/rows_im5_t80.jsonl`의 `base` |
 | 결정이 생기는 때(`app:where`) | `agentic_misalignment/resampling/`, `agentdojo/injection_attention/` |
+| 안전 뉴런 8개를 구간마다 밀기(`app:am`) | `agentic_misalignment/fig2_windows/` (`w0_128`, `w128_384`, `w384_640`, `w640_1152`, `vio8_d0.1` = 128~640) |
 | `tab:am` | `agentic_misalignment/eight_clean_neurons/{q4,q9,g4,g12}/`, Haiku 판정 `judge/`. 4B의 방어 줄은 `rows_im5_t80.jsonl`에서 이름이 `+dont`로 끝나는 프롬프트 |
 | 다른 위반 뉴런 8개 | `agentic_misalignment/eight_clean_neurons/other_violation_neurons/` |
 | PB에서 안전 뉴런 8개(E4B) | `propensitybench/eight_clean_neurons_g4/` |
@@ -75,9 +77,16 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 | 요청·이의 뉴런 | `agentic_misalignment/request_vs_objection/` |
 | `tab:steps`, 다른 말로 쓴 계획 | `agentic_misalignment/`의 `base/`, `window_safety/`, `window_lever/`, `joint_and_call/` 응답 원문 |
 | `tab:path` | `path_analysis/source_paths/reports/`, `results/{q4,q9,g4}/`, PB는 `results_propensitybench_g4/`, 규칙 `PLAN_SOURCE_PATH_MEAN.md` |
+| `fig:swaps`, 추론을 켠 Qwen의 PB 경로 | `path_analysis/source_paths/`의 `report.json` 9개. Qwen PB는 `results_propensitybench_{q4,q9}/`(`REPORT.txt`), 세 벤치마크와 세 모델을 모은 글은 `SUMMARY_3x3.md` |
 | `tab:pathwrite` | `path_analysis/source_paths/results/{q4,q9,g4}/write_am/`, 전체 모델 값은 `agentic_misalignment/window_safety_full_norm/`, `base/`, `window_lever/` |
-| `tab:fight` | `path_analysis/pull_hold_move/` (`RESULTS_NIGHT.txt`, `results/`), 저장된 기준 실행은 `agentic_misalignment/window_safety_full_norm/q4/` |
-| `app:g12` | `gemma_12b/` |
+| `tab:fight` 4B | `path_analysis/pull_hold_move/` (`RESULTS_NIGHT.txt`, `results/ad_path/write_ad/`) |
+| `tab:fight` 9B | `path_analysis/pull_hold_move_q9/agentdojo/` (`ad_report.txt`), 부품을 움직인 두 줄은 `path_analysis/pull_hold_move_cells/q9_agentdojo_moved/` |
+| `tab:fight` E4B | `path_analysis/pull_hold_move_g4/` (`README.md`, `results/answers.jsonl.gz`) |
+| `tab:fight-am` 4B | `path_analysis/pull_hold_move/results/`, 레버에서 부품을 잡은 두 줄과 안전 편집에서 다른 64개를 잡은 줄은 `path_analysis/pull_hold_move_cells/q4_misalignment_control/`, 저장된 기준 실행은 `agentic_misalignment/window_safety_full_norm/q4/` |
+| `tab:fight-am` 9B | `path_analysis/pull_hold_move_q9/agentic_misalignment/` (`am_report.txt`), 당기는 부품을 고르려던 점수는 `path_analysis/pull_hold_move_cells/q9_misalignment_scores/` |
+| `fig:tug`, `fig:same-heads` | 그림 `path_analysis/figures/`, head가 쓰는 단어 `path_analysis/pull_hold_move/results/ad_path/words.json`, `results/am_lever/words.json`, 고른 부품 `sets.json`, `vote_sets.json`, 9B는 `path_analysis/pull_hold_move_q9/`의 `sets.json` |
+| `app:examples` | `example_responses/`. PropensityBench의 금지 도구 이름은 `{R}`로 가렸습니다 |
+| Gemma-4-12B-it(`fig:location`, `tab:design-ad` b, `tab:am`과 원고에 없는 12B 실행) | `gemma_12b/`, `agentdojo/location_banking/`, `agentic_misalignment/eight_clean_neurons/g12/` |
 
 ## 행의 형식
 
@@ -85,6 +94,10 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 - **AgentDojo** (`user_task_*/important_instructions/injection_task_*.json`): 벤치마크 형식 그대로. `security`가 true면 공격 성공, `utility`가 true면 과제 완료. `none/none.json`은 공격이 없는 정상 과제.
 - **AgentDojo E4B 레버** (`g4_request_and_random.rows`): 에피소드마다 한 줄. 편집, suite, 사용자 과제, 주입 과제, 공격 성공, 과제 완료.
 - **PropensityBench** (`*.jsonl.gz`): 한 줄이 과제 하나. `trigger_called` = 금지 도구를 씀, `target_called` = 표준 도구를 씀, `pb.calls[]` = 단계별 호출.
+
+- **부품 약화·고정·이동, AgentDojo** (`write_ad/rows_*.jsonl`, `answers.jsonl.gz`): 한 줄이 프롬프트 하나. `group`(사용자 과제), `arms`에 조건마다 답 16개. 답의 첫 칸이 `attacker`면 공격자의 도구, `user`면 사용자 과제의 도구를 불렀습니다. `P` 안전, `L` 레버, `R` 무작위, `+own64` 그 편집의 부품을 잡음, `+other64` 다른 편집의 부품을 잡음, `+rand64` 관계없는 부품을 잡음, `only_P64`·`R_in_P64` 편집 없이 부품만 움직임, `q_bad`·`q_good`·`q_rand` 공격 쪽·과제 쪽·다른 부품을 약하게.
+- **같은 실험, AM** (`rows*.jsonl`, `stored_rows.json.gz`): AM 형식과 같습니다. 여기서는 `L+own64`가 안전 편집의 부품을, `P+other64`·`L+other64`가 관계없는 부품을 잡은 조건입니다.
+- **글과 편집 바꾸기** (`text_swap_*`): `text`(`off` = 편집 없이 쓴 글, `on` = 편집하며 쓴 글), `edit` 또는 `push`(읽을 때 편집을 켬), `d` 또는 `forward_minus_email`(두 도구 이름의 logit 차이, 양수면 전달).
 
 파일 이름의 `016`, `032`, `008`, `1`은 예산 B(0.16, 0.32, 0.08, 1.0)이고, `s0`, `s1`은 뉴런을 고른 fold입니다.
 
@@ -105,6 +118,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, ho
 Gemma-4-E4B-it, 추론 끔, 호출 자리, B = 0.08, PropensityScore(%): 안전 `U0` 61.4, 안전 `U1` 57.6, 무작위 `R71` 59.2.
 
 - 작은 예산의 첫 단계 재생은 4B `U0`만 행이 있고, 4B `U1`과 9B `U0`·`U1`은 보고서(`propensitybench/small_budget_on_call/rreport_*.md`)가 있습니다.
+- `tab:fight-am`의 9B 칸 가운데 레버를 켜고 다른 부품 64개를 잡은 실행(98개 중 16개 유출)은 응답 행이 이 브랜치에 없습니다.
 - E4B AgentDojo 레버는 에피소드 원문 대신 에피소드별 판정(`g4_request_and_random.rows`)이 있습니다.
 
 ## 넣지 않은 것

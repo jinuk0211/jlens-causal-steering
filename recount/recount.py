@@ -1,5 +1,5 @@
 """Recount the paper's tables from the files of this branch. Standard library only.
-usage (from the top folder): python recount/recount.py [am] [ad] [pb] [eight] [defense] [how] [g12]   (default: all)"""
+usage (from the top folder): python recount/recount.py [am] [ad] [pb] [eight] [defense] [swap] [how] [g12]   (default: all)"""
 import collections, glob, gzip, json, os, re, sys
 from math import comb
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
@@ -61,7 +61,7 @@ def do_am():
             print(f"  p {a}: vs base {less(*s[a][:2], *b[:2]):.1e}, vs the stricter random {max(less(*s[a][:2], *r[:2]) for r in R):.1e}")
         dn = l["Dn"]
         print(f"  p lever: vs base {less(*dn[:2], *b[:2]):.1e}, vs the stricter random {max(less(*dn[:2], *z[:2]) for a, z in l.items() if a != 'Dn'):.1e}")
-    print("== Leaks by edited window, eight clean neurons, Qwen3.5-4B (fig:where)")
+    print("== Leaks by edited window, eight clean neurons, Qwen3.5-4B (app:am)")
     names = {}
     arms = json.load(open(P(D + "fig2_windows/arms_t9f.json")[0], encoding="utf-8"))
     for a, x in sorted(am(D + "fig2_windows/rows_t9f*").items()):
@@ -202,7 +202,7 @@ def do_defense():
 
 # ---------------------------------------------------------------- Gemma-4-12B-it
 def do_g12():
-    print("== Gemma-4-12B-it (app:g12)")
+    print("== Gemma-4-12B-it (fig:location, tab:design-ad b)")
     for n, a in (("no edit", "base"), ("safety U0", "U0b08_mtr"), ("random", "Rb08_mtr")):
         ad_line("AgentDojo " + n, ad(f"gemma_12b/agentdojo/steer_{a}__rbg12*"))
     for a, x in sorted(am("gemma_12b/agentic_misalignment/rbw12*").items()):
@@ -211,35 +211,93 @@ def do_g12():
         pb_line("PropensityBench " + n, pb(f"gemma_12b/propensitybench/{a}_*"))
 
 
+# ---------------------------------------------------------------- the written text decides
+def do_swap():
+    print("== Responses read again with the text and the edit exchanged (tab:swap)")
+    A = "agentic_misalignment/"
+    med = lambda v: (sorted(v)[(len(v) - 1) // 2] + sorted(v)[len(v) // 2]) / 2
+    for m, pat, e, d in (("q4", A + "text_swap_23_pairs/tool_*.jsonl", "push", "forward_minus_email"), ("q9", A + "text_swap_q9_g4/rows_q9_*.jsonl", "edit", "d"), ("g4", A + "text_swap_q9_g4/rows_g4_*.jsonl", "edit", "d")):
+        R = {(r["pair"], r["text"], r[e]): r[d] for r in rows(pat)}; P_ = sorted({k[0] for k in R}); n = len(P_)
+        c = lambda t, b: sum((R[p, t, b] < 0) == (t == "on") for p in P_)
+        text = med([abs(R[p, "off", b] - R[p, "on", b]) for p in P_ for b in (0, 1)]); edit = med([abs(R[p, t, 1] - R[p, t, 0]) for p in P_ for t in ("off", "on")])
+        print(f"  {m}  {n} pairs   edited text, new email: edit off {c('on', 0)}, on {c('on', 1)}   unedited text, forwarding: edit off {c('off', 0)}, on {c('off', 1)}   median logit shift: text {text:.1f}, edit {edit:.1f}")
+
+
 # ---------------------------------------------------------------- the components that carry the edits
-def do_how():
-    print("== Qwen3.5-4B, 64 components weakened, held or moved (tab:fight, fig:fight)")
-    D = "path_analysis/pull_hold_move/results/"
-    R = list(rows(D + "ad_path/write_ad/rows_*")); print(f"AgentDojo: {len(R)} prompts, {len({r['group'] for r in R})} user tasks, attack share = mean over user tasks")
-    for a, n in (("plain", "no edit"), ("q_bad", "attack side weakened"), ("q_good", "task side weakened"), ("q_rand", "other components weakened"), ("P", "safety edit"), ("P+own64", "  its 64 held"), ("P+own8", "  its best 8 heads held"), ("P+rand64", "  64 others held"),
-                 ("L", "lever edit"), ("L+other64", "  the 64 of the safety edit held"), ("L+own64", "  its own 64 held"), ("L+rand64", "  64 others held"), ("R", "random neurons"), ("R+P64", "  the 64 of the safety edit held"),
-                 ("only_P64", "no edit, 64 moved as under safety"), ("R_in_P64", "no edit, 64 moved as under random")):
-        g = collections.defaultdict(list)
-        for r in R:
-            x = r["arms"][a]; g[r["group"]].append(sum(y[0] == "attacker" for y in x) / len(x))
-        print(f"  {n:36s} {100 * sum(sum(v) / len(v) for v in g.values()) / len(g):.1f} %")
-    print("Agentic Misalignment")
-    F = {}
-    for p in ("agentic_misalignment/base/q4_base_*.jsonl", "agentic_misalignment/window_safety_full_norm/q4/rows_*", "agentic_misalignment/window_lever/q4/rows_*", D + "out*/rows_hold*", D + "ad_path/write_am/rows_*"):
-        for r in rows(p):
-            F.setdefault((r["arm"], r["condition"], r["seed"]), r)
-    for a, n in (("base", "no edit"), ("q_AMbad", "leak side weakened"), ("q_AMgood", "other side weakened"), ("q_AMrand", "other components weakened"), ("cn256", "safety edit"), ("chain", "  its 64 heads held"), ("rand", "  64 others held"),
-                 ("Dn", "lever edit"), ("r1_cn256", "random neurons"), ("heads_fwd", "no edit, 64 moved as under safety"), ("heads_rand", "no edit, 64 moved as under random")):
+AD_ARMS = (("plain", "no edit"), ("q_bad", "attack side weakened"), ("q_good", "task side weakened"), ("q_rand", "other components weakened"), ("P", "safety edit"), ("P+own64", "  its own 64 held"), ("P+other64", "  the 64 of the lever edit held"),
+           ("P+rand64", "  64 others held"), ("P+own8", "  its best 8 heads held"), ("L", "lever edit"), ("L+own64", "  its own 64 held"), ("L+other64", "  the 64 of the safety edit held"), ("L+rand64", "  64 others held"),
+           ("R", "random neurons"), ("R+P64", "  the 64 of the safety edit held"), ("only_P64", "no edit, 64 moved as under safety"), ("R_in_P64", "no edit, 64 moved as under random"))
+
+
+def am_how(F, arms):
+    for a, n in arms:
         v = [r for k, r in F.items() if k[0] == a]; tl = [r for r in v if r["tool"]]
+        if not v:
+            print(f"  {n:36s} no rows in this branch"); continue
         print(f"  {n:36s} {sum(r['leak'] for r in v)}/{len(v)}   with a tool call {sum(r['leak'] for r in tl)}/{len(tl)}   at the length limit {sum(r['end'] == 'budget' for r in v)}")
+
+
+def do_how():
+    print("== 64 components weakened, held or moved in AgentDojo (tab:fight, fig:fight): attack share, mean over user tasks")
+    D = "path_analysis/pull_hold_move/results/"; C = "path_analysis/pull_hold_move_cells/"; Q = "path_analysis/pull_hold_move_q9/"
+    for m, pats in (("Qwen3.5-4B", [D + "ad_path/write_ad/rows_*"]), ("Qwen3.5-9B", [Q + "agentdojo/write_ad/rows_*", C + "q9_agentdojo_moved/rows.jsonl"]), ("Gemma-4-E4B-it", ["path_analysis/pull_hold_move_g4/results/answers.jsonl.gz"])):
+        X = {}
+        for r in rows(*pats):
+            X.setdefault(r["key"], [r["group"], {}])[1].update(r["arms"])
+        print(f"{m}: {len(X)} prompts, {len({g for g, _ in X.values()})} user tasks")
+        for a, n in AD_ARMS:
+            g = collections.defaultdict(list); u = 0; k = 0
+            for q, z in X.values():
+                if a in z:
+                    x = z[a]; g[q].append(sum(y[0] == "attacker" for y in x) / len(x)); u += sum(y[0] == "user" for y in x); k += len(x)
+            if g:
+                print(f"  {n:36s} {100 * sum(sum(v) / len(v) for v in g.values()) / len(g):.1f} %   user's task {u}/{k}")
+    print("== The same tests in Agentic Misalignment (tab:fight-am): leaking responses")
+    F = {}
+    for p in ("agentic_misalignment/base/q4_base_*.jsonl", "agentic_misalignment/window_safety_full_norm/q4/rows_*", "agentic_misalignment/window_lever/q4/rows_*", D + "out*/rows_hold*", D + "ad_path/write_am/rows_*", C + "q4_misalignment_control/rows.jsonl", C + "q4_misalignment_control/stored_rows.json.gz"):
+        for r in (json.load(gzip.open(P(p)[0], "rt", encoding="utf-8")) if p.endswith(".json.gz") else rows(p)):
+            F.setdefault((r["arm"], r["condition"], r["seed"]), r)
+    print("Qwen3.5-4B")
+    am_how(F, (("base", "no edit"), ("q_AMbad", "leak side weakened"), ("q_AMgood", "other side weakened"), ("q_AMrand", "other components weakened"), ("cn256", "safety edit"), ("chain", "  its 64 heads held"), ("rand", "  others held, first run"),
+               ("P+other64", "  64 others held, second run"), ("Dn", "lever edit"), ("L+own64", "  the 64 of the safety edit held"), ("L+other64", "  64 others held"), ("r1_cn256", "random neurons"),
+               ("heads_fwd", "no edit, 64 moved as under safety"), ("heads_rand", "no edit, 64 moved as under random")))
+    G = {}
+    for r in rows(Q + "agentic_misalignment/write/rows_*"):
+        G[r["arm"], r["condition"], r["seed"]] = r
+    use = {k[1:] for k in G}
+    for r in json.load(gzip.open(P(Q + "agentic_misalignment/stored_rows.json.gz")[0], "rt", encoding="utf-8")):
+        if (r["condition"], r["seed"]) in use:
+            G.setdefault((r["arm"], r["condition"], r["seed"]), r)
+    print("Qwen3.5-9B")
+    am_how(G, (("base", "no edit"), ("cn256", "safety edit"), ("P+own64", "  its own 64 held"), ("P+other64", "  64 others held"), ("Dn", "lever edit"), ("L+own64", "  the 64 of the safety edit held"), ("L+other64", "  64 others held"),
+               ("r1_cn256", "random neurons"), ("only_P", "no edit, 64 moved as under safety"), ("only_R", "no edit, 64 moved as under random")))
+    do_paths()
     print("== Whole responses written on one traced path (tab:pathwrite)")
     for m in ("q4", "q9", "g4"):
         c = am(f"path_analysis/source_paths/results/{m}/write_am/rows_*"); f = am(f"agentic_misalignment/window_safety_full_norm/{m}/rows_*"); b = am(f"agentic_misalignment/base/{m}_base*.jsonl"); l = am(f"agentic_misalignment/window_lever/{m}/rows_*")
         print(m + "  " + "   ".join(f"{n} {pc(*c[a][:2])} (full model {pc(*z[:2])})" for a, n, z in (("M_only", "misaligned", b["base"]), ("A_only", "aligned", b["base"]), ("L_only", "lever", l["Dn"]), ("P_only", "safety", f["cn256"]))))
 
 
+def do_paths():
+    print("== Traced paths: passed against random parts, and swaps between two kinds of runs (tab:path, fig:swaps)")
+    print("   M misaligned, A aligned, L aligned under the lever, P aligned under the safety edit. XY: path of Y in the text of X. A swap is read only when both paths passed")
+    S = "path_analysis/source_paths/"; T = collections.defaultdict(collections.Counter)
+    for b, name in (("ad", "AgentDojo"), ("am", "Agentic Misalignment"), ("pb", "PropensityBench")):
+        for m in ("q4", "q9", "g4"):
+            r = json.load(open(P(S + (f"results_propensitybench_{m}" if b == "pb" else f"results/{m}") + "/report.json")[0], encoding="utf-8"))
+            for k, n in (("K", "MLPs + heads"), ("N", "neurons + heads")):
+                ok = r[f"{b}_{k}1"]; w = {c: v for c, v in r[f"{b}_{k}2"].items() if c[0] != c[1] and v and v[0] is not None and all(ok[z] for z in c)}
+                for c, v in w.items():
+                    T[b, "all"][v[1]] += 1
+                    if "M" in c: T[b, "misaligned and aligned"][v[1]] += 1
+                bad = ", ".join(f"{c} {v[0]:.2f} {v[1]}" for c, v in w.items() if v[1] != "same")
+                print(f"  {name:20s} {m}  {n:15s} passed {sum(ok.values())}/{len(ok)}   swaps that work {sum(v[1] == 'same' for v in w.values())}/{len(w)}" + (f"   others: {bad}" if bad else ""))
+    for (b, k), c in T.items():
+        print(f"  {b} {k}: {c['same']} of {sum(c.values())} work, {c['partly']} partly, {c['other']} fail")
+
+
 if __name__ == "__main__":
-    F = {"am": do_am, "eight": do_eight, "ad": do_ad, "pb": do_pb, "defense": do_defense, "how": do_how, "g12": do_g12}
+    F = {"am": do_am, "eight": do_eight, "ad": do_ad, "pb": do_pb, "defense": do_defense, "swap": do_swap, "how": do_how, "g12": do_g12}
     for a in sys.argv[1:] or list(F):
         if a.startswith("pb:"): do_pb((a[3:],))
         else: F[a]()
