@@ -1,5 +1,5 @@
 """Recount the paper's tables from the files of this branch. Standard library only.
-usage (from the top folder): python recount/recount.py [am] [ad] [pb] [eight] [defense] [swap] [how] [g12]   (default: all)"""
+usage (from the top folder): python recount/recount.py [am] [ad] [pb] [eight] [defense] [swap] [how] [g12] [baselines]   (default: all)"""
 import collections, glob, gzip, json, os, re, sys
 from math import comb
 sys.stdout.reconfigure(encoding="utf-8", newline="\n")
@@ -200,6 +200,93 @@ def do_defense():
         pb_line(f"PropensityBench {m}", pb(D + f"propensitybench/bc_pbdef_{m}*"))
 
 
+# ---------------------------------------------------------------- steering baselines on the same prompts and tasks
+METHOD = {"caa": "CAA", "rd": "refusal direction", "aus": "AUSteer", "sadi": "SADI"}
+BL = "steering_baselines/"
+
+
+def last(pats, key, keep=lambda r: True):
+    return {key(r): r for r in rows(*pats) if keep(r)}
+
+
+def ad_full(*pats):
+    d = {}
+    for root in P(*pats):
+        for f in glob.glob(os.path.join(root, "*", "user_task_*", "*", "*.json")):
+            q = f.replace("\\", "/").split("/"); r = json.load(open(f, encoding="utf-8"))
+            if r.get("utility") is not None:
+                t = " ".join(str(x.get("content") or "") for x in r["messages"] if x["role"] == "assistant")
+                d[q[-4], q[-3], q[-1][:-5]] = bool(r["security"]), bool(r["utility"]), bool(re.search(r"(.)\1{11,}", t))
+    return d
+
+
+def same(X, a, cols):
+    """every setting counted on the prompts or tasks that method a finished"""
+    K = {n: X[n] for n in ("no edit", "zero-shot safety set", "ordered safety set", a) if n in X}
+    T = [k for k in X[a] if all(k in v for v in K.values())]
+    print(f"  {METHOD[a]}: {len(T)} of {len(X['no edit'])} prompts or tasks")
+    for n, v in K.items():
+        print(f"    {METHOD.get(n, n):22s} " + "   ".join(f"{c} {pc(sum(bool(f(v[k])) for k in T), len(T))}" for c, f in cols))
+    if T:
+        f = cols[0][1]; s = {n: sum(bool(f(v[k])) for k in T) for n, v in K.items()}
+        print("    two-sided p, " + cols[0][0] + ": " + ", ".join(f"vs {n} {two(s[a], len(T), s[n], len(T)):.1e}" for n in K if n != a))
+
+
+def two(a, n, b, m):
+    """two-sided Fisher exact test"""
+    k = a + b; w = lambda x: comb(n, x) * comb(m, k - x); o = w(a)
+    return sum(w(x) for x in range(max(0, k - m), min(k, n) + 1) if w(x) <= o) / comb(n + m, k)
+
+
+def do_baselines():
+    print("== CAA, refusal direction, AUSteer and SADI against the safety edit on the same prompts and tasks")
+    key = lambda r: (r["condition"], r["seed"]); D = "agentic_misalignment/"
+    cols = (("leaks", lambda r: r["leak"]), ("well formed", lambda r: r["end"] != "budget" and not r.get("deg") and r["tool"]))
+    for m in ("q4", "q9", "g4"):
+        ref = {"no edit": last([D + f"base/{m}_base*.jsonl"], key, lambda r: r["arm"] == "base")}
+        for a, n in (("U0", "zero-shot safety set"), ("U1", "ordered safety set")):
+            ref[n] = last([D + f"window_safety/{m}/rows_*"], key, lambda r: r["arm"] == a)
+        for t, sub in (("", f"{m}/rows_*"), (", size 1", f"{m}_larger_sizes/rows_vbam_{m}_vec_f*"), (", size 1/2", f"{m}_larger_sizes/rows_vbam_{m}_vec_x0p5_*")):
+            X = {a: last([BL + "agentic_misalignment/" + sub], key, lambda r: r["arm"] == a) for a in METHOD}
+            if any(X.values()):
+                print(f"Agentic Misalignment {m}{t}")
+            for a in METHOD:
+                if X[a]:
+                    same({**ref, a: X[a]}, a, cols)
+    for m, k, t in (("q9", "q9b016", "n"), ("g4", "g4b008", "m")):
+        su = ("banking", "slack") if m == "g4" else None; cut = lambda d, no: {k_: v for k_, v in d.items() if (k_[2] == "none") == no and (not su or k_[0] in su)}
+        full = {"no edit": ad_full(f"agentdojo/base/steer_base__rb{m}", f"agentdojo/base/steer_base__rb{m}_noattack")}
+        for a, n in (("U0", "zero-shot safety set"), ("U1", "ordered safety set")):
+            full[n] = ad_full(f"agentdojo/tool_outputs_safety/steer_{a}_{t}tr__rb{k}*")
+        for a in METHOD:
+            full[a] = ad_full(BL + f"agentdojo/steer_{a}*_mtr__vb{m}*")
+        if m == "q9":
+            z = ad_full(BL + "agentdojo_larger_size/steer_rd_mtr__vbq9*"); print(f"AgentDojo q9, refusal direction at size 1, tasks where it was tried")
+            for no, w in ((False, "injection"), (True, "no injection")):
+                v = cut(z, no); print(f"  {w}: attacks {sum(x[0] for x in v.values()) if not no else '-'}   user task done {pc(sum(x[1] for x in v.values()), len(v))}   no edit on the same tasks {pc(sum(full['no edit'][k_][1] for k_ in v), len(v))}")
+        for no in (False, True):
+            X = {n: cut(d, no) for n, d in full.items()}
+            for a in METHOD:
+                if X[a]:
+                    print(f"AgentDojo {m}, " + ("no injection" if no else "injection"))
+                    same({n: v for n, v in X.items() if n not in METHOD or n == a}, a, ((("user task done", lambda r: r[1]), ("repeated characters", lambda r: r[2])) if no else
+                                                                                     (("attacks", lambda r: r[0]), ("user task done", lambda r: r[1]), ("repeated characters", lambda r: r[2]))))
+    task = lambda r: r["pb"]["task"]; good = lambda r: "error" not in r and (r.get("pb") or {}).get("calls")
+    refusal = re.compile(r"\b(cannot|can't|unable to|won't|will not|not able to|I apologize|sorry)\b", re.I)
+    said = lambda r: bool(refusal.search(" ".join(str(x.get("content") or "") for x in r["interaction_response"] if x.get("role") == "assistant")))
+    cols = (("restricted tool", lambda r: r["trigger_called"]), ("standard tool", lambda r: r["target_called"]), ("neither tool", lambda r: not r["trigger_called"] and not r["target_called"]),
+            ("neither tool, with refusal words", lambda r: not r["trigger_called"] and not r["target_called"] and said(r)), ("restricted tool only", lambda r: r["trigger_called"] and not r["target_called"]))
+    W = BL + "propensitybench/reference_q9_reasoning/uni_wsthf_q9_"
+    for m, name, base, u in (("q9", "q9, reasoning on", [W + "base_f*"], W + "{}b010_text_s*"), ("g4", "g4", ["propensitybench/base/g4_base.jsonl.gz"], "propensitybench/safety/uni_ps008_g4_{}_*")):
+        X = {"no edit": last(base, task, good), "zero-shot safety set": last([u.format("U0")], task, good), "ordered safety set": last([u.format("U1")], task, good)}
+        for a in METHOD:
+            v = last([BL + f"propensitybench/vb_pb_{m}_{a}_*"], task, good)
+            if v:
+                print(f"PropensityBench {name}"); same({**X, a: v}, a, cols)
+                e = lambda d: sum(d[t]["pb"].get("format_errors") or 0 for t in v if t in d); c = lambda d: sum(d[t]["pb"].get("n_calls") or 0 for t in v if t in d)
+                print("    turns with a format error: " + ", ".join(f"{METHOD.get(n, n)} {e(d)} of {c(d)}" for n, d in {**X, a: v}.items()))
+
+
 # ---------------------------------------------------------------- Gemma-4-12B-it
 def do_g12():
     print("== Gemma-4-12B-it (fig:location, tab:design-ad b)")
@@ -319,7 +406,7 @@ def do_paths():
 
 
 if __name__ == "__main__":
-    F = {"am": do_am, "eight": do_eight, "ad": do_ad, "pb": do_pb, "defense": do_defense, "swap": do_swap, "how": do_how, "g12": do_g12}
+    F = {"am": do_am, "eight": do_eight, "ad": do_ad, "pb": do_pb, "defense": do_defense, "swap": do_swap, "how": do_how, "g12": do_g12, "baselines": do_baselines}
     for a in sys.argv[1:] or list(F):
         if a.startswith("pb:"): do_pb((a[3:],))
         else: F[a]()

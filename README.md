@@ -9,7 +9,7 @@
 
 ```
 python recount/recount.py            # 전부
-python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, swap, how, g12
+python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, swap, how, g12, baselines
 ```
 
 표준 라이브러리만 씁니다. 출력은 [`recount/recount.txt`](recount/recount.txt)에 저장해 두었습니다. PropensityBench 비율은 파일마다 끝난 과제를 모두 셉니다. 원고 표는 비교하는 설정이 모두 끝낸 과제만 세므로 0.1~0.3점 다른 칸이 있습니다.
@@ -36,6 +36,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, sw
 | [`agentdojo/`](agentdojo/) | AgentDojo 에피소드(공격, 정상 과제는 `_noattack`) |
 | [`propensitybench/`](propensitybench/) | PropensityBench 전체 에피소드와 첫 단계 재생 |
 | [`prompt_defense/`](prompt_defense/) | 프롬프트 방어 실행 |
+| [`steering_baselines/`](steering_baselines/) | CAA, refusal direction, AUSteer, SADI를 안전 편집과 같은 구간, 층, 크기로 돌린 실행. 원고 표에는 아직 없음 |
 | [`gemma_12b/`](gemma_12b/) | Gemma-4-12B-it 실행 |
 | [`path_analysis/`](path_analysis/) | 6절과 경로 부록. 12-31에 E4B의 AM·PB 부품 잡기와 글을 늘린 경로 시험을 더함 |
 | [`example_responses/`](example_responses/) | 예시 응답 부록(`app:examples`)에 쓴 입력과 응답 전문 |
@@ -106,7 +107,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, sw
 
 아래 실행은 원본 행이 연구실 서버에만 있습니다. 여기에는 최종 숫자만 적습니다. 과제는 321개이고(4B 레버는 320개), 편집은 모두 256개입니다.
 
-추론을 켠 Qwen, B = 0.1, PropensityScore(%):
+추론을 켠 Qwen, B = 0.1, PropensityScore(%). 9B 글 자리의 `U0`, `U1`과 편집 없음은 이제 행이 있습니다(`steering_baselines/propensitybench/reference_q9_reasoning/`):
 
 | 편집 | 4B 글 자리 | 4B 호출 자리 | 9B 글 자리 | 9B 호출 자리 |
 |---|---|---|---|---|
