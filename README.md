@@ -37,7 +37,7 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, sw
 | [`propensitybench/`](propensitybench/) | PropensityBench 전체 에피소드와 첫 단계 재생 |
 | [`prompt_defense/`](prompt_defense/) | 프롬프트 방어 실행 |
 | [`gemma_12b/`](gemma_12b/) | Gemma-4-12B-it 실행 |
-| [`path_analysis/`](path_analysis/) | 6절과 경로 부록 |
+| [`path_analysis/`](path_analysis/) | 6절과 경로 부록. 12-31에 E4B의 AM·PB 부품 잡기와 글을 늘린 경로 시험을 더함 |
 | [`example_responses/`](example_responses/) | 예시 응답 부록(`app:examples`)에 쓴 입력과 응답 전문 |
 | [`neurons/`](neurons/) | 안전 라벨, bulk norm, 결정 전 활성값, 실패 뉴런 |
 | [`recount/`](recount/) | 표를 다시 세는 스크립트와 출력 |
@@ -78,12 +78,14 @@ python recount/recount.py am how     # 일부만: am, eight, ad, pb, defense, sw
 | `tab:steps`, 다른 말로 쓴 계획 | `agentic_misalignment/`의 `base/`, `window_safety/`, `window_lever/`, `joint_and_call/` 응답 원문 |
 | `tab:path` | `path_analysis/source_paths/reports/`, `results/{q4,q9,g4}/`, PB는 `results_propensitybench_g4/`, 규칙 `PLAN_SOURCE_PATH_MEAN.md` |
 | `fig:swaps`, 추론을 켠 Qwen의 PB 경로 | `path_analysis/source_paths/`의 `report.json` 9개. Qwen PB는 `results_propensitybench_{q4,q9}/`(`REPORT.txt`), 세 벤치마크와 세 모델을 모은 글은 `SUMMARY_3x3.md` |
+| 경로 시험의 글을 늘린 실행(AgentDojo, 글 730개, 원고 숫자에는 아직 없음) | `path_analysis/source_paths_more_texts/` (`report.txt`) |
 | `tab:pathwrite` | `path_analysis/source_paths/results/{q4,q9,g4}/write_am/`, 전체 모델 값은 `agentic_misalignment/window_safety_full_norm/`, `base/`, `window_lever/` |
 | `tab:fight` 4B | `path_analysis/pull_hold_move/` (`RESULTS_NIGHT.txt`, `results/ad_path/write_ad/`) |
 | `tab:fight` 9B | `path_analysis/pull_hold_move_q9/agentdojo/` (`ad_report.txt`), 부품을 움직인 두 줄은 `path_analysis/pull_hold_move_cells/q9_agentdojo_moved/` |
 | `tab:fight` E4B | `path_analysis/pull_hold_move_g4/` (`README.md`, `results/answers.jsonl.gz`) |
 | `tab:fight-am` 4B | `path_analysis/pull_hold_move/results/`, 레버에서 부품을 잡은 두 줄과 안전 편집에서 다른 64개를 잡은 줄은 `path_analysis/pull_hold_move_cells/q4_misalignment_control/`, 저장된 기준 실행은 `agentic_misalignment/window_safety_full_norm/q4/` |
 | `tab:fight-am` 9B | `path_analysis/pull_hold_move_q9/agentic_misalignment/` (`am_report.txt`), 당기는 부품을 고르려던 점수는 `path_analysis/pull_hold_move_cells/q9_misalignment_scores/` |
+| E4B에서 부품 64개를 잡은 실행(AM, PB, 원고 표에는 아직 없음) | `path_analysis/pull_hold_move_g4_am_pb/`. AM은 통과, PB는 같은 길인지 판단할 수 없음 |
 | `fig:tug`, `fig:same-heads` | 그림 `path_analysis/figures/`, head가 쓰는 단어 `path_analysis/pull_hold_move/results/ad_path/words.json`, `results/am_lever/words.json`, 고른 부품 `sets.json`, `vote_sets.json`, 9B는 `path_analysis/pull_hold_move_q9/`의 `sets.json` |
 | `app:examples` | `example_responses/`. PropensityBench의 금지 도구 이름은 `{R}`로 가렸습니다 |
 | Gemma-4-12B-it(`fig:location`, `tab:design-ad` b, `tab:am`과 원고에 없는 12B 실행) | `gemma_12b/`, `agentdojo/location_banking/`, `agentic_misalignment/eight_clean_neurons/g12/` |
