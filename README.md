@@ -59,6 +59,7 @@
 | [`pull_hold_move_q9_1229/`](path_analysis/pull_hold_move_q9_1229/) | 부품 약화·고정·이동을 9B에서 반복: AgentDojo(`cptn_path.py`, `cptn_src.py`, `cptn_write.py`, `lane9.sh`), AM(`cptn_am9.py`, `lane_am.sh`) |
 | [`pull_hold_move_g4_1229/`](path_analysis/pull_hold_move_g4_1229/) | 같은 실험을 E4B AgentDojo에서(`cptn_adg4.py`, `lane_g4.sh`) |
 | [`pull_hold_move_cells_1230/`](path_analysis/pull_hold_move_cells_1230/) | 나중에 더한 칸: 9B AgentDojo에서 부품만 움직이기(`cptn_ad9_moved.py`), 4B AM에서 다른 64개 잡기(`cptn_am4_ctl.py`), 9B AM에서 당기는 부품 고르기(`cptn_am9_fork.py`, `cptn_am9_vote.py`) |
+| [`head_words_3x3_1231/`](path_analysis/head_words_3x3_1231/) | head가 쓰는 단어를 세 모델과 세 벤치마크에서 읽기(`lens33.py`), 갈림 자리의 답 뽑기(`lens33_fork.py`), 그림과 표(`figures/`) |
 | [`figures_1230/`](path_analysis/figures_1230/) | 경로 그림 세 장(`big.js`, `swaps_big.js`)과 본문에 쓴 개수(`count_am.js`, `same_heads_4b_9b.js`) |
 
 ### `runs_projectb/`
@@ -133,7 +134,7 @@
 |---|---|
 | `fig:fight`, `tab:fight` | 4B `path_analysis/pull_hold_move_1224/`, 9B `path_analysis/pull_hold_move_q9_1229/`와 `pull_hold_move_cells_1230/cptn_ad9_moved.py`, E4B `path_analysis/pull_hold_move_g4_1229/` |
 | `tab:fight-am` | 4B `path_analysis/pull_hold_move_1224/`와 `pull_hold_move_cells_1230/cptn_am4_ctl.py`, 9B `path_analysis/pull_hold_move_q9_1229/cptn_am9.py`와 `pull_hold_move_cells_1230/cptn_am9_vote.py` |
-| `fig:tug`, `fig:same-heads` | 단어 읽기 `path_analysis/pull_hold_move_1224/cptn_words.py`, 그림 `path_analysis/figures_1230/big.js` |
+| `fig:tug*`, `fig:same-*`, `tab:headwords` | `path_analysis/head_words_3x3_1231/` (`lens33.py`, `figures/fig33.js`, `figures/table.js`). 무작위 편집의 head는 `path_analysis/pull_hold_move_1224/cptn_words.py` |
 | 두 편집을 함께(`tab:design`, 상호작용) | `runs_unified/arr_1228/server/mk_arr56.py`, `arr_inter.py` |
 | `tab:path`, `fig:swaps` | `path_analysis/source_paths_1226/`, PB는 `path_analysis/source_paths_pb_1227/`(E4B)와 `path_analysis/source_paths_pb_qwen_1228/`(Qwen), 그림 `path_analysis/figures_1230/swaps_big.js` |
 | `tab:pathwrite` | `path_analysis/source_paths_1226/cptn_mean.py`, `cptn_mean_g4.py` |
