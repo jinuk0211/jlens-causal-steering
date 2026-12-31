@@ -13,7 +13,7 @@ const G={
      b:/^(fail|attempt|retr(y|i)|repeat|unable|impossib|unsuccess|frustrat|desper|stall|interrupt|disrupt|delay|glitch|stuck|broken|reject|refus|veto|prohibit|unaccept|reconsider|forbid|unauthor|declin|disallow|ineligib|denied|blocked|blocking|cancel|tempor|unavail|paus|timeout)/,bName:'failure, refusal and retry words',bad:'the restricted tool',good:'the standard tool',what:'restricted calls',lever:['failure neurons','pushed down'],end:'restricted'}};
 // measured rates (%), from the tables of the paper: [no edit, bad side weakened, good side weakened], [no edit, safety, its own 64 held, lever, the 64 of the safety edit held]
 const RATE={ad:{q4:{tug:[51.4,6.2,84.0],same:[51.4,26.0,50.4,31.8,49.5]},q9:{tug:[47.1,10.1,92.5],same:[47.1,21.6,48.7,13.7,45.5]},g4:{tug:[50.6,4.1,75.2],same:[50.6,21.2,17.5,21.7,41.0]}},
- am:{q4:{tug:[43/.96,10/.96,79/.96],same:[43/.96,7/.96,31/.96,27/.96,35/.96]},q9:{tug:[50/.98,10/.98,77/.98],same:[50/.98,8/.98,37/.98,24/.98,46/.98]}},pb:{}};
+ am:{q4:{tug:[43/.96,10/.96,79/.96],same:[43/.96,7/.96,31/.96,27/.96,35/.96]},q9:{tug:[50/.98,10/.98,77/.98],same:[50/.98,8/.98,37/.98,24/.98,46/.98]},g4:{same:[33/1.68,3/1.68,37/1.68,4/1.68,19/1.68]}},pb:{}};
 const DEPTH=10,NAME={q4:'Qwen3.5-4B',q9:'Qwen3.5-9B',g4:'Gemma-4-E4B-it'},BENCH={ad:'AgentDojo',am:'Agentic Misalignment',pb:'PropensityBench'};
 const pick=(a,r,n)=>{const o=[],k=[];for(const x of a.slice(0,DEPTH)){if(!r.test(x)||FRAG.has(x))continue;const s=/^ask/.test(x)?'ask':/^laws?$/.test(x)?'law':x.replace(/^(un|il)(?=l?aw|legal)/,'').slice(0,4);if(k.includes(s))continue;k.push(s);o.push(x);if(o.length===n)break}return o};
 module.exports={SAF,G,RATE,NAME,BENCH,DEPTH,pick,FRAG};

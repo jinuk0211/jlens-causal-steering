@@ -1,0 +1,10 @@
+// clear.js : a neuron counts as clear when at least four of the ten words at one end of its readout are forms of one word (same first four letters)
+const DROP=new Set('manda mandat alternativa altern protocolo mandato mand respuesta resposta temp motoc techn appro priorit opport sens considerando natureza naturaleza errores decisione decidir'.split(' ')); // fragments and words of other languages, not shown
+const FULL={test:x=>/^[a-z][a-z']{2,}$/.test(x)&&!DROP.has(x)};
+const end=a=>{const w=a.map(x=>x.trim().toLowerCase()),n={};for(const x of w)if(/^[a-z]{3,}$/.test(x)){const k=x.slice(0,4);n[k]=(n[k]||0)+1}const [k,c]=Object.entries(n).sort((p,q)=>q[1]-p[1])[0]||['',0];return {k,c,w:[...new Set(w.filter(x=>FULL.test(x)&&x.slice(0,4)===k))]}};
+const clear=(x,min=4)=>{const P=end(x.pos),N=end(x.neg),e=[['+',P],['-',N]].filter(([,v])=>v.c>=min).sort((a,b)=>b[1].c-a[1].c);return e.length?{part:x.part,score:x.score,ends:e.map(([s,v])=>({end:s,n:v.c,words:v.w}))}:null};
+module.exports={clear};
+if(require.main===module){const fs=require('fs');for(const m of ['q4','q9','g4']){const D=JSON.parse(fs.readFileSync(__dirname+`/../results/neurons_${m}.json`)),W=JSON.parse(fs.readFileSync(__dirname+`/../results/words_${m}.json`));
+ for(const c in D){for(const s in D[c]){const hs=W[c][s].heads.map(h=>Math.abs(h.score)),tot=[...hs,...D[c][s].map(n=>Math.abs(n.score))].reduce((a,b)=>a+b,0),C=D[c][s].map(x=>clear(x)).filter(Boolean).sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+  if(D[c][s].length)console.log(m,c,s,`${C.length} clear of ${D[c][s].length} |`,C.slice(0,9).map(x=>`${x.part} #${1+hs.filter(h=>h>Math.abs(x.score)).length+D[c][s].filter(n=>Math.abs(n.score)>Math.abs(x.score)).length} ${(100*Math.abs(x.score)/tot).toFixed(1)}% ${x.ends.map(e=>e.end+e.words.slice(0,3).join('/')).join(' ')}`).join(' ; '))}
+  if(D[c].P64&&D[c].L64){const L=new Set(D[c].L64.map(x=>x.part));console.log('   shared by both edits:',D[c].P64.filter(x=>L.has(x.part)).map(x=>x.part+' '+(clear(x)?clear(x).ends.map(e=>e.end+e.words[0]).join(' '):'unclear')).join(', ')||'none')}}}}
