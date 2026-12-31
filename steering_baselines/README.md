@@ -3,10 +3,11 @@
 CAA(`caa`), refusal direction(`rd`), AUSteer(`aus`), SADI(`sadi`)를 안전 편집과 같은 토큰 구간, 층, 크기로 돌린 결과입니다. 설정과 크기는 코드 브랜치의 [`runs_unified/steering_baselines_1230/`](https://github.com/jinuk0211/jlens-causal-steering/tree/paper-code-20261230/runs_unified/steering_baselines_1230)에 있습니다.
 
 ```
-python recount/recount.py baselines
+python recount/recount.py steering     # tab:baselines와 부록의 부작용 숫자
+python recount/recount.py baselines    # 크기별 비교까지 전부
 ```
 
-방법마다 그 방법이 끝낸 프롬프트나 과제에서만 편집 없음, `U0`, `U1`을 같이 셉니다. 저장된 출력은 [`recount/recount_baselines.txt`](../recount/recount_baselines.txt)입니다.
+`baselines`는 방법마다 그 방법이 끝낸 프롬프트나 과제에서만 편집 없음, `U0`, `U1`을 같이 셉니다. 저장된 출력은 [`recount/recount_baselines.txt`](../recount/recount_baselines.txt)입니다.
 
 | 폴더 | 내용 |
 |---|---|
