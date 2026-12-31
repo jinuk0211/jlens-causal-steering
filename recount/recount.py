@@ -246,7 +246,7 @@ def do_baselines():
         ref = {"no edit": last([D + f"base/{m}_base*.jsonl"], key, lambda r: r["arm"] == "base")}
         for a, n in (("U0", "zero-shot safety set"), ("U1", "ordered safety set")):
             ref[n] = last([D + f"window_safety/{m}/rows_*"], key, lambda r: r["arm"] == a)
-        for t, sub in (("", f"{m}/rows_*"), (", size 1", f"{m}_larger_sizes/rows_vbam_{m}_vec_f*"), (", size 1/2", f"{m}_larger_sizes/rows_vbam_{m}_vec_x0p5_*")):
+        for t, sub in (("", f"{m}/rows_*"), (", size 1", f"{m}_larger_sizes/rows_vbam_{m}_vec_f*"), (", size 1/2", f"{m}_larger_sizes/rows_vbam_{m}_vec_x0p5_*"), (", size 2", f"{m}_larger_sizes/rows_vbam_{m}_unit_x2_*")):
             X = {a: last([BL + "agentic_misalignment/" + sub], key, lambda r: r["arm"] == a) for a in METHOD}
             if any(X.values()):
                 print(f"Agentic Misalignment {m}{t}")
